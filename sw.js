@@ -2,7 +2,7 @@
    Estrategia: red primero y caché como respaldo, así siempre ves la versión nueva
    cuando hay internet y la app sigue funcionando sin conexión.
    Sube el número de VERSION en cada release para limpiar cachés viejos. */
-const VERSION = 'plumita-v12';
+const VERSION = 'plumita-v13';
 const CORE = [
   './', './index.html', './plumita.html', './site.webmanifest', './favicon.ico',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith('plumita-') && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
