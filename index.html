@@ -165,7 +165,7 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
  </div>
 </div>
 
-<div id="fab"><button id="lbtn" aria-label="Capas" title="Capas">▤</button><button id="close" hidden>Cerrar trazo</button><button id="multi" aria-label="Seleccionar varias formas" title="Seleccionar varias formas">☑</button><button id="hand" aria-label="Mover lienzo">✋</button></div>
+<div id="fab"><button id="zbtn" aria-label="Zoom a la selección" title="Zoom a la selección (Ctrl+2)">⌖</button><button id="lbtn" aria-label="Capas" title="Capas">▤</button><button id="close" hidden>Cerrar trazo</button><button id="multi" aria-label="Seleccionar varias formas" title="Seleccionar varias formas">☑</button><button id="hand" aria-label="Mover lienzo">✋</button></div>
 
 <div id="shp" hidden></div>
 
@@ -200,6 +200,7 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
  <div class="srow"><span>Espejo</span><button id="mh">↔ Lados</button><button id="mv">↕ Arriba</button><button id="m4">✛ Cuatro</button></div>
  <div class="srow"><span>Eje</span><button id="axl">Lienzo</button><button id="axf">Forma</button></div>
  <div class="srow"><span>Guía ícono</span><button id="gand">Android</button><button id="gios">Apple</button></div>
+ <div class="srow"><span>Zona toque</span><input type="range" id="tolr" min="8" max="28"><output id="tolo"></output></div>
  <div class="srow"><span>Suavizado</span><input type="range" id="psm" min="1" max="30" step="1"><output id="psmo"></output></div>
  <details id="gdd"><summary>Degradado</summary>
   <div class="srow"><span>Aplicar a</span><div class="seg" id="gdt"><button data-v="fill">Relleno</button><button data-v="stroke">Contorno</button></div></div>
@@ -207,6 +208,7 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
   <div id="gdl"></div>
   <div class="srow"><button id="gdadd">+ Parada</button><button id="gdinv">Invertir</button><button id="gdrst" title="Devuelve el degradado a su posición inicial">Restablecer</button></div>
  </details>
+ <div class="srow"><span>Vista</span><button id="zsel">A la selección</button><button id="z100" title="1 unidad = 1 píxel">100 %</button><button id="zfit">Al lienzo</button></div>
  <details id="shd"><summary>Ajustes de formas</summary>
   <div class="srow"><span>Lados</span><input type="range" id="shn" min="3" max="24"><output id="shno"></output></div>
   <div class="srow"><span>Radio int.</span><input type="range" id="shr" min="5" max="95"><output id="shro"></output></div>
@@ -289,9 +291,9 @@ function inside(p,pt){const pts=[];segList(p).forEach(([a,b])=>{const q=segPts(a
 const conts=p=>[{nodes:p.nodes,closed:p.closed,owner:p}].concat((p.holes||[]).map(h=>({nodes:h,closed:true,owner:p})));
 const cc=()=>{const n=(selH&&sel.holes&&sel.holes.includes(selH))?selH:sel.nodes;return{nodes:n,closed:n===sel.nodes?sel.closed:true,owner:sel}};
 function hitPath(pt,a){const p=hitPath0(pt,a);return(p&&p.sc!==undefined)?(doc.paths.find(x=>x.id===p.sf)||p):p}
-function hitPath0(pt,anyLock){const tol=14/view.s;for(let i=doc.paths.length-1;i>=0;i--){const p=doc.paths[i];if(!pvis(p)||(!anyLock&&plock(p)))continue;if(conts(p).some(c=>c.nodes.length>1&&nearest(c,pt).d<=tol+p.sw/2))return p;if(p.closed&&p.fill!=='none'&&inside(p,pt)&&!(p.holes||[]).some(h=>inside({nodes:h,closed:true},pt)))return p}return null}
+function hitPath0(pt,anyLock){const tol=tolPx*14/18/view.s;for(let i=doc.paths.length-1;i>=0;i--){const p=doc.paths[i];if(!pvis(p)||(!anyLock&&plock(p)))continue;if(conts(p).some(c=>c.nodes.length>1&&nearest(c,pt).d<=tol+p.sw/2))return p;if(p.closed&&p.fill!=='none'&&inside(p,pt)&&!(p.holes||[]).some(h=>inside({nodes:h,closed:true},pt)))return p}return null}
 function hitNearest(pt,tol){let b=null;for(const p of doc.paths.filter(pk))for(const c of conts(p)){if(c.nodes.length<2)continue;const r=nearest(c,pt);if(r.d<tol&&(!b||r.d<b.d))b={p,c,si:r.si,t:r.t,d:r.d}}return b}
-function nodeHit(pt,tol){const ok=doc.paths.filter(pk),order=sel&&pk(sel)?[sel,...ok.filter(x=>x!==sel).reverse()]:[...ok].reverse();for(const p of order)for(const c of conts(p).reverse())for(let k=c.nodes.length-1;k>=0;k--)if(dist(c.nodes[k],pt)<tol)return{p,k,c};return null}
+function nodeHit(pt,tol){const ok=doc.paths.filter(pk),order=sel&&pk(sel)?[sel,...ok.filter(x=>x!==sel).reverse()]:[...ok].reverse();let best=null,bd=tol;for(const p of order)for(const c of conts(p).reverse())for(let k=c.nodes.length-1;k>=0;k--){const d=dist(c.nodes[k],pt);if(d<bd){bd=d;best={p,k,c}}}return best}
 function handleAt(p,k,pt,tol){const n=p.nodes[k];for(const w of['o','i']){const h=n[w];if((h[0]||h[1])&&Math.hypot(n.x+h[0]-pt.x,n.y+h[1]-pt.y)<tol)return w}return null}
 function visIdx(p){if(selN<0||selN>=p.nodes.length)return[];const n=p.nodes.length,r=[selN],a=selN-1,b=selN+1;if(a>=0)r.push(a);else if(p.closed)r.push(n-1);if(b<n)r.push(b);else if(p.closed)r.push(0);return[...new Set(r)]}
 function setHandle(n,w,v){n[w]=v;if(n.s){const o=w==='i'?'o':'i',l=Math.hypot(...n[o])||Math.hypot(...v),m=Math.hypot(...v)||1;n[o]=[-v[0]/m*l,-v[1]/m*l]}}
@@ -358,7 +360,7 @@ const up=e=>{P.delete(e.pointerId);if(pinch){if(P.size<2){if(pinch.r)saveRef();p
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const s=Math.max(.05,Math.min(60,view.s*Math.exp(-e.deltaY*.0015)));view.ox=e.clientX-(e.clientX-view.ox)*s/view.s;view.oy=e.clientY-(e.clientY-view.oy)*s/view.s;view.s=s;draw()},{passive:false});
 
-function down(pt){const tol=18/view.s;g=null;if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];for(let i=0;i<2;i++)if(Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1])<tol){g={t:'gh',i,p:sel,m:false};return}}
+function down(pt){const tol=tolPx/view.s;g=null;if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
  if(tool!=='move')msel=[];if(pick){pickAt(pt);return}if((tool==='pen'||tool==='pencil'||FAM.includes(tool))&&drawBlocked())return;if(refMove&&ref){g={t:'refmv',last:pt};return}
  if(grid.snap&&!pend&&(tool==='pen'||tool==='line'))pt=sp(pt);
  if(pend){const B=hitPath(pt),op=pend;pend=null;if(B&&B!==sel&&B.closed)doBool(op,sel,B);else toast('Cancelado: toca otra forma cerrada');return}
@@ -375,7 +377,7 @@ function down(pt){const tol=18/view.s;g=null;if(doc.sym&&doc.sym.on&&!pick&&!(re
  else if(tool==='move'){moveDown(pt,tol)}
  else if(tool==='del'){const h=nodeHit(pt,tol);if(h){sel=h.p;delNode(h.c,h.k)}else{sel=null;selN=-1;ui()}}
  else{
-  if(sel){const c=cc();for(const k of visIdx(c)){const w=handleAt(c,k,pt,tol);if(w){g={t:'h',n:c.nodes[k],w,m:false};return}}}
+  if(sel){const c=cc();let bh=null,bd=tol;for(const k of visIdx(c)){const n=c.nodes[k];for(const w of['o','i']){const h=n[w];if(h[0]||h[1]){const d=Math.hypot(n.x+h[0]-pt.x,n.y+h[1]-pt.y);if(d<bd){bd=d;bh={n,w}}}}}if(bh){g={t:'h',n:bh.n,w:bh.w,m:false};return}}
   const h=nodeHit(pt,tol);
   if(h){sel=h.p;selN=h.k;selH=h.c.nodes===h.p.nodes?null:h.c.nodes;g=tool==='conv'?{t:'cv',n:h.c.nodes[h.k],p:h.c,k:h.k,m:false}:{t:'n',n:h.c.nodes[h.k],last:pt,m:false}}
   else{const p=hitPath(pt);sel=p;selN=-1;selH=null;if(p&&tool==='direct')g={t:'mv',p,ps:targets(),last:pt,start:pt,m:false}}
@@ -708,7 +710,7 @@ function handOff(){if(spaceHand){spaceHand=false;handOn=false;ui()}}
 addEventListener('keydown',e=>{const ae=document.activeElement;
  if(dlg.open||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!['range','checkbox','file'].includes(ae.type)))return;
  const k=e.key,mod=e.ctrlKey||e.metaKey;
- if(mod){const kl=k.toLowerCase(),act={z:()=>e.shiftKey?$('#redo').click():$('#undo').click(),y:()=>$('#redo').click(),d:()=>$('#dup').click(),s:()=>$('#psave').click(),g:()=>e.shiftKey?$('#ugrp').click():$('#grp').click(),a:()=>{setSel(doc.paths.slice());ui();draw()}}[kl];if(act){e.preventDefault();act()}return}
+ if(mod){const kl=k.toLowerCase(),act={z:()=>e.shiftKey?$('#redo').click():$('#undo').click(),y:()=>$('#redo').click(),d:()=>$('#dup').click(),s:()=>$('#psave').click(),g:()=>e.shiftKey?$('#ugrp').click():$('#grp').click(),a:()=>{setSel(doc.paths.slice());ui();draw()},'0':()=>fit(),'1':()=>zoom100(),'2':()=>zoomSel()}[kl];if(act){e.preventDefault();act()}return}
  if(e.altKey)return;
  if(k===' '){e.preventDefault();if(ae&&ae.tagName==='BUTTON')ae.blur();if(!e.repeat&&!handOn){spaceHand=true;handOn=true;ui()}return}
  if(k==='Delete'||k==='Backspace'){e.preventDefault();if(!sel||!doc.paths.includes(sel))return;const c=cc();if(selN>=0&&selN<c.nodes.length)delNode(c,selN);else $('#trash').click();return}
@@ -1294,6 +1296,22 @@ function shapePreview(k){return`<path d="${dOf(g.nodes,true)}" fill="${style.fil
  for(const[id,key]of[['shn','n'],['shr','ratio'],['shc','round']])$('#'+id).oninput=e=>{shp[key]=+e.target.value;sync();saveShp()};
  $('#shsq').onclick=()=>{shp.sq=!shp.sq;sync();saveShp()};$('#shct').onclick=()=>{shp.ctr=!shp.ctr;sync();saveShp()};sync()}
 famUI();
+
+let tolPx=18;try{const t=+localStorage.getItem('vec-tol');if(t>=8&&t<=28)tolPx=t}catch(e){}
+/* ---------- zona de toque y zoom (etapa 25) ---------- */
+let prevView=null,lastZ=null;
+$('#tolr').value=tolPx;$('#tolo').textContent=tolPx+' px';
+$('#tolr').oninput=e=>{tolPx=+e.target.value;$('#tolo').textContent=tolPx+' px'};
+$('#tolr').onchange=()=>{try{localStorage.setItem('vec-tol',tolPx)}catch(x){}};
+function availRect(){const top=topCol?22:$('.top').offsetHeight,bot=botCol?22:$('.bot').offsetHeight;return{x:8,y:top+8,w:innerWidth-16,h:innerHeight-top-bot-16}}
+function viewTo(b,maxS){const a=availRect(),bw=Math.max(b.x1-b.x0,1e-6),bh=Math.max(b.y1-b.y0,1e-6);let s=Math.min(a.w/bw,a.h/bh)*.92;s=Math.max(.05,Math.min(maxS||60,s));
+ view.s=s;view.ox=a.x+a.w/2-(b.x0+b.x1)/2*s;view.oy=a.y+a.h/2-(b.y0+b.y1)/2*s;draw()}
+function selBox2(){const ts=targets();return ts.length?unionBox(ts,visBounds):null}
+function zoomSel(){const b=selBox2();if(!b){fit();return}prevView={...view};const w=b.x1-b.x0,h=b.y1-b.y0;
+ viewTo(w<2&&h<2?{x0:b.x0-50,y0:b.y0-50,x1:b.x1+50,y1:b.y1+50}:b,40);lastZ={...view}}
+function zoom100(){const a=availRect(),b=selBox2(),c=b?[(b.x0+b.x1)/2,(b.y0+b.y1)/2]:[(a.x+a.w/2-view.ox)/view.s,(a.y+a.h/2-view.oy)/view.s];view.s=1;view.ox=a.x+a.w/2-c[0];view.oy=a.y+a.h/2-c[1];draw()}
+$('#zbtn').onclick=()=>{if(prevView&&lastZ&&Math.abs(view.s-lastZ.s)<1e-9&&Math.abs(view.ox-lastZ.ox)<1e-6&&Math.abs(view.oy-lastZ.oy)<1e-6){Object.assign(view,prevView);prevView=null;lastZ=null;draw();return}zoomSel()};
+$('#zsel').onclick=zoomSel;$('#z100').onclick=zoom100;$('#zfit').onclick=()=>fit();
 
 /* ---------- inicio ---------- */
 try{const s=JSON.parse(localStorage.getItem('vec-doc'));if(s&&s.paths)doc=s}catch(e){}

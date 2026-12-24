@@ -66,6 +66,8 @@ Un solo archivo HTML, sin dependencias, sin servidor y sin internet. Lo abres en
 
 **Pensado para móvil**
 - Zoom y desplazamiento con dos dedos.
+- **Zoom a la selección:** botón flotante ⌖ (acerca a lo seleccionado con margen y respetando las barras; sin selección, ajusta al lienzo; tocarlo otra vez regresa a la vista anterior) y, en el panel de color, la fila **Vista** con *A la selección*, *100 %* (1 unidad = 1 píxel, centrado en la selección) y *Al lienzo*. En escritorio: `Ctrl+2`, `Ctrl+1` y `Ctrl+0`.
+- **Zona de toque ajustable** (8 a 28 px, por defecto 18; panel de color → *Zona toque*): el margen con que se agarran los nodos, los jaladores, los puntos del degradado y los trazos se mide en **píxeles de pantalla**, así que no cambia con el zoom. Cuando hay varios nodos juntos gana **siempre el más cercano al dedo**, no el primero de la lista.
 - **Botón mano ✋** para mover el lienzo con un dedo sin cortar el trazo que estás haciendo.
 - **Cerrar trazo** con un botón, sin tener que atinarle al primer nodo.
 - Si un segundo dedo cae a la mitad de un toque con la pluma, el nodo accidental se descarta solo.
@@ -129,6 +131,7 @@ Pensado para el teléfono, pero también se lleva bien con una computadora:
 | Terminar el trazo / deseleccionar / cerrar el panel | `Enter` / `Esc` |
 | Panel de color y opciones | Clic derecho (se abre junto al cursor) |
 | Zoom | Rueda del ratón |
+| Zoom a la selección / 100 % / al lienzo | `Ctrl+2` / `Ctrl+1` / `Ctrl+0` |
 | Mover el lienzo con el ratón | Botón central, o `Espacio` + arrastrar |
 
 Los botones muestran su atajo al pasar el cursor por encima.
