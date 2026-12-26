@@ -54,6 +54,14 @@ Un solo archivo HTML, sin dependencias, sin servidor y sin internet. Lo abres en
 - **Favoritas (☆):** guarda la receta de la pieza en el navegador, así que puedes reabrirla y moverle.
 - **Paletas con significado:** 22 (fuerza, luto, misterio, retro…), heredadas de LogoLab. La activa aparece en panel → **Color** → *Paleta*; sus colores se aplican a relleno o contorno según lo elegido en *Usados*.
 
+**Retícula de lettering** (panel → **Lienzo**)
+- De 1 a 12 **celdas**, una por signo, con línea **base**, **altura x**, **ascendente**, **descendente** e **inclinación** (hasta 30° en el panel y 45° en el lienzo). No usa fuentes: tú dibujas cada signo.
+- **Ajustar** muestra puntos para mover las guías con el dedo: morado, kerning; verde, ancho y alturas; rojo, base y altura x; naranja, inclinación. Arrastrar dentro mueve toda la retícula. **Listo** termina.
+- **Imán:** los nodos se pegan a las líneas, a los lados inclinados y al centro de cada celda solo cuando están cerca; los jaladores se enderezan si van casi horizontales o casi con la inclinación; y al mover una forma, su borde de arriba o de abajo se pega a las líneas.
+- **Kerning** por pares (botones o puntos morados). Con **El dibujo sigue**, lo que hay en cada celda se mueve con ella; un fondo que ocupa casi todo el ancho se queda en su sitio.
+- **Acomodar pieza** reparte la pieza de inspiración, un signo por celda y con la misma inclinación.
+- No se exporta, se guarda con el proyecto y deshacer también la regresa.
+
 **Ayudas para trazar**
 - **Imagen de referencia:** carga una foto (por ejemplo, de un dibujo en papel) y trázala a mano. Opacidad ajustable; la mueves y escalas con un dedo y pellizco. No se exporta.
 - **Retícula** de 10, 20, 25, 50 o 100 px, con **imán** para que pluma, línea, nodos y jaladores salten a las intersecciones.
@@ -113,6 +121,7 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Poner una posición o tamaño exactos | Panel → **Organizar** → *Medidas exactas*: escribe el valor y pulsa Enter |
 | Alinear o distribuir | Panel → **Organizar** → *Alinear y distribuir*; selecciona las formas y toca el botón |
 | Una chispa para empezar | Botón ☰ → *✨ Inspiración* o *🎲 Blackout* |
+| Dibujar letras a mano con guías | Panel → **Lienzo** → *Retícula de lettering* → *Activar* |
 | Agrupar o desagrupar | Panel → **Organizar** → *Grupo* |
 | Copiar, cortar o pegar | Herramienta *Mover* → barrita de abajo a la izquierda |
 | Agregar un SVG sin perder mi dibujo | Botón ☰ → *Insertar en este dibujo* |
