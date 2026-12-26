@@ -243,6 +243,8 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
   <div class="srow"><span>Centro</span><button id="symc">Centrar en el lienzo</button></div>
  </details>
  <div class="srow"><span>Grupo</span><button id="grp">Agrupar</button><button id="ugrp">Desagrupar</button></div>
+ <div class="srow"><span>Máscara</span><div class="seg" id="msk"><button data-v="c" title="Solo se ve lo que queda dentro de la forma de encima">Ventana</button><button data-v="x" title="La forma de encima hace un agujero">Perforar</button><button data-v="l" title="Blanco muestra, negro oculta; acepta degradados">Por luz</button></div></div>
+ <div class="srow"><span></span><button id="mskx" title="Quita la máscara sin borrar nada">Soltar máscara</button></div>
  <div class="srow"><span>Hueco</span><button id="hrel">Soltar hueco</button></div>
  <div class="srow"><span>Formas</span><button id="badd">Sumar</button><button id="bsub">Restar</button></div>
  <div class="srow"><span>Más</span><button id="bint">Intersecar</button><button id="bxor">Excluir</button><button id="bdiv">Dividir</button></div>
@@ -291,7 +293,7 @@ function inside(p,pt){const pts=[];segList(p).forEach(([a,b])=>{const q=segPts(a
 const conts=p=>[{nodes:p.nodes,closed:p.closed,owner:p}].concat((p.holes||[]).map(h=>({nodes:h,closed:true,owner:p})));
 const cc=()=>{const n=(selH&&sel.holes&&sel.holes.includes(selH))?selH:sel.nodes;return{nodes:n,closed:n===sel.nodes?sel.closed:true,owner:sel}};
 function hitPath(pt,a){const p=hitPath0(pt,a);return(p&&p.sc!==undefined)?(doc.paths.find(x=>x.id===p.sf)||p):p}
-function hitPath0(pt,anyLock){const tol=tolPx*14/18/view.s;for(let i=doc.paths.length-1;i>=0;i--){const p=doc.paths[i];if(!pvis(p)||(!anyLock&&plock(p)))continue;if(conts(p).some(c=>c.nodes.length>1&&nearest(c,pt).d<=tol+p.sw/2))return p;if(p.closed&&p.fill!=='none'&&inside(p,pt)&&!(p.holes||[]).some(h=>inside({nodes:h,closed:true},pt)))return p}return null}
+function hitPath0(pt,anyLock){const tol=tolPx*14/18/view.s,mm=maskMap();for(let i=doc.paths.length-1;i>=0;i--){const p=doc.paths[i];if(!pvis(p)||(!anyLock&&plock(p)))continue;if(p.mt&&anyLock)continue;const hit=conts(p).some(c=>c.nodes.length>1&&nearest(c,pt).d<=tol+(p.mt?0:p.sw/2))||(!p.mt&&p.closed&&p.fill!=='none'&&solidAt(p,pt));if(hit&&(p.mt||!mm.size||seenAt(p,pt,mm)))return p}return null}
 function hitNearest(pt,tol){let b=null;for(const p of doc.paths.filter(pk))for(const c of conts(p)){if(c.nodes.length<2)continue;const r=nearest(c,pt);if(r.d<tol&&(!b||r.d<b.d))b={p,c,si:r.si,t:r.t,d:r.d}}return b}
 function nodeHit(pt,tol){const ok=doc.paths.filter(pk),order=sel&&pk(sel)?[sel,...ok.filter(x=>x!==sel).reverse()]:[...ok].reverse();let best=null,bd=tol;for(const p of order)for(const c of conts(p).reverse())for(let k=c.nodes.length-1;k>=0;k--){const d=dist(c.nodes[k],pt);if(d<bd){bd=d;best={p,k,c}}}return best}
 function handleAt(p,k,pt,tol){const n=p.nodes[k];for(const w of['o','i']){const h=n[w];if((h[0]||h[1])&&Math.hypot(n.x+h[0]-pt.x,n.y+h[1]-pt.y)<tol)return w}return null}
@@ -312,7 +314,7 @@ function delNode(c,k){const p=c.owner;c.nodes.splice(k,1);selN=-1;selH=null;
  commit()}
 
 /* ---------- historial / guardado ---------- */
-function save(){try{localStorage.setItem('vec-doc',JSON.stringify(doc))}catch(e){}}
+let saveWarn=false;function save(){try{localStorage.setItem('vec-doc',JSON.stringify(doc));saveWarn=false}catch(e){if(!saveWarn){saveWarn=true;setTimeout(()=>toast('El dibujo es muy pesado para recordarse al recargar: usa Guardar'),2700)}}}
 function commit(){refresh();H=H.slice(0,hi+1);H.push(JSON.stringify(doc));hi=H.length-1;if(H.length>80){H.shift();hi--}save();ui();draw()}
 function restore(i){hi=i;doc=JSON.parse(H[i]);refresh();sel=null;selN=-1;cur=null;setArt();ui();draw()}
 $('#undo').onclick=()=>{finishCur(true);if(hi>0)restore(hi-1)};
@@ -335,7 +337,7 @@ dlg.addEventListener('close',()=>{if(dlg.returnValue!=='ok')return;const cl=v=>M
 function draw(){
  world.setAttribute('transform',`translate(${view.ox} ${view.oy}) scale(${view.s})`);
  const k=1/view.s;let h='';drawRef();drawGrid(k);drawGuide(k);
- refresh();doc.paths.forEach((p,i)=>{if(pvis(p))h+=pathMarkup(p,'a'+i)});
+ refresh();h+=paintList(doc.paths.filter(pvis),'a');h+=maskHints(k);
  if(doc.sym&&doc.sym.on)h+=symGuides(k);if(gdOpen&&hasSel()&&sel[gKey()])h+=gradHandles(k);if((tool==='pen'||tool==='pencil')&&!(g&&g.t==='pencil'))h+=endRings(k);if(g&&g.t==='pencil'&&g.pts.length>1)h+=pencilPreview(k);if(g&&g.t==='shp'&&g.nodes)h+=shapePreview(k);if(hasSel()&&targets().length>1)h+=selOutlines(k);
  if(sel&&doc.paths.includes(sel)&&tool==='move')h+=moveBox(k);else if(sel&&doc.paths.includes(sel)){const A='#5b8cff',hs=5*k;
   const cx=cc();for(const i of visIdx(cx)){const n=cx.nodes[i];for(const w of['i','o']){const q=n[w];if(q[0]||q[1]){const hx=n.x+q[0],hy=n.y+q[1];h+=`<line x1="${n.x}" y1="${n.y}" x2="${hx}" y2="${hy}" stroke="${A}" stroke-width="${1.5*k}"/><circle cx="${hx}" cy="${hy}" r="${6*k}" fill="#fff" stroke="${A}" stroke-width="${1.8*k}"/>`}}}
@@ -363,7 +365,7 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const s=Math.max(.05,Math.mi
 function down(pt){const tol=tolPx/view.s;g=null;if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
  if(tool!=='move')msel=[];if(pick){pickAt(pt);return}if((tool==='pen'||tool==='pencil'||FAM.includes(tool))&&drawBlocked())return;if(refMove&&ref){g={t:'refmv',last:pt};return}
  if(grid.snap&&!pend&&(tool==='pen'||tool==='line'))pt=sp(pt);
- if(pend){const B=hitPath(pt),op=pend;pend=null;if(B&&B!==sel&&B.closed)doBool(op,sel,B);else toast('Cancelado: toca otra forma cerrada');return}
+ if(pend){const B=hitPath(pt),op=pend;pend=null;if(B&&B!==sel&&B.closed&&!B.mt)doBool(op,sel,B);else toast('Cancelado: toca otra forma cerrada');return}
  if(tool==='pen'){
   if(cur&&cur.nodes.length>2&&dist(pt,cur.nodes[0])<tol){cur.closed=true;cur.fill=style.fill;selN=0;finishCur();return}
   {const ep=endpointAt(pt,tol,cur);if(ep){if(cur)joinInto(cur,ep);else resumePath(ep);return}}
@@ -415,7 +417,7 @@ function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=n
 const COL=['#14161a','#ffffff','#e5484d','#f5a524','#f7d84a','#3fb27f','#5b8cff','#a06bd8'];
 const sty=$('#sty');let styOpen=false;
 const hasSel=()=>sel&&doc.paths.includes(sel);
-function setCol(key,c,live){style[key]=c;for(const p of targets()){p[key]=c;if(key==='fill')delete p.gf;else if(key==='stroke')delete p.gs}if(live){draw();return}noteCol(c);commit()}
+function setCol(key,c,live){style[key]=c;for(const p of paintT()){p[key]=c;if(key==='fill')delete p.gf;else if(key==='stroke')delete p.gs}if(live){draw();return}noteCol(c);commit()}
 function swRow(id,key){const box=$(id);
  COL.concat('none').forEach(c=>{const b=document.createElement('button');b.className='dot'+(c==='none'?' none':'');b.dataset.c=c;if(c!=='none')b.style.background=c;b.onclick=()=>setCol(key,c);box.appendChild(b)});
  const i=document.createElement('input');i.type='color';i.className='pick';i.value='#8fb3ff';i.oninput=()=>setCol(key,i.value,true);i.onchange=()=>setCol(key,i.value);box.appendChild(i)}
@@ -425,14 +427,14 @@ function updateSty(){if(styOpen&&layOpen){layOpen=false;$('#lay').hidden=true}if
  $('#sw').value=t.sw;$('#swo').textContent=t.sw;
  const b=$('#stybtn');b.style.background=t.fill==='none'?'repeating-linear-gradient(45deg,#666 0 3px,#2a2d34 3px 6px)':t.fill;b.style.borderColor=t.stroke==='none'?'#33363d':t.stroke;
  sty.hidden=!styOpen;placeSty();placeFab();
- $('#dup').disabled=$('#fwd').disabled=$('#bck').disabled=!hasSel();$('#badd').disabled=$('#bsub').disabled=$('#bint').disabled=$('#bxor').disabled=$('#bdiv').disabled=!(hasSel()&&sel.closed);$('#mh').disabled=$('#mv').disabled=$('#m4').disabled=$('#o2s').disabled=!hasSel();$('#hrel').disabled=!(hasSel()&&sel.holes&&sel.holes.length);{const T=targets();$('#grp').disabled=!(T.length>1&&!T.every(p=>p.gid&&p.gid===T[0].gid));$('#ugrp').disabled=!T.some(p=>p.gid)}syncRefUI();syncMirrorUI();syncGuideUI();syncColorUI();syncLineUI();syncAlignUI();syncSymUI();syncGradUI();syncMeasUI()}
+ $('#dup').disabled=$('#fwd').disabled=$('#bck').disabled=!hasSel();$('#badd').disabled=$('#bsub').disabled=$('#bint').disabled=$('#bxor').disabled=$('#bdiv').disabled=!(hasSel()&&sel.closed);$('#mh').disabled=$('#mv').disabled=$('#m4').disabled=$('#o2s').disabled=!hasSel();$('#hrel').disabled=!(hasSel()&&sel.holes&&sel.holes.length);{const T=targets();$('#grp').disabled=!(T.length>1&&!T.every(p=>p.gid&&p.gid===T[0].gid));$('#ugrp').disabled=!T.some(p=>p.gid)}syncRefUI();syncMirrorUI();syncGuideUI();syncColorUI();syncLineUI();syncAlignUI();syncSymUI();syncGradUI();syncMeasUI();syncMaskUI()}
 $('#stybtn').onclick=()=>{ctxPos=null;styOpen=!styOpen;updateSty()};
-$('#sw').oninput=e=>{const v=+e.target.value;style.sw=v;for(const p of targets())p.sw=v;$('#swo').textContent=v;draw()};
+$('#sw').oninput=e=>{const v=+e.target.value;style.sw=v;for(const p of paintT())p.sw=v;$('#swo').textContent=v;draw()};
 $('#sw').onchange=()=>{if(hasSel())commit()};
 
 /* ---------- exportar (etapa 3a) ---------- */
 function buildSVG(){const bg=$('#xbg').checked?`<rect width="${doc.w}" height="${doc.h}" fill="#fff"/>`:'';
- const body=doc.layers.map((l,li)=>{if(l.vis===false)return'';const ps=doc.paths.filter(p=>p.ly===l.id&&pvis(p)&&p.nodes.length>1);return ps.length?`<g id="${l.name.replace(/[^\w-]+/g,'_')||'capa'}">`+ps.map((p,i)=>pathMarkup(p,'x'+li+'_'+i)).join('')+'</g>':''}).join('');
+ const body=doc.layers.map((l,li)=>{if(l.vis===false)return'';const ps=doc.paths.filter(p=>p.ly===l.id&&pvis(p)&&p.nodes.length>1);return ps.length?`<g id="${l.name.replace(/[^\w-]+/g,'_')||'capa'}">`+paintList(ps,'x'+li+'_')+'</g>':''}).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${doc.w}" height="${doc.h}" viewBox="0 0 ${doc.w} ${doc.h}">${bg}${body}</svg>`}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('#xsvg').onclick=()=>dl(new Blob([buildSVG()],{type:'image/svg+xml'}),'vector.svg');
@@ -557,7 +559,7 @@ function cleanProject(o){if(!o||o.app!=='plumita'||!o.doc||!Array.isArray(o.doc.
  if(!layers.length){layers.push({id:1,name:'Capa 1',vis:true,lock:false});lids.add(1)}
  const paths=[];for(const p of o.doc.paths){if(p&&p.sc!==undefined)continue;const nodes=cleanNodes(p&&p.nodes);if(!nodes||!nodes.length)continue;
   const q={id:nid+paths.length,nodes,closed:!!p.closed,fill:okCol(p.fill)?p.fill:'none',stroke:okCol(p.stroke)?p.stroke:'#14161a',sw:fin2(p.sw)?Math.max(0,Math.min(200,p.sw)):4};
-  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
+  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
  let rf=null;const r=o.ref;if(r&&typeof r.src==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(r.src)&&[r.x,r.y,r.w,r.h,r.op].every(fin2))rf={src:r.src,x:r.x,y:r.y,w:r.w,h:r.h,op:Math.max(.05,Math.min(1,r.op))};
  const sy=o.doc.sym||{},sym={on:!!sy.on,kind:['v','h','q','r'].includes(sy.kind)?sy.kind:'v',n:fin2(sy.n)?Math.max(2,Math.min(24,Math.round(sy.n))):6,refl:sy.refl!==false,cx:fin2(sy.cx)?sy.cx:null,cy:fin2(sy.cy)?sy.cy:null,ang:fin2(sy.ang)?Math.max(-90,Math.min(90,sy.ang)):0};
  const g=o.grid||{};return{doc:{w:Math.round(w),h:Math.round(h),paths,sym,layers,al:(fin2(o.doc.al)&&lids.has(Math.floor(o.doc.al)))?Math.floor(o.doc.al):layers[layers.length-1].id},ref:rf,grid:{on:!!g.on,snap:!!g.snap,size:[10,20,25,50,100].includes(g.size)?g.size:50}}}
@@ -573,23 +575,38 @@ $('#pfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)retur
 $('#psave').onclick=()=>{finishCur();const d=new Date(),z=n=>String(n).padStart(2,'0'),name=`plumita-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.plumita.json`;
  dl(new Blob([JSON.stringify({app:'plumita',v:1,doc,ref,grid})],{type:'application/json'}),name);toast('Proyecto guardado en tus descargas')};
 
-/* ---------- importar SVG (etapa 8) ---------- */
-let svgNote='',svgApprox=0;
+/* ---------- importar SVG (etapa 8, rehecho en la 26) ---------- */
+let svgNote='',svgWarn=null,colAl=1,curCol='#14161a',svgVP=[1080,1080],colCtx=null;
 const NAMED={black:'#000000',white:'#ffffff',red:'#ff0000',green:'#008000',blue:'#0000ff',yellow:'#ffff00',orange:'#ffa500',purple:'#800080',gray:'#808080',grey:'#808080',cyan:'#00ffff',aqua:'#00ffff',magenta:'#ff00ff',fuchsia:'#ff00ff',pink:'#ffc0cb',brown:'#a52a2a',lime:'#00ff00',navy:'#000080',teal:'#008080',silver:'#c0c0c0',gold:'#ffd700',maroon:'#800000',olive:'#808000'};
-function normCol(c,def){if(c==null)return def;c=String(c).trim().toLowerCase();if(!c||c==='inherit')return def;if(c==='none'||c==='transparent')return'none';if(c==='currentcolor')return'#14161a';
- let m=c.match(/^#([0-9a-f]{3})$/);if(m)return'#'+[...m[1]].map(x=>x+x).join('');
- m=c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);if(m)return'#'+m[1];
- m=c.match(/^rgba?\(([^)]+)\)/);if(m){const v=m[1].split(/[\s,\/]+/).filter(Boolean).slice(0,3).map(x=>x.endsWith('%')?Math.round(parseFloat(x)*2.55):Math.round(parseFloat(x)));if(v.length===3&&v.every(fin2))return'#'+v.map(n=>Math.max(0,Math.min(255,n)).toString(16).padStart(2,'0')).join('')}
- if(NAMED[c])return NAMED[c];if(c.startsWith('url(')){svgApprox++;return'#8a8a8a'}return def}
-function cssDecl(t){const o={};String(t).split(';').forEach(p=>{const i=p.indexOf(':');if(i>0)o[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim()});return o}
-function parseCss(t){const r={};for(const m of String(t).matchAll(/([^{}]+)\{([^}]*)\}/g)){const st=cssDecl(m[2]);for(const sel of m[1].split(',')){const k=sel.trim().match(/^\.([\w-]+)$/);if(k)r[k[1]]=Object.assign(r[k[1]]||{},st)}}return r}
-function elStyle(el,css){const o={};for(const k of['fill','stroke','stroke-width','fill-opacity','stroke-opacity','opacity','stroke-linejoin','stroke-linecap','stroke-dasharray','display','visibility']){const v=el.getAttribute(k);if(v!=null)o[k]=v}
- for(const c of(el.getAttribute('class')||'').split(/\s+/))if(css[c])Object.assign(o,css[c]);const st=el.getAttribute('style');if(st)Object.assign(o,cssDecl(st));return o}
+const hx2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0');
+/* devuelve #rrggbb o none; la transparencia del color queda en colAl */
+function normCol(c,def){colAl=1;if(c==null)return def;c=String(c).trim().toLowerCase();if(!c||c==='inherit')return def;if(c==='none')return'none';if(c==='transparent'){colAl=0;return'none'}if(c==='currentcolor')return curCol;
+ let m=c.match(/^#([0-9a-f]{3})([0-9a-f])?$/);if(m){if(m[2])colAl=parseInt(m[2]+m[2],16)/255;return'#'+[...m[1]].map(x=>x+x).join('')}
+ m=c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);if(m){if(m[2])colAl=parseInt(m[2],16)/255;return'#'+m[1]}
+ m=c.match(/^rgba?\(([^)]+)\)/);if(m){const v=m[1].split(/[\s,\/]+/).filter(Boolean),f=v.slice(0,3).map(x=>x.endsWith('%')?parseFloat(x)*2.55:parseFloat(x));if(f.length===3&&f.every(fin2)){if(v[3]!==undefined){const a=v[3].endsWith('%')?parseFloat(v[3])/100:parseFloat(v[3]);if(fin2(a))colAl=Math.max(0,Math.min(1,a))}return'#'+f.map(hx2).join('')}}
+ if(NAMED[c])return NAMED[c];
+ if(c.startsWith('url(')){const fb=c.replace(/^url\([^)]*\)\s*/,'');if(fb)return normCol(fb,def);if(svgWarn)svgWarn.pat++;return'#8a8a8a'}
+ return cssCol(c)||def}
+/* cualquier otro color de CSS (hsl, nombres, oklch…): lo resuelve el navegador */
+function cssCol(c){try{if(!(window.CSS&&CSS.supports&&CSS.supports('color',c)))return null;if(!colCtx)colCtx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});colCtx.fillStyle='#000';colCtx.fillStyle=c;const s=String(colCtx.fillStyle);if(/^(#|rgb)/.test(s))return normCol(s,null);
+ colCtx.clearRect(0,0,1,1);colCtx.fillRect(0,0,1,1);const d=colCtx.getImageData(0,0,1,1).data;colAl=d[3]/255;return'#'+[d[0],d[1],d[2]].map(hx2).join('')}catch(e){return null}}
+function cssDecl(t){const o={};String(t).split(';').forEach(p=>{const i=p.indexOf(':');if(i>0){const k=p.slice(0,i).trim();o[k.startsWith('--')?k:k.toLowerCase()]=p.slice(i+1).replace(/!\s*important/i,'').trim()}});return o}
+function parseCss(t,out){t=String(t).replace(/\/\*[\s\S]*?\*\//g,'').replace(/<!--|-->/g,'').replace(/@(import|charset|namespace)[^;]*;/gi,'');let i=0;
+ while(i<t.length){const b=t.indexOf('{',i);if(b<0)break;const head=t.slice(i,b).trim();let dep=1,j=b+1;while(j<t.length&&dep){if(t[j]==='{')dep++;else if(t[j]==='}')dep--;j++}const body=t.slice(b+1,dep?j:j-1);i=j;
+  if(head[0]==='@'){if(/^@(supports|layer|media\s+(all|screen))\b/i.test(head)&&!/prefers/i.test(head))parseCss(body,out);continue}
+  const d=cssDecl(body);for(const s of head.split(',')){const q=s.trim();if(q)out.push({s:q,w:(q.match(/#[\w-]+/g)||[]).length*1e4+(q.match(/[.[:][\w-]+/g)||[]).length*100+(q.match(/(^|[\s>+~])[a-z][\w-]*/gi)||[]).length,d})}}
+ return out}
+const SVGP=['fill','stroke','stroke-width','fill-opacity','stroke-opacity','opacity','stroke-linejoin','stroke-linecap','stroke-dasharray','display','visibility','color','fill-rule','clip-rule','clip-path','mask','mask-type','stop-color','stop-opacity','transform'];
+function elStyle(el,css){const o={};for(const k of SVGP){const v=el.getAttribute(k);if(v!=null)o[k]=v}
+ for(const r of css){let m=false;try{m=el.matches(r.s)}catch(e){}if(m)Object.assign(o,r.d)}
+ const st=el.getAttribute('style');if(st)Object.assign(o,cssDecl(st));
+ for(const k in o)for(let n=0;n<5&&o[k].includes('var(');n++)o[k]=o[k].replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g,(_,a,f)=>(css.vars&&css.vars[a])||f||'inherit');return o}
 const mmul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
-function parseTf(t){let M=[1,0,0,1,0,0];if(!t)return M;for(const m of t.matchAll(/(\w+)\s*\(([^)]*)\)/g)){const v=m[2].split(/[\s,]+/).filter(Boolean).map(Number),f=m[1];let n=null;
- if(f==='matrix'&&v.length===6)n=v;else if(f==='translate')n=[1,0,0,1,v[0]||0,v[1]||0];else if(f==='scale')n=[v[0],0,0,v[1]===undefined?v[0]:v[1],0,0];
+function parseTf(t){let M=[1,0,0,1,0,0];if(!t)return M;for(const m of t.matchAll(/(\w+)\s*\(([^)]*)\)/g)){const v=(m[2].match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?[a-z]*/gi)||[]).map(x=>/rad$/i.test(x)&&!/grad$/i.test(x)?parseFloat(x)*180/Math.PI:/turn$/i.test(x)?parseFloat(x)*360:parseFloat(x)),f=m[1].toLowerCase();let n=null;
+ if(f==='matrix'&&v.length===6)n=v;else if(f==='translate')n=[1,0,0,1,v[0]||0,v[1]||0];else if(f==='translatex')n=[1,0,0,1,v[0]||0,0];else if(f==='translatey')n=[1,0,0,1,0,v[0]||0];
+ else if(f==='scale')n=[v[0],0,0,v[1]===undefined?v[0]:v[1],0,0];else if(f==='scalex')n=[v[0],0,0,1,0,0];else if(f==='scaley')n=[1,0,0,v[0],0,0];
  else if(f==='rotate'){const a=(v[0]||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);n=[c,s,-s,c,0,0];if(v.length===3)n=mmul(mmul([1,0,0,1,v[1],v[2]],n),[1,0,0,1,-v[1],-v[2]])}
- else if(f==='skewX')n=[1,0,Math.tan((v[0]||0)*Math.PI/180),1,0,0];else if(f==='skewY')n=[1,Math.tan((v[0]||0)*Math.PI/180),0,1,0,0];
+ else if(f==='skewx')n=[1,0,Math.tan((v[0]||0)*Math.PI/180),1,0,0];else if(f==='skewy')n=[1,Math.tan((v[0]||0)*Math.PI/180),0,1,0,0];
  if(n&&n.every(fin2))M=mmul(M,n)}return M}
 function arcToC(x1,y1,rx,ry,phi,fa,fs,x2,y2){if(rx===0||ry===0||(x1===x2&&y1===y2))return[[x1,y1,x2,y2,x2,y2]];rx=Math.abs(rx);ry=Math.abs(ry);
  const ph=phi*Math.PI/180,cp=Math.cos(ph),sp=Math.sin(ph),dx=(x1-x2)/2,dy=(y1-y2)/2,xp=cp*dx+sp*dy,yp=-sp*dx+cp*dy;
@@ -607,7 +624,7 @@ function parseD(d){const subs=[];let sub=null,x=0,y=0,sx=0,sy=0,pc=null,pq=null,
  const start=()=>{if(!sub){sub={sx:x,sy:y,segs:[],closed:false};subs.push(sub)}};
  const seg=(a,b,c,e,f,g)=>{start();sub.segs.push([a,b,c,e,f,g]);x=f;y=g};
  const qseg=(qx,qy,f,g)=>seg(x+2/3*(qx-x),y+2/3*(qy-y),f+2/3*(qx-f),g+2/3*(qy-g),f,g);
- while(true){ws();if(i>=L)break;if(/[A-Za-z]/.test(d[i]))cmd=d[i++];else if(!cmd)throw 0;
+ try{while(true){ws();if(i>=L)break;if(/[A-Za-z]/.test(d[i]))cmd=d[i++];else if(!cmd)throw 0;
   const rel=cmd===cmd.toLowerCase(),C=cmd.toUpperCase(),ox=rel?x:0,oy=rel?y:0;
   if(C==='Z'){if(sub)sub.closed=true;x=sx;y=sy;sub=null;pc=pq=null;cmd='';continue}
   if(C==='M'){const nx=num()+ox,ny=num()+oy;x=sx=nx;y=sy=ny;sub={sx:nx,sy:ny,segs:[],closed:false};subs.push(sub);cmd=rel?'l':'L';pc=pq=null;continue}
@@ -619,62 +636,125 @@ function parseD(d){const subs=[];let sub=null,x=0,y=0,sx=0,sy=0,pc=null,pq=null,
   else if(C==='Q'){const qx=num()+ox,qy=num()+oy,f=num()+ox,g=num()+oy;qseg(qx,qy,f,g);pq=[qx,qy];pc=null}
   else if(C==='T'){const q=pq?[2*x-pq[0],2*y-pq[1]]:[x,y],f=num()+ox,g=num()+oy;qseg(q[0],q[1],f,g);pq=q;pc=null}
   else if(C==='A'){const rx=num(),ry=num(),ph=num(),fa=flag(),fs=flag(),nx=num()+ox,ny=num()+oy,arcs=arcToC(x,y,rx,ry,ph,fa,fs,nx,ny);for(const s of arcs)seg(...s);pc=pq=null}
-  else throw 0}
- return subs}
+  else throw 0}}catch(e){}
+ return subs.filter(s=>s.segs.length)}
 function subNodes(sub,M){const tp=(px,py)=>[M[0]*px+M[2]*py+M[4],M[1]*px+M[3]*py+M[5]],p0=tp(sub.sx,sub.sy),nodes=[{x:p0[0],y:p0[1],i:[0,0],o:[0,0],s:false}];
  for(const g of sub.segs){const last=nodes[nodes.length-1],c1=tp(g[0],g[1]),c2=tp(g[2],g[3]),e=tp(g[4],g[5]),lo=[c1[0]-last.x,c1[1]-last.y],ei=[c2[0]-e[0],c2[1]-e[1]];
   if(Math.hypot(e[0]-last.x,e[1]-last.y)<1e-6&&Math.hypot(...lo)<1e-6&&Math.hypot(...ei)<1e-6)continue;last.o=lo;nodes.push({x:e[0],y:e[1],i:ei,o:[0,0],s:false})}
  if(sub.closed&&nodes.length>1){const f=nodes[0],l=nodes[nodes.length-1];if(Math.hypot(f.x-l.x,f.y-l.y)<1e-3){f.i=l.i;nodes.pop()}}
  for(const n of nodes){for(const w of['i','o'])if(Math.hypot(n[w][0],n[w][1])<1e-6)n[w]=[0,0];const lo=Math.hypot(...n.o),li=Math.hypot(...n.i);n.s=lo>1e-6&&li>1e-6&&Math.abs(n.o[0]*n.i[1]-n.o[1]*n.i[0])<1e-3*lo*li&&n.o[0]*n.i[0]+n.o[1]*n.i[1]<0}
  return nodes.length>1?nodes:null}
-function shapeD(el,tag){const a=n=>parseFloat(el.getAttribute(n))||0;
+function shapeD(el,tag){const a=(n,r)=>{const s=el.getAttribute(n),v=parseFloat(s)||0;return s&&/%\s*$/.test(s)?v/100*(r===2?Math.hypot(...svgVP)/Math.SQRT2:svgVP[r||0]):v};
  if(tag==='path')return el.getAttribute('d');
- if(tag==='rect'){const x=a('x'),y=a('y'),w=a('width'),h=a('height');if(w<=0||h<=0)return null;let rx=el.getAttribute('rx')!=null?a('rx'):a('ry'),ry=el.getAttribute('ry')!=null?a('ry'):rx;rx=Math.min(rx,w/2);ry=Math.min(ry,h/2);
+ if(tag==='rect'){const x=a('x'),y=a('y',1),w=a('width'),h=a('height',1);if(w<=0||h<=0)return null;let rx=el.getAttribute('rx')!=null?a('rx'):a('ry',1),ry=el.getAttribute('ry')!=null?a('ry',1):rx;rx=Math.min(rx,w/2);ry=Math.min(ry,h/2);
   return rx>0&&ry>0?`M${x+rx} ${y}H${x+w-rx}A${rx} ${ry} 0 0 1 ${x+w} ${y+ry}V${y+h-ry}A${rx} ${ry} 0 0 1 ${x+w-rx} ${y+h}H${x+rx}A${rx} ${ry} 0 0 1 ${x} ${y+h-ry}V${y+ry}A${rx} ${ry} 0 0 1 ${x+rx} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`}
- if(tag==='circle'||tag==='ellipse'){const cx=a('cx'),cy=a('cy'),rx=tag==='circle'?a('r'):a('rx'),ry=tag==='circle'?a('r'):a('ry');if(rx<=0||ry<=0)return null;return`M${cx+rx} ${cy}A${rx} ${ry} 0 1 1 ${cx-rx} ${cy}A${rx} ${ry} 0 1 1 ${cx+rx} ${cy}Z`}
- if(tag==='line')return`M${a('x1')} ${a('y1')}L${a('x2')} ${a('y2')}`;
- if(tag==='polyline'||tag==='polygon'){const v=(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number);if(v.length<4||!v.every(fin2))return null;let d='M'+v[0]+' '+v[1];for(let i=2;i+1<v.length;i+=2)d+='L'+v[i]+' '+v[i+1];return d+(tag==='polygon'?'Z':'')}
+ if(tag==='circle'||tag==='ellipse'){const cx=a('cx'),cy=a('cy',1),rx=tag==='circle'?a('r',2):a('rx'),ry=tag==='circle'?a('r',2):a('ry',1);if(rx<=0||ry<=0)return null;return`M${cx+rx} ${cy}A${rx} ${ry} 0 0 1 ${cx} ${cy+ry}A${rx} ${ry} 0 0 1 ${cx-rx} ${cy}A${rx} ${ry} 0 0 1 ${cx} ${cy-ry}A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}Z`}
+ if(tag==='line')return`M${a('x1')} ${a('y1',1)}L${a('x2')} ${a('y2',1)}`;
+ if(tag==='polyline'||tag==='polygon'){const v=((el.getAttribute('points')||'').match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)||[]).map(Number);if(v.length<4)return null;let d='M'+v[0]+' '+v[1];for(let i=2;i+1<v.length;i+=2)d+='L'+v[i]+' '+v[i+1];return d+(tag==='polygon'?'Z':'')}
  return null}
 function subBounds(subs){let a=1e9,b=1e9,c=-1e9,d=-1e9;const up=(x,y)=>{if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y};for(const s of subs){up(s.sx,s.sy);for(const g of s.segs){up(g[0],g[1]);up(g[2],g[3]);up(g[4],g[5])}}return{x0:a,y0:b,x1:c,y1:d}}
 const urlId=v=>{const m=/^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/.exec(String(v==null?'':v).trim());return m?m[1]:null};
 function svgGrad(gmap,css,id){const el=gmap[id];if(!el)return null;const chain=[];let e=el;for(let n=0;e&&n<8;n++){chain.push(e);const h=e.getAttribute('href')||e.getAttribute('xlink:href');e=h&&h[0]==='#'?gmap[h.slice(1)]:null}
  const A=n=>{for(const x of chain){const v=x.getAttribute(n);if(v!=null)return v}return null};
  let ss=[];for(const x of chain){ss=[...x.children].filter(c=>c.localName==='stop');if(ss.length)break}if(!ss.length)return null;
- const stops=ss.map(s=>{const st=elStyle(s,css),d=cssDecl(s.getAttribute('style')||''),col=s.getAttribute('stop-color')||d['stop-color']||st['stop-color']||'#000000',op=s.getAttribute('stop-opacity')??d['stop-opacity']??st['stop-opacity']??1;
-  let off=String(s.getAttribute('offset')||'0').trim();off=off.endsWith('%')?parseFloat(off)/100:parseFloat(off);const c=normCol(col,'#000000');
-  return{o:Math.max(0,Math.min(1,fin2(off)?off:0)),c:c==='none'?'#000000':c,a:Math.max(0,Math.min(1,fin2(parseFloat(op))?parseFloat(op):1))}}).sort((a,b)=>a.o-b.o);
- if(stops.length===1)stops.push({...stops[0],o:1});return{t:el.localName==='radialGradient'?'r':'l',A,stops}}
+ const stops=ss.map(s=>{const st=elStyle(s,css),op=parseFloat(st['stop-opacity']??1);
+  let off=String(s.getAttribute('offset')||'0').trim();off=off.endsWith('%')?parseFloat(off)/100:parseFloat(off);const c=normCol(st['stop-color'],'#000000'),al=colAl;
+  return{o:Math.max(0,Math.min(1,fin2(off)?off:0)),c:c==='none'?'#000000':c,a:Math.max(0,Math.min(1,(fin2(op)?op:1)*al))}}).sort((a,b)=>a.o-b.o);
+ if(stops.length===1)stops.push({...stops[0],o:1});if(stops.length>12){const n=stops.length;stops.splice(0,n,...Array.from({length:12},(_,i)=>stops[Math.round(i*(n-1)/11)]))}
+ return{t:el.localName==='radialGradient'?'r':'l',A,stops}}
 function gradFromSvg(gmap,css,id,M,bb){const gi=svgGrad(gmap,css,id);if(!gi)return null;const A=gi.A,obb=(A('gradientUnits')||'objectBoundingBox')!=='userSpaceOnUse',GT=parseTf(A('gradientTransform')),W=bb.x1-bb.x0||1,Hh=bb.y1-bb.y0||1;
- const num=(n,d)=>{let v=A(n);if(v==null)return d;v=String(v).trim();return v.endsWith('%')?parseFloat(v)/100:parseFloat(v)},ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],
+ const num=(n,d,r)=>{let v=A(n);v=v==null?d+'%':String(v).trim();return v.endsWith('%')?parseFloat(v)/100*(obb?1:r===2?Math.hypot(...svgVP)/Math.SQRT2:svgVP[r]):parseFloat(v)},ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],
   toDoc=(x,y)=>{let q=ap(GT,x,y);if(obb)q=[bb.x0+q[0]*W,bb.y0+q[1]*Hh];return ap(M,q[0],q[1])};let pts;
- if(gi.t==='l'){pts=[toDoc(num('x1',0),num('y1',0)),toDoc(num('x2',obb?1:0),num('y2',0))]}
- else{const cx=num('cx',.5),cy=num('cy',.5),r=num('r',.5),C=toDoc(cx,cy),R1=toDoc(cx+r,cy),R2=toDoc(cx,cy+r),rr=(Math.hypot(R1[0]-C[0],R1[1]-C[1])+Math.hypot(R2[0]-C[0],R2[1]-C[1]))/2;pts=[C,[C[0]+rr,C[1]]]}
+ if(gi.t==='l'){pts=[toDoc(num('x1',0,0),num('y1',0,1)),toDoc(num('x2',100,0),num('y2',0,1))]}
+ else{const cx=num('cx',50,0),cy=num('cy',50,1),r=num('r',50,2),C=toDoc(cx,cy),R1=toDoc(cx+r,cy),R2=toDoc(cx,cy+r),rr=(Math.hypot(R1[0]-C[0],R1[1]-C[1])+Math.hypot(R2[0]-C[0],R2[1]-C[1]))/2;pts=[C,[C[0]+rr,C[1]]]}
  if(!pts.flat().every(fin2))return null;return{t:gi.t,pts,s:gi.stops}}
-function svgToProject(txt){svgApprox=0;svgNote='';let skip=0,total=0;
- const dom=new DOMParser().parseFromString(txt,'image/svg+xml');if(dom.querySelector('parsererror'))return null;const root=dom.documentElement;if(!root||root.localName!=='svg')return null;
- const vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);let W,Hh,mx=0,my=0;
- if(vb.length===4&&vb.every(fin2)&&vb[2]>0&&vb[3]>0){mx=vb[0];my=vb[1];W=vb[2];Hh=vb[3]}else{W=parseFloat(root.getAttribute('width'))||1080;Hh=parseFloat(root.getAttribute('height'))||1080}
- let k=1;const big=Math.max(W,Hh);if(big<200)k=1080/big;if(big*k>8000)k=8000/big;
- const css={};dom.querySelectorAll('style').forEach(s=>Object.assign(css,parseCss(s.textContent)));
- const gmap={};dom.querySelectorAll('linearGradient,radialGradient').forEach(g=>{const id=g.getAttribute('id');if(id)gmap[id]=g});
- const out=[],SKIPT=['defs','clipPath','mask','symbol','marker','pattern','style','title','desc','metadata','linearGradient','radialGradient','script','namedview','filter'];
- function add(d,M,cur){let subs;try{subs=parseD(d)}catch(e){skip++;return}if(cur.fill==='none'&&cur.stroke==='none')return;const bb=subBounds(subs);
-  const sw=cur.stroke==='none'?0:cur.sw*Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2])),arr=subs.map(s=>({nodes:subNodes(s,M),closed:s.closed})).filter(a=>a.nodes);
-  const mk2=(a,holes)=>{total+=a.nodes.length;if(total>60000)throw 1;const p={nodes:a.nodes,closed:a.closed,fill:cur.fill,stroke:cur.stroke,sw};Object.assign(p,cur.ln);if(cur.fref){const gg=gradFromSvg(gmap,css,cur.fref,M,bb);if(gg)p.gf=gg}if(cur.sref){const gg=gradFromSvg(gmap,css,cur.sref,M,bb);if(gg)p.gs=gg}{const fo=cur.fop*cur.op,so=cur.sop*cur.op;if(fo<1)p.fo=Math.max(0,fo);if(so<1)p.so=Math.max(0,so)}if(holes&&holes.length)p.holes=holes;out.push(p)};
-  if(cur.fill!=='none'&&arr.length>1&&arr.every(a=>a.closed)){const ar=arr.map(a=>Math.abs(area(polyOf(segsOf(a.nodes))))),mi=ar.indexOf(Math.max(...ar)),main=arr[mi],poly=polyOf(segsOf(main.nodes)),holes=[],rest=[];
-   arr.forEach((a,j)=>{if(j!==mi)(inPoly(poly,[a.nodes[0].x,a.nodes[0].y])?holes:rest).push(a)});mk2(main,holes.map(h=>h.nodes));rest.forEach(a=>mk2(a))}
-  else arr.forEach(a=>mk2(a))}
- function walk(el,M,inh){for(const ch of el.children){const tag=ch.localName;if(SKIPT.includes(tag))continue;if(['text','image','use','foreignObject','switch'].includes(tag)){skip++;continue}
-  const st=elStyle(ch,css);if(st.display==='none'||st.visibility==='hidden')continue;const M2=mmul(M,parseTf(ch.getAttribute('transform')));
-  const fu=urlId(st.fill),su=urlId(st.stroke),gf0=fu&&svgGrad(gmap,css,fu),gs0=su&&svgGrad(gmap,css,su),cur={fref:st.fill==null?inh.fref:(gf0?fu:null),sref:st.stroke==null?inh.sref:(gs0?su:null),fill:gf0?gf0.stops[0].c:normCol(st.fill,inh.fill),stroke:gs0?gs0.stops[0].c:normCol(st.stroke,inh.stroke),sw:st['stroke-width']!=null?parseFloat(st['stroke-width']):inh.sw};if(st['fill-opacity']==='0')cur.fill='none';if(!fin2(cur.sw))cur.sw=inh.sw;
-  {const ln=Object.assign({},inh.ln),lj=st['stroke-linejoin'],lc=st['stroke-linecap'],da=st['stroke-dasharray'];if(lj)ln.join=({'miter-clip':'miter',arcs:'miter'})[lj]||lj;if(lc)ln.cap=lc;
-   if(da!==undefined){const v=String(da).trim()==='none'?[]:String(da).split(/[\s,]+/).map(parseFloat).filter(fin2);ln.dash=!v.length?'solid':v[0]<=cur.sw*.3?(v.length>2?'dashdot':'dot'):'dash'}
-   const num=(x,d)=>x!=null&&fin2(parseFloat(x))?parseFloat(x):d;cur.ln=ln;cur.op=inh.op*num(st.opacity,1);cur.fop=num(st['fill-opacity'],inh.fop);cur.sop=num(st['stroke-opacity'],inh.sop)}
-  if(tag==='g'||tag==='a'){walk(ch,M2,cur);continue}const d=shapeD(ch,tag);if(d)add(d,M2,cur)}}
- try{walk(root,[k,0,0,k,-mx*k,-my*k],{fill:'#000000',stroke:'none',sw:1,ln:{},op:1,fop:1,sop:1,fref:null,sref:null})}catch(e){svgNote='El SVG es demasiado complejo para importarlo';return null}
- if(!out.length){svgNote='El SVG no tiene formas compatibles';return null}
- svgNote='SVG importado'+(skip?` (se omitieron ${skip} elemento${skip>1?'s':''} no compatible${skip>1?'s':''}: texto, imágenes…)`:'')+(svgApprox?' · los degradados quedaron en gris':'');
- return cleanProject({app:'plumita',doc:{w:Math.max(16,Math.round(W*k)),h:Math.max(16,Math.round(Hh*k)),paths:out},grid:{...grid}})}
+/* reparte los contornos de un <path> en piezas con sus huecos, respetando fill-rule */
+function nestSubs(arr,rule){const I=arr.map(a=>{const P=polyOf(segsOf(a.nodes)),ar=area(P);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{a,P,ar,ab:Math.abs(ar),x0,y0,x1,y1}}),S=I.slice().sort((a,b)=>b.ab-a.ab),out=[];
+ S.forEach((p,i)=>{let par=null;const e=1e-3,T=[0,.37,.71].map(f=>p.P[Math.floor(f*p.P.length)]);
+  for(let j=i-1;j>=0;j--){const q=S[j];if(p.x0<q.x0-e||p.x1>q.x1+e||p.y0<q.y0-e||p.y1>q.y1+e)continue;if(T.filter(t=>inPoly(q.P,t)).length>=2){par=q;break}}
+  p.w=(par?par.w:0)+(p.ar<0?-1:1);p.dep=par?par.dep+1:0;p.solid=rule==='evenodd'?p.dep%2===0:p.w!==0;const ps=!!par&&par.solid;
+  if(p.solid&&!ps){p.pc={a:p.a,holes:[]};out.push(p.pc)}else if(!p.solid&&ps&&par.pc){par.pc.holes.push(p.a.nodes);p.pc=null}else{p.pc=par?par.pc:null;out.push({a:p.a,holes:[],red:true})}});
+ return out}
+const isRect=p=>p.closed&&p.nodes.length===4&&!(p.holes&&p.holes.length)&&p.nodes.every((n,i)=>{const m=p.nodes[(i+1)%4];return!n.i[0]&&!n.i[1]&&!n.o[0]&&!n.o[1]&&(Math.abs(n.x-m.x)<1e-3||Math.abs(n.y-m.y)<1e-3)});
+function svgToProject(txt){svgWarn={text:0,img:0,pat:0,filt:0,oth:0};svgNote='';curCol='#14161a';let total=0,steps=0,setN=0;
+ let dom=new DOMParser().parseFromString(txt,'image/svg+xml'),root=dom.documentElement;
+ if(dom.querySelector('parsererror')||!root||root.localName!=='svg'){dom=new DOMParser().parseFromString(txt,'text/html');root=dom.querySelector('svg');if(!root)return null}
+ const box=el=>{const v=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);return v.length===4&&v.every(fin2)&&v[2]>0&&v[3]>0?v:null},len=(v,r,d)=>{const n=parseFloat(v);return fin2(n)?(/%\s*$/.test(v)?n/100*r:n):d};
+ const vb=box(root);let W,Hh,mx=0,my=0;if(vb){[mx,my,W,Hh]=vb}else{W=len(root.getAttribute('width'),1080,0)||1080;Hh=len(root.getAttribute('height'),1080,0)||1080}
+ svgVP=[W,Hh];let k=1;const big=Math.max(W,Hh);if(big<200)k=1080/big;if(big*k>8000)k=8000/big;
+ const css=[];root.querySelectorAll('style').forEach(s=>parseCss(s.textContent,css));css.sort((a,b)=>a.w-b.w);css.vars={};for(const r of css)for(const q in r.d)if(q.startsWith('--'))css.vars[q]=r.d[q];{const d=cssDecl(root.getAttribute('style')||'');for(const q in d)if(q.startsWith('--'))css.vars[q]=d[q]}
+ const gmap={},ids={};root.querySelectorAll('[id]').forEach(e=>{const id=e.getAttribute('id');if(!ids[id])ids[id]=e;if(/^(linear|radial)Gradient$/.test(e.localName))gmap[id]=e});
+ const SKIPT=['defs','clipPath','mask','symbol','marker','pattern','style','title','desc','metadata','linearGradient','radialGradient','script','namedview','filter'],
+  BASE={fill:'#000000',stroke:'none',sw:1,ln:{cap:'butt',join:'miter'},op:1,fop:1,sop:1,fca:1,sca:1,fref:null,sref:null,col:'#14161a',fr:'nonzero',cr:'nonzero',vis:true,clip:false};
+ let out=[];const num=(x,d)=>x!=null&&fin2(parseFloat(x))?parseFloat(x):d;
+ function ctx(st,inh){curCol=inh.col;const col=st.color!=null?normCol(st.color,inh.col):inh.col;curCol=col==='none'?inh.col:col;
+  const fu=urlId(st.fill),su=urlId(st.stroke),gf0=fu&&svgGrad(gmap,css,fu),gs0=su&&svgGrad(gmap,css,su),c={...inh,col:curCol,ln:{...inh.ln}};
+  if(st.fill!=null&&st.fill!=='inherit'){c.fref=gf0?fu:null;c.fill=gf0?gf0.stops[0].c:normCol(st.fill,inh.fill);c.fca=gf0?1:colAl}
+  if(st.stroke!=null&&st.stroke!=='inherit'){c.sref=gs0?su:null;c.stroke=gs0?gs0.stops[0].c:normCol(st.stroke,inh.stroke);c.sca=gs0?1:colAl}
+  c.sw=num(st['stroke-width'],inh.sw);const lj=st['stroke-linejoin'],lc=st['stroke-linecap'],da=st['stroke-dasharray'];if(lj)c.ln.join=({'miter-clip':'miter',arcs:'miter'})[lj]||lj;if(lc)c.ln.cap=lc;
+  if(da!==undefined){const v=String(da).trim()==='none'?[]:String(da).split(/[\s,]+/).map(parseFloat).filter(fin2);c.ln.dash=!v.length||v.every(x=>!x)?'solid':v[0]<=c.sw*.3?(v.length>2?'dashdot':'dot'):'dash'}
+  c.op=inh.op*num(st.opacity,1);c.fop=num(st['fill-opacity'],inh.fop);c.sop=num(st['stroke-opacity'],inh.sop);if(st['fill-rule'])c.fr=st['fill-rule'];if(st['clip-rule'])c.cr=st['clip-rule'];if(st.visibility)c.vis=st.visibility==='visible'||(st.visibility==='inherit'&&inh.vis);
+  return c}
+ function add(d,M,cur,chain){if(!cur.vis)return[];const subs=parseD(d);if(cur.clip)cur={...cur,fill:'#000000',stroke:'none',fref:null,sref:null,op:1,fop:1,fca:1,fr:cur.cr};
+  if(cur.fill!=='none'&&cur.fop*cur.fca*cur.op<=0)cur={...cur,fill:'none'};if(cur.stroke==='none'||!(cur.sw>0)||cur.sop*cur.sca*cur.op<=0)cur={...cur,stroke:'none',sw:0};
+  if(cur.fill==='none'&&cur.stroke==='none')return[];const bb=subBounds(subs),made=[];
+  const sw=cur.sw*Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2])),arr=subs.map(s=>({nodes:subNodes(s,M),closed:s.closed})).filter(a=>a.nodes);
+  const mk2=(a,holes,F,S)=>{total+=a.nodes.length;if(total>60000)throw 1;const p={nodes:a.nodes,closed:a.closed,fill:F?cur.fill:'none',stroke:S?cur.stroke:'none',sw:S?sw:0,_c:chain};Object.assign(p,cur.ln);
+   if(F&&cur.fref){const gg=gradFromSvg(gmap,css,cur.fref,M,bb);if(gg)p.gf=gg}if(S&&cur.sref){const gg=gradFromSvg(gmap,css,cur.sref,M,bb);if(gg)p.gs=gg}
+   const fo=cur.fop*cur.fca*cur.op,so=cur.sop*cur.sca*cur.op;if(fo<1)p.fo=Math.max(0,fo);if(so<1)p.so=Math.max(0,so);if(holes&&holes.length)p.holes=holes;out.push(p);made.push(p)};
+  const F=cur.fill!=='none',S=cur.stroke!=='none';
+  if(!F||arr.length<2){if(F&&!S)arr.forEach(a=>a.closed=true);arr.forEach(a=>mk2(a,null,F,S));return made}
+  const allC=arr.every(a=>a.closed),join=S&&allC,fa=arr.map(a=>({nodes:join?a.nodes:cloneN(a.nodes),closed:true}));
+  for(const q of nestSubs(fa,cur.fr)){if(q.red&&!join)continue;mk2(q.a,q.holes,true,join)}
+  if(S&&!allC)arr.forEach(a=>mk2(a,null,false,true));return made}
+ function vport(el,w,h){const b=box(el);if(!b)return[1,0,0,1,0,0];const pa=(el.getAttribute('preserveAspectRatio')||'').trim();let sx=w/b[2],sy=h/b[3],ax=.5,ay=.5;if(pa!=='none'){sx=sy=/slice/.test(pa)?Math.max(sx,sy):Math.min(sx,sy);if(/xMin/.test(pa))ax=0;if(/xMax/.test(pa))ax=1;if(/YMin/.test(pa))ay=0;if(/YMax/.test(pa))ay=1}else ax=ay=0;
+  return[sx,0,0,sy,(w-b[2]*sx)*ax-b[0]*sx,(h-b[3]*sy)*ay-b[1]*sy]}
+ const collect=fn=>{const o=out;out=[];try{fn();return out}finally{out=o}};
+ function localBox(el,cur,dep){const ps=collect(()=>node(el,[1,0,0,1,0,0],{...BASE,fill:'#000000'},[],dep+1,true));const r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const p of ps){const b=bounds(p);r.x0=Math.min(r.x0,b.x0);r.y0=Math.min(r.y0,b.y0);r.x1=Math.max(r.x1,b.x1);r.y1=Math.max(r.y1,b.y1)}return ps.length?r:{x0:0,y0:0,x1:1,y1:1}}
+ const pushSet=(chain,t,ps)=>{const w=svgWarn;return ps.length?chain.concat({n:++setN,t,ps}):chain};
+ function chainOf(st,el,M,chain,dep){if(dep>16)return chain;const cid=urlId(st['clip-path']),mid=urlId(st.mask||st['mask-image']);
+  for(const[id,tag]of[[cid,'clipPath'],[mid,'mask']]){const m=id&&ids[id];if(!m||m.localName!==tag)continue;const ms=elStyle(m,css);let M2=mmul(M,tag==='clipPath'?parseTf(ms.transform):[1,0,0,1,0,0]);
+   if(m.getAttribute(tag==='clipPath'?'clipPathUnits':'maskContentUnits')==='objectBoundingBox'){const b=localBox(el,null,dep);M2=mmul(M2,[b.x1-b.x0,0,0,b.y1-b.y0,b.x0,b.y0])}
+   const base=ctx({...ms,opacity:null,fill:tag==='mask'?ms.fill:null},{...BASE,clip:tag==='clipPath'}),ps=collect(()=>walk(m,M2,base,[],dep+1));
+   if(tag==='clipPath'){if(ps.length){chain=pushSet(chain,'c',ps);chain[chain.length-1].clip=true}chain=chainOf(ms,el,M,chain,dep+1);continue}
+   const op=p=>(p.fill==='none'||(lv(p,'fo')>=1&&!p.gf))&&p.stroke==='none',alpha=ms['mask-type']==='alpha';
+   if(alpha)for(const p of ps){for(const q of['fill','stroke'])if(p[q]!=='none')p[q]='#ffffff';for(const q of['gf','gs'])if(p[q])p[q].s.forEach(s=>s.c='#ffffff')}
+   if(ps.length&&ps.every(p=>op(p)&&p.fill==='#ffffff'))chain=pushSet(chain,'c',ps);
+   else if(ps.length>1&&isRect(ps[0])&&ps[0].fill==='#ffffff'&&op(ps[0])&&ps.slice(1).every(p=>op(p)&&p.fill==='#000000')){chain=pushSet(chain,'x',ps.slice(1));chain[chain.length-1].frame=ps[0];chain[chain.length-1].all=ps}
+   else chain=pushSet(chain,'l',ps)}
+  return chain}
+ function node(ch,M,inh,chain,dep,bare){const tag=ch.localName;if(SKIPT.includes(tag))return;if(++steps>60000)throw 1;
+  if(tag==='text'){svgWarn.text++;return}if(tag==='image'){svgWarn.img++;return}if(tag==='foreignObject'){if(!ch.parentNode||ch.parentNode.localName!=='switch')svgWarn.oth++;return}
+  const st=elStyle(ch,css);if(st.display==='none')return;const M2=bare?M:mmul(M,parseTf(st.transform)),cur=ctx(st,inh);if(ch.getAttribute('filter'))svgWarn.filt++;
+  const d=shapeD(ch,tag);
+  if(d){/* contorno por dentro o por fuera, como lo escribe Plumita */
+   const cp=!bare&&ids[urlId(st['clip-path'])],c1=cp&&cp.localName==='clipPath'&&cp.children.length===1&&cp.children[0].localName==='path'?cp.children[0].getAttribute('d'):null;
+   if(tag==='path'&&c1&&cur.fill==='none'&&cur.stroke!=='none'&&/z\s*$/i.test(d)&&(c1===d||(c1.endsWith(d)&&/^M[^M]*z$/i.test(c1.slice(0,-d.length))))){
+    const al=c1===d?'inside':'outside',o0=out.length,c2={...cur,sw:cur.sw/2},prev=out[o0-1],ps=add(d,M2,{...c2,fill:'#000000',fr:'evenodd',fop:1,fca:1,fref:null},chain);
+    for(const p of ps){p.align=al;p.fill='none';delete p.fo;delete p.gf}
+    if(ps.length===1&&prev&&prev._d===d&&prev._c===chain&&prev.stroke==='none'){const s=ps[0];out.pop();for(const q of['stroke','sw','join','cap','dash','align','so','gs'])if(s[q]!==undefined)prev[q]=s[q]}return}
+   const ps=add(d,M2,cur,bare?chain:chainOf(st,ch,M2,chain,dep));if(ps.length===1)ps[0]._d=d;return}
+  const ch2=bare?chain:chainOf(st,ch,M2,chain,dep);
+  if(tag==='g'||tag==='a'||tag==='switch'){walk(ch,M2,cur,ch2,dep);return}
+  const X=len(ch.getAttribute('x'),svgVP[0],0),Y=len(ch.getAttribute('y'),svgVP[1],0),M3=mmul(M2,[1,0,0,1,X,Y]),wA=ch.getAttribute('width'),hA=ch.getAttribute('height');
+  if(tag==='svg'){walk(ch,mmul(M3,vport(ch,len(wA,svgVP[0],svgVP[0]),len(hA,svgVP[1],svgVP[1]))),cur,ch2,dep);return}
+  if(tag==='use'){const h=ch.getAttribute('href')||ch.getAttribute('xlink:href')||'',t=h[0]==='#'&&ids[h.slice(1)];if(!t){svgWarn.oth++;return}if(dep>16)return;
+   if(t.localName==='symbol'||t.localName==='svg'){const w=len(wA??t.getAttribute('width'),svgVP[0],svgVP[0]),hh=len(hA??t.getAttribute('height'),svgVP[1],svgVP[1]);walk(t,mmul(M3,vport(t,w,hh)),ctx(elStyle(t,css),cur),ch2,dep+1)}
+   else node(t,M3,cur,ch2,dep+1)}}
+ function walk(el,M,inh,chain,dep){for(const ch of el.children)node(ch,M,inh,chain,dep)}
+ try{const rs=elStyle(root,css),M0=[k,0,0,k,-mx*k,-my*k];walk(root,M0,ctx(rs,BASE),[],0)}catch(e){svgNote='El SVG es demasiado complejo para importarlo';return null}
+ const w=svgWarn,pl=(n,a,b)=>n?[n+' '+(n>1?b:a)]:[],miss=[...pl(w.text,'texto','textos'),...pl(w.img,'imagen','imágenes'),...pl(w.filt,'filtro','filtros'),...pl(w.oth,'elemento no compatible','elementos no compatibles')];
+ if(!out.length){svgNote=miss.length?'El SVG solo tiene cosas que Plumita no lee: '+miss.join(', '):'El SVG no tiene formas compatibles';return null}
+ /* máscaras: cada combinación de recortes se vuelve un grupo enmascarado */
+ const D=[W*k,Hh*k],covers=(r,p)=>{const R=bounds(r),b=bounds(p),e=p.stroke==='none'?0:p.sw*(p.align==='outside'?1:.5);return(R.x0<=.5&&R.y0<=.5&&R.x1>=D[0]-.5&&R.y1>=D[1]-.5)||(R.x0<=b.x0-e+.5&&R.y0<=b.y0-e+.5&&R.x1>=b.x1+e-.5&&R.y1>=b.y1+e-.5)};
+ const users=new Map();for(const p of out)for(const s of p._c){if(!users.has(s))users.set(s,[]);users.get(s).push(p)}
+ for(const[s,ps]of users){if(s.t==='c'&&s.ps.some(r=>isRect(r)&&ps.every(p=>covers(r,p))))s.skip=true;if(s.t==='x'&&!ps.every(p=>covers(s.frame,p))){s.t='l';s.ps=s.all}}
+ const groups=new Map();out.forEach((p,i)=>{const cs=p._c.filter(s=>!s.skip);if(!cs.length)return;const key=cs.map(s=>s.n).join('-');if(!groups.has(key))groups.set(key,{gid:groups.size+1,cs,last:i});const g=groups.get(key);p.gid=g.gid;g.last=i});
+ const after=new Map();for(const g of groups.values())after.set(g.last,g);const fin=[];
+ out.forEach((p,i)=>{fin.push(p);const g=after.get(i);if(g)g.cs.forEach((s,j)=>s.ps.forEach(q=>fin.push({...q,...(s.clip?{fill:'none',stroke:'#1fbf75',sw:2}:{}),gid:g.gid,mt:s.t,mn:j+1})))});
+ if(fin.length>5000){svgNote='El SVG es demasiado complejo para importarlo';return null}
+ svgNote='SVG importado'+(miss.length?' · no se leyó: '+miss.join(', '):'')+(w.pat?' · los patrones quedaron en gris':'');
+ return cleanProject({app:'plumita',doc:{w:Math.max(16,Math.round(W*k)),h:Math.max(16,Math.round(Hh*k)),paths:fin},grid:{...grid}})}
 
 /* ---------- espejo (etapa 9) ---------- */
 let mAxis='lienzo';
@@ -755,7 +835,7 @@ function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[],now=new Date
 function makeIco(list){const n=list.length,head=6+16*n;let off=head,tot=head;for(const p of list)tot+=p.bytes.length;const buf=new ArrayBuffer(tot),dv=new DataView(buf),u=new Uint8Array(buf);
  dv.setUint16(2,1,true);dv.setUint16(4,n,true);
  list.forEach((p,i)=>{const o=6+16*i;u[o]=p.size>=256?0:p.size;u[o+1]=p.size>=256?0:p.size;dv.setUint16(o+4,1,true);dv.setUint16(o+6,32,true);dv.setUint32(o+8,p.bytes.length,true);dv.setUint32(o+12,off,true);u.set(p.bytes,off);off+=p.bytes.length});return u}
-function iconSVG(N,bg){const L=Math.max(doc.w,doc.h),x=(doc.w-L)/2,y=(doc.h-L)/2,body=doc.paths.filter(p=>p.nodes.length>1&&pvis(p)).map((p,i)=>pathMarkup(p,'i'+i)).join('');
+function iconSVG(N,bg){const L=Math.max(doc.w,doc.h),x=(doc.w-L)/2,y=(doc.h-L)/2,body=paintList(doc.paths.filter(p=>p.nodes.length>1&&pvis(p)),'i');
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="${x} ${y} ${L} ${L}">${bg?`<rect x="${x}" y="${y}" width="${L}" height="${L}" fill="${bg}"/>`:''}${body}</svg>`}
 function pngBlob(N,bg){return new Promise((res,rej)=>{const u=URL.createObjectURL(new Blob([iconSVG(N,bg)],{type:'image/svg+xml'})),im=new Image();
  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(im,0,0,N,N);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png')};im.onerror=()=>rej(new Error('img'));im.src=u})}
@@ -827,12 +907,12 @@ function xformPath(p,o,m){const f=(n,s)=>{n.x=m[0]*s.x+m[2]*s.y+m[4];n.y=m[1]*s.
 /* ---------- selección múltiple y grupos (etapa 14) ---------- */
 let lp=null,multiOn=false,lastShift=false,msel=[],gcount=0;
 const groupOf=p=>p.gid?doc.paths.filter(x=>x.gid===p.gid):[p];
-function setSel(list){list=[...new Set(list)].filter(p=>doc.paths.includes(p)&&pk(p));sel=list[list.length-1]||null;msel=list;selN=-1;selH=null}
-function targets(){if(!hasSel())return[];const b=(msel.length>1&&msel.includes(sel))?msel:[sel],gs=new Set(b.map(x=>x.gid).filter(Boolean));return doc.paths.filter(x=>(b.includes(x)||(x.gid&&gs.has(x.gid)))&&pk(x))}
+function setSel(list){list=[...new Set(list)].filter(p=>doc.paths.includes(p)&&pk(p));sel=list.filter(p=>!p.mt).pop()||list[list.length-1]||null;msel=list;selN=-1;selH=null}
+function targets(){if(!hasSel())return[];const b=(msel.length>1&&msel.includes(sel))?msel:[sel],gs=new Set(b.map(x=>x.gid).filter(Boolean));return doc.paths.filter(x=>(b.includes(x)||(x.gid&&gs.has(x.gid)))&&(pk(x)||(x.mt&&x.hid&&!x.lk&&x.sc===undefined)))}
 function addSel(p){const cur=hasSel()?targets():[];setSel([...cur,...groupOf(p).filter(x=>!cur.includes(x))])}
 function toggleSel(p){const cur=targets(),mem=groupOf(p);setSel(cur.includes(p)?cur.filter(x=>!mem.includes(x)):[...cur,...mem])}
 function nextGid(){gcount=Math.max(0,gcount,...doc.paths.map(p=>p.gid||0))+1;return gcount}
-function boundsAll(ps){const r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const p of ps){const b=bounds(p);r.x0=Math.min(r.x0,b.x0);r.y0=Math.min(r.y0,b.y0);r.x1=Math.max(r.x1,b.x1);r.y1=Math.max(r.y1,b.y1)}return r}
+function boundsAll(ps){return unionSeen(ps,bounds)}
 function selOutlines(k){let h='';for(const p of targets()){const b=bounds(p);h+=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="none" stroke="#5b8cff" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}" opacity=".7"/>`}return h}
 function moveBox(k){const b=boundsAll(targets()),cx=(b.x0+b.x1)/2,A='#5b8cff',hs=5*k,ry=b.y0-30*k;
  let h=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="none" stroke="${A}" stroke-width="${1.5*k}"/>`;
@@ -857,9 +937,9 @@ function brushStart(){lp=null;if(!g||g.m||(g.t!=='mv'&&g.t!=='idle'))return;cons
 function brushDrag(pt){const dx=pt.x-g.last.x,dy=pt.y-g.last.y,st=Math.max(1,Math.ceil(Math.hypot(dx,dy)*view.s/6));
  for(let i=1;i<=st;i++){const p=hitPath({x:g.last.x+dx*i/st,y:g.last.y+dy*i/st});if(p&&!targets().includes(p))addSel(p)}g.last=pt}
 $('#multi').onclick=()=>{multiOn=!multiOn;if(multiOn){finishCur();tool='move';handOn=false;toast('Toca varias formas para sumarlas o quitarlas de la selección')}ui();draw()};
-$('#grp').onclick=()=>{const ts=targets();if(ts.length<2)return;const id=nextGid();ts.forEach(p=>p.gid=id);
+$('#grp').onclick=()=>{const ts=targets();if(ts.length<2)return;if(ts.some(p=>p.mt)){toast('Una forma enmascarada ya es un grupo: suelta la máscara antes de agruparla con otras');return}const id=nextGid();ts.forEach(p=>p.gid=id);
  const idx=Math.max(...ts.map(p=>doc.paths.indexOf(p))),rest=doc.paths.filter(p=>!ts.includes(p)),pos=doc.paths.slice(0,idx).filter(p=>!ts.includes(p)).length;rest.splice(pos,0,...ts);doc.paths=rest;setSel(ts);commit();toast('Agrupadas '+ts.length+' formas')};
-$('#ugrp').onclick=()=>{const ts=targets();if(!ts.some(p=>p.gid))return;ts.forEach(p=>{delete p.gid});setSel(ts);commit();toast('Grupo deshecho')};
+$('#ugrp').onclick=()=>{const ts=targets();if(!ts.some(p=>p.gid))return;ts.forEach(p=>{delete p.gid;delete p.mt;delete p.mn});setSel(ts);commit();toast('Grupo deshecho')};
 $('#trash').onclick=()=>{const ts=targets();if(!ts.length)return;doc.paths=doc.paths.filter(x=>!ts.includes(x));if(ts.includes(cur))cur=null;sel=null;msel=[];selN=-1;commit()};
 $('#dup').onclick=()=>{const ts=targets();if(!ts.length)return;const gm={},cp=ts.map(p=>{const c=JSON.parse(JSON.stringify(p));c.id=nid++;c.nodes.concat(...(c.holes||[])).forEach(n=>{n.x+=24;n.y+=24});gshift(c,24,24);if(p.gid){gm[p.gid]=gm[p.gid]||nextGid();c.gid=gm[p.gid]}return c});doc.paths.push(...cp);setSel(cp);commit()};
 $('#fwd').onclick=()=>{const ts=targets();if(!ts.length)return;doc.paths=doc.paths.filter(x=>!ts.includes(x)).concat(ts);commit()};
@@ -925,7 +1005,7 @@ function pathMarkup(p,uid){const d=pathD(p),w=p.sw||0,fo=lv(p,'fo'),so=lv(p,'so'
  const bb=bounds(p),mg=(join==='miter'?10:2)*w+2,mx=+(bb.x0-mg).toFixed(2),my=+(bb.y0-mg).toFixed(2),mw=+(bb.x1-bb.x0+2*mg).toFixed(2),mh=+(bb.y1-bb.y0+2*mg).toFixed(2);
  const same=Math.sign(area(polyOf(segsOf(p.nodes))))===Math.sign(area([[0,0],[1,0],[1,1],[0,1]])),rect=same?`M${mx} ${my}v${mh}h${mw}v${-mh}z`:`M${mx} ${my}h${mw}v${mh}h${-mw}z`;
  return`${defs}<clipPath id="o${uid}"><path d="${rect}${d}" clip-rule="evenodd"/></clipPath>${fp}${st} clip-path="url(#o${uid})"/>`}
-function lineSet(k,v,live){style[k]=v;for(const p of targets()){if(v===LD[k])delete p[k];else p[k]=v}if(live){draw();return}commit()}
+function lineSet(k,v,live){style[k]=v;for(const p of paintT()){if(v===LD[k])delete p[k];else p[k]=v}if(live){draw();return}commit()}
 function syncLineUI(){const t=hasSel()?sel:style;
  document.querySelectorAll('#lnd .seg').forEach(box=>{const v=lv(t,box.dataset.k);box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))});
  for(const k of['fo','so']){const el=$('#'+k);if(document.activeElement!==el)el.value=Math.round(lv(t,k)*100);$('#'+k+'o').textContent=Math.round(lv(t,k)*100)+'%'}}
@@ -1028,7 +1108,7 @@ function strokeOutline(p){const w=p.sw||0;
   if(total>9000)return{err:'El trazo es demasiado complejo para convertirlo'};
   const loops=cleanContours(polys);return loops.length?{loops}:{err:'No se pudo calcular el contorno'}}
  return{err:'No se pudo calcular el contorno'}}
-$('#o2s').onclick=()=>{finishCur();const ts=targets();if(!ts.length)return;const jobs=[];
+$('#o2s').onclick=()=>{finishCur();const ts=targets().filter(p=>!p.mt);if(!ts.length)return;const jobs=[];
  for(const p of ts){const r=strokeOutline(p);if(r.err){toast(r.err);return}jobs.push([p,r])}
  const made=[];
  for(const[p,r]of jobs){const shapes=loopsToShapes(r.loops,Math.max(.15,Math.min(1,(p.sw||0)*.02)));if(!shapes.length){toast('No se pudo calcular el contorno');return}
@@ -1036,12 +1116,54 @@ $('#o2s').onclick=()=>{finishCur();const ts=targets();if(!ts.length)return;const
   const i=doc.paths.indexOf(p);if(p.fill!=='none'){p.stroke='none';delete p.gs;for(const k of['join','cap','dash','align','so'])delete p[k];doc.paths.splice(i+1,0,...outs)}else doc.paths.splice(i,1,...outs);made.push(...outs)}
  setSel(made);commit();toast('Contorno convertido en forma')};
 
+/* ---------- máscaras (etapa 26) ----------
+   Una máscara es un trazo normal con mt ('c' ventana, 'x' perforar, 'l' por luz) y mn (número de juego), dentro del mismo grupo (gid) que las formas que recorta.
+   Trazos del mismo juego se suman; juegos distintos se cruzan. Oculta con el ojo, la máscara deja de actuar. */
+const MT=['c','x','l'];
+const mKey=p=>p.sc!==undefined?(p.mg?p.mg+':'+p.sc:null):(p.gid?p.gid+':0':null);
+function maskMap(){const m=new Map();for(const p of doc.paths)if(p.mt&&pvis(p)&&p.nodes.length>1){const k=mKey(p);if(!k)continue;if(!m.has(k))m.set(k,[]);const a=m.get(k);let s=a.find(x=>x.n===p.mn&&x.t===p.mt);if(!s)a.push(s={n:p.mn,t:p.mt,ps:[]});s.ps.push(p)}return m}
+const maskOf=(p,mm)=>{if(p.mt)return null;const k=mKey(p);return k?(mm||maskMap()).get(k)||null:null};
+function paintList(ps,pre){const mm=maskMap(),done=new Set();let h='',open=null,n=0;const close=()=>{if(open){h+='</g>'.repeat(mm.get(open).length);open=null}},num={};
+ ps.forEach((p,i)=>{if(p.mt)return;const k=mm.size?mKey(p):null,ss=k&&mm.get(k);if(open&&open!==k)close();
+  if(ss&&open!==k){if(!done.has(k)){done.add(k);num[k]=n++;ss.forEach((s,j)=>h+=maskDef(s,`${pre}k${num[k]}_${j}`,k))}
+   ss.forEach((s,j)=>h+=`<g ${s.t==='c'?'clip-path':'mask'}="url(#${pre}k${num[k]}_${j})">`);open=k}
+  h+=pathMarkup(p,pre+i)});
+ close();return h}
+function maskDef(s,id,k){const el=(p,f)=>`<path d="${pathD(p)}" ${f}/>`;if(s.t==='c')return`<clipPath id="${id}">${s.ps.map(p=>el(p,'clip-rule="evenodd"')).join('')}</clipPath>`;
+ let mg=2;const all=doc.paths.filter(p=>mKey(p)===k);for(const p of all)mg=Math.max(mg,(p.sw||0)*(lv(p,'join')==='miter'?10:2)+2);const b=unionRaw(all),f=v=>+v.toFixed(2),R=`x="${f(b.x0-mg)}" y="${f(b.y0-mg)}" width="${f(b.x1-b.x0+2*mg)}" height="${f(b.y1-b.y0+2*mg)}"`;
+ return`<mask id="${id}" maskUnits="userSpaceOnUse" ${R}>`+(s.t==='x'?`<rect ${R} fill="#ffffff"/>`+s.ps.map(p=>el(p,'fill="#000000" fill-rule="evenodd"')).join(''):s.ps.map((p,i)=>pathMarkup(p,id+'p'+i)).join(''))+'</mask>'}
+function unionRaw(ps,f){f=f||bounds;const r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const p of ps){const b=f(p);r.x0=Math.min(r.x0,b.x0);r.y0=Math.min(r.y0,b.y0);r.x1=Math.max(r.x1,b.x1);r.y1=Math.max(r.y1,b.y1)}return r}
+/* caja de lo que se ve: las ventanas recortan la medida, las máscaras no cuentan */
+function unionSeen(ps,f){const v=ps.filter(p=>!p.mt),L=v.length?v:ps;if(!L.some(p=>p.gid))return unionRaw(L,f);const mm=maskMap(),wb=new Map();
+ return unionRaw(L,p=>{const b={...f(p)},ss=maskOf(p,mm);if(!ss)return b;const c={...b};for(const s of ss)if(s.t==='c'){if(!wb.has(s))wb.set(s,unionRaw(s.ps));const w=wb.get(s);c.x0=Math.max(c.x0,w.x0);c.y0=Math.max(c.y0,w.y0);c.x1=Math.min(c.x1,w.x1);c.y1=Math.min(c.y1,w.y1)}return c.x1>c.x0&&c.y1>c.y0?c:b})}
+const solidAt=(p,pt)=>inside(p,pt)&&!(p.holes||[]).some(h=>inside({nodes:h,closed:true},pt));
+const seenAt=(p,pt,mm)=>{const ss=maskOf(p,mm);return!ss||ss.every(s=>s.t==='l'||s.ps.some(q=>solidAt(q,pt))===(s.t==='c'))};
+/* a qué se le cambia el color y el trazo: las formas, o solo la máscara si es ella la elegida */
+const paintT=()=>{const ts=targets();return hasSel()&&sel.mt?[sel]:ts.filter(p=>!p.mt)};
+function maskHints(k){const ts=targets();if(!ts.some(p=>p.mt))return'';return ts.filter(p=>p.mt).map(p=>`<path d="${pathD(p)}" fill="none" stroke="#1fbf75" stroke-width="${2*k}" stroke-dasharray="${7*k} ${4*k}" pointer-events="none"/>`).join('')}
+function fixMasks(){const ms=doc.paths.filter(p=>p.mt&&p.sc===undefined);if(!ms.length)return;const ok=new Set(doc.paths.filter(p=>!p.mt&&p.gid).map(p=>p.gid));for(const p of ms)if(!p.gid||!ok.has(p.gid)){delete p.mt;delete p.mn}}
+const MNAME={c:'Ventana: solo se ve lo que queda dentro',x:'Perforada: se ve todo menos esa forma',l:'Por luz: el blanco muestra, el negro oculta'};
+function maskPlan(){const ts=targets(),us=unitsOf(ts),mu=us.filter(u=>u.paths.some(p=>p.mt));return{ts,us,mu}}
+function maskSel(t){finishCur();const{ts,us,mu}=maskPlan();if(!ts.length)return;
+ if(us.length===1&&mu.length){const ms=ts.filter(p=>p.mt),n=Math.max(...ms.map(p=>p.mn));if(t!=='l'&&ms.some(p=>p.mn===n&&!p.closed)){toast('La máscara tiene que ser una forma cerrada');return}ms.forEach(p=>{if(p.mn===n)p.mt=t});commit();toast(MNAME[t]);return}
+ if(ts.length<2){toast('Selecciona al menos dos formas: la de encima será la máscara');return}
+ const ix=u=>Math.max(...u.paths.map(p=>doc.paths.indexOf(p))),so=us.slice().sort((a,b)=>ix(a)-ix(b)),top=so.length>1?so[so.length-1].paths:[ts[ts.length-1]];
+ if(mu.length&&(us.length>2||mu.length>1||mu[0].paths===top)){toast('Suelta primero la máscara que ya está en la selección');return}
+ if(t!=='l'&&top.some(p=>!p.closed)){toast('La forma de encima tiene que estar cerrada');return}
+ const id=mu.length?mu[0].paths[0].gid:nextGid(),n=Math.max(0,...ts.map(p=>p.mn||0))+1,sym=ts.some(p=>p.sm);
+ for(const p of ts){p.gid=id;if(sym)p.sm=true}for(const p of top){p.mt=t;p.mn=n}
+ const li=doc.paths.indexOf(ts[ts.length-1]),rest=doc.paths.filter(p=>!ts.includes(p)),pos=doc.paths.slice(0,li).filter(p=>!ts.includes(p)).length;rest.splice(pos,0,...ts);doc.paths=rest;setSel(ts);commit();toast(MNAME[t])}
+function maskFree(){finishCur();const gs=new Set(targets().filter(p=>p.mt).map(p=>p.gid));if(!gs.size)return;const all=doc.paths.filter(p=>gs.has(p.gid));for(const p of all){delete p.mt;delete p.mn;delete p.gid}setSel(all);commit();toast('Máscara soltada: todas las formas siguen ahí')}
+function syncMaskUI(){const{ts,us,mu}=maskPlan(),on=us.length===1&&mu.length?ts.filter(p=>p.mt).sort((a,b)=>b.mn-a.mn)[0].mt:null;
+ document.querySelectorAll('#msk button').forEach(b=>{b.disabled=!on&&ts.length<2;b.classList.toggle('on',b.dataset.v===on)});$('#mskx').disabled=!mu.length}
+$('#msk').onclick=e=>{const b=e.target.closest('button');if(b)maskSel(b.dataset.v)};$('#mskx').onclick=maskFree;
+
 /* ---------- alinear y distribuir (etapa 18) ---------- */
 let alTo='auto',alStroke=true;try{const a=JSON.parse(localStorage.getItem('vec-al'));if(a){alTo=['auto','canvas','sel'].includes(a.to)?a.to:'auto';alStroke=a.stroke!==false}}catch(e){}
 function saveAl(){try{localStorage.setItem('vec-al',JSON.stringify({to:alTo,stroke:alStroke}))}catch(e){}}
 function unitsOf(ts){const g=new Map(),us=[];for(const p of ts){if(p.gid){if(!g.has(p.gid)){const u={paths:[]};g.set(p.gid,u);us.push(u)}g.get(p.gid).paths.push(p)}else us.push({paths:[p]})}return us}
 function visBounds(p){const b=bounds(p);if(alStroke&&p.stroke!=='none'&&(p.sw||0)>0){const a=p.closed?lv(p,'align'):'center',e=a==='inside'?0:a==='outside'?p.sw:p.sw/2;b.x0-=e;b.y0-=e;b.x1+=e;b.y1+=e}return b}
-function unitBox(u){const r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const p of u.paths){const b=visBounds(p);r.x0=Math.min(r.x0,b.x0);r.y0=Math.min(r.y0,b.y0);r.x1=Math.max(r.x1,b.x1);r.y1=Math.max(r.y1,b.y1)}return r}
+function unitBox(u){return unionSeen(u.paths,visBounds)}
 function shiftUnit(u,dx,dy){for(const p of u.paths){for(const n of p.nodes.concat(...(p.holes||[]))){n.x+=dx;n.y+=dy}gshift(p,dx,dy)}}
 function alignTo(mode){finishCur();const ts=targets();if(!ts.length)return;const us=unitsOf(ts).map(u=>({u,b:unitBox(u)})),toCanvas=alTo==='canvas'||(alTo==='auto'&&us.length===1);
  const R=toCanvas?{x0:0,y0:0,x1:doc.w,y1:doc.h}:{x0:Math.min(...us.map(o=>o.b.x0)),y0:Math.min(...us.map(o=>o.b.y0)),x1:Math.max(...us.map(o=>o.b.x1)),y1:Math.max(...us.map(o=>o.b.y1))};
@@ -1085,7 +1207,7 @@ function thumb(p){const b=bounds(p),pad=Math.max(2,p.sw||0),W=b.x1-b.x0||1,Hh=b.
 function renderLayers(){if(!layOpen)return;const box=$('#llist');let h='';const sl=new Set(targets());
  for(const l of doc.layers.slice().reverse()){const ps=doc.paths.filter(p=>p.ly===l.id&&p.sc===undefined),open=layOpenSet.has(l.id);
   h+=`<div class="lrow lyr${l.id===doc.al?' act':''}" data-k="l" data-id="${l.id}"><span class="lh" data-act="drag">≡</span><button data-act="exp">${open?'▾':'▸'}</button><button data-act="vis" class="${l.vis===false?'off':''}" title="Mostrar u ocultar">${l.vis===false?'○':'◉'}</button><button data-act="lock" title="Bloquear">${l.lock?'🔒':'🔓'}</button><span class="ln" data-act="name">${esc(l.name)}</span><small>${ps.length}</small><button data-act="ren" title="Renombrar">✎</button></div>`;
-  if(open)for(const p of ps.slice().reverse())h+=`<div class="lrow obj${sl.has(p)?' sel':''}" data-k="o" data-id="${p.id}"><span class="lh" data-act="drag">≡</span><span class="th">${thumb(p)}</span><span class="ln" data-act="pick">${esc(pathLabel(p))}</span><button data-act="vis" class="${p.hid?'off':''}">${p.hid?'○':'◉'}</button><button data-act="lock">${p.lk?'🔒':'🔓'}</button><button data-act="ren">✎</button></div>`}
+  if(open)for(const p of ps.slice().reverse())h+=`<div class="lrow obj${sl.has(p)?' sel':''}" data-k="o" data-id="${p.id}"><span class="lh" data-act="drag">≡</span><span class="th">${thumb(p)}</span><span class="ln" data-act="pick">${p.mt?'<b title="Máscara" style="color:#1fbf75">◧ </b>':''}${esc(pathLabel(p))}</span><button data-act="vis" class="${p.hid?'off':''}">${p.hid?'○':'◉'}</button><button data-act="lock">${p.lk?'🔒':'🔓'}</button><button data-act="ren">✎</button></div>`}
  box.innerHTML=h}
 function placeLay(){const el=$('#lay');if(innerWidth>=600){el.style.left='auto';el.style.right='8px';el.style.width='320px';el.style.top='76px';el.style.bottom='auto'}else{el.style.left='8px';el.style.right='8px';el.style.width='';el.style.top='auto';el.style.bottom=((botCol?0:$('.bot').offsetHeight)+8)+'px'}}
 $('#lbtn').onclick=()=>{layOpen=!layOpen;if(layOpen){styOpen=false;ctxPos=null}$('#lay').hidden=!layOpen;placeLay();updateSty();renderLayers()};
@@ -1101,7 +1223,7 @@ $('#llist').onclick=e=>{const row=e.target.closest('.lrow');if(!row)return;const
   if(a==='vis'){p.hid=!p.hid;if(!p.hid)delete p.hid;dropBadSel();commit()}
   else if(a==='lock'){p.lk=!p.lk;if(!p.lk)delete p.lk;dropBadSel();commit()}
   else if(a==='ren'){const n=prompt('Nombre del objeto',pathLabel(p));if(n!=null&&n.trim()){p.nm=n.trim().slice(0,60);commit()}}
-  else if(a!=='drag'){if(pk(p)){setSel(groupOf(p));lastItem={k:'o',id};ui();draw()}else toast('Ese objeto está oculto o bloqueado')}}};
+  else if(a!=='drag'){if(pk(p)){setSel(groupOf(p));if(p.mt)sel=p;lastItem={k:'o',id};ui();draw()}else toast('Ese objeto está oculto o bloqueado')}}};
 $('#lnew').onclick=()=>{const l={id:Math.max(0,...doc.layers.map(x=>x.id))+1,name:'Capa '+(doc.layers.length+1),vis:true,lock:false},i=doc.layers.findIndex(x=>x.id===doc.al);doc.layers.splice(i+1,0,l);doc.al=l.id;layOpenSet.add(l.id);lastItem={k:'l',id:l.id};commit()};
 $('#ldup').onclick=()=>{const src=doc.layers.find(x=>x.id===doc.al);if(!src)return;const nid2=Math.max(0,...doc.layers.map(x=>x.id))+1,l={id:nid2,name:src.name+' copia',vis:src.vis,lock:src.lock},gm={},cp=doc.paths.filter(p=>p.ly===src.id&&p.sc===undefined).map(p=>{const c=JSON.parse(JSON.stringify(p));c.id=nid++;c.ly=nid2;if(p.gid){gm[p.gid]=gm[p.gid]||nextGid();c.gid=gm[p.gid]}return c});
  doc.layers.splice(doc.layers.indexOf(src)+1,0,l);doc.paths.push(...cp);doc.al=nid2;layOpenSet.add(nid2);commit();toast('Capa duplicada')};
@@ -1145,9 +1267,9 @@ function syncSym(){const masters=doc.paths.filter(p=>p.sm);if(!masters.length&&!
  if(dirty)doc.paths=keep;const add=[];
  for(const m of masters)T.forEach((L,i)=>{const k=i+1,key=m.id+':'+k;let cp=copies.get(key);if(!cp){cp={id:nid++,nodes:[],closed:m.closed,fill:m.fill,stroke:m.stroke,sw:m.sw,sf:m.id,sc:k,ly:m.ly};add.push([m,cp]);copies.set(key,cp)}
   cp.nodes=m.nodes.map(n=>tn(n,c,L));if(m.holes)cp.holes=m.holes.map(h=>h.map(n=>tn(n,c,L)));else delete cp.holes;
-  for(const k2 of['closed','fill','stroke','sw','join','cap','dash','align','fo','so','ly','hid','lk']){if(m[k2]===undefined)delete cp[k2];else cp[k2]=m[k2]}{const mm=[L[0],L[2],L[1],L[3],c[0]-L[0]*c[0]-L[1]*c[1],c[1]-L[2]*c[0]-L[3]*c[1]];for(const gk of['gf','gs']){if(m[gk])cp[gk]=gxf(m[gk],mm);else delete cp[gk]}}});
+  for(const k2 of['closed','fill','stroke','sw','join','cap','dash','align','fo','so','ly','hid','lk','mt','mn']){if(m[k2]===undefined)delete cp[k2];else cp[k2]=m[k2]}if(m.gid)cp.mg=m.gid;else delete cp.mg;{const mm=[L[0],L[2],L[1],L[3],c[0]-L[0]*c[0]-L[1]*c[1],c[1]-L[2]*c[0]-L[3]*c[1]];for(const gk of['gf','gs']){if(m[gk])cp[gk]=gxf(m[gk],mm);else delete cp[gk]}}});
  for(const[m,cp]of add)doc.paths.splice(doc.paths.indexOf(m)+1,0,cp)}
-function refresh(){normLy();syncSym();normLy()}
+function refresh(){fixMasks();normLy();syncSym();normLy()}
 function symMark(p){if(doc.sym&&doc.sym.on&&p&&p.sc===undefined)p.sm=true}
 function symGuides(k){const S=doc.sym,{c}=symTransforms(),R=2*(doc.w+doc.h),a=(S.ang||0)*Math.PI/180,col='#ff4fd8';let h='';
  const line=th=>`<line x1="${c[0]-Math.cos(th)*R}" y1="${c[1]-Math.sin(th)*R}" x2="${c[0]+Math.cos(th)*R}" y2="${c[1]+Math.sin(th)*R}" stroke="${col}" stroke-width="${1.2*k}" stroke-dasharray="${6*k} ${5*k}" opacity=".75"/>`,
@@ -1169,7 +1291,7 @@ $('#symr').onclick=()=>symSet('refl',!doc.sym.refl);
 $('#symn').oninput=e=>{doc.sym.n=+e.target.value;$('#symno').textContent=e.target.value;draw()};$('#symn').onchange=()=>commit();
 $('#syma').oninput=e=>{doc.sym.ang=+e.target.value;$('#symao').textContent=e.target.value+'°';draw()};$('#syma').onchange=()=>commit();
 $('#symc').onclick=()=>{doc.sym.cx=null;doc.sym.cy=null;commit()};
-$('#symun').onclick=()=>{let n=0;for(const p of doc.paths){if(p.sm){delete p.sm;n++}if(p.sc!==undefined){delete p.sc;delete p.sf}}commit();toast('Copias desvinculadas: ahora son objetos independientes')};
+$('#symun').onclick=()=>{let n=0;const gm={};for(const p of doc.paths){if(p.sm){delete p.sm;n++}if(p.sc!==undefined){if(p.mg){const q=p.mg+':'+p.sc;gm[q]=gm[q]||nextGid();p.gid=gm[q];delete p.mg}delete p.sc;delete p.sf}}commit();toast('Copias desvinculadas: ahora son objetos independientes')};
 
 /* ---------- degradados (etapa 21) ---------- */
 let gdOpen=false,gdTarget='fill';
@@ -1185,12 +1307,12 @@ function cleanGrad(g){if(!g||(g.t!=='l'&&g.t!=='r')||!Array.isArray(g.pts)||g.pt
  const s=g.s.map(x=>x&&fin2(x.o)&&okCol(x.c)&&x.c!=='none'?{o:Math.max(0,Math.min(1,x.o)),c:x.c,a:fin2(x.a)?Math.max(0,Math.min(1,x.a)):1}:null);if(s.some(x=>!x))return null;s.sort((a,b)=>a.o-b.o);return{t:g.t,pts:g.pts.map(q=>[q[0],q[1]]),s}}
 function gradDefault(p,type,stops){const b=bounds(p),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
  if(type==='l')return{t:'l',pts:[[b.x0,cy],[b.x1,cy]],s:stops};const r=Math.max(b.x1-b.x0,b.y1-b.y0)/2||10;return{t:'r',pts:[[cx,cy],[cx+r,cy]],s:stops}}
-function gradSet(type){const key=gKey(),flat=gFlat(),ts=targets();if(!ts.length){toast('Selecciona una forma primero');return}
+function gradSet(type){const key=gKey(),flat=gFlat(),ts=paintT();if(!ts.length){toast('Selecciona una forma primero');return}
  for(const p of ts){if(type==='s'){if(p[key]){const c=p[key].s.slice().sort((a,b)=>a.o-b.o)[0].c;delete p[key];p[flat]=c}continue}
   let stops;if(p[key])stops=gClone(p[key].s);else{let c=p[flat];if(!c||c==='none')c=flat==='fill'?'#ff8000':'#14161a';stops=[{o:0,c,a:1},{o:1,c:'#ffffff',a:1}]}
   p[key]=gradDefault(p,type,stops);p[flat]=stops.slice().sort((a,b)=>a.o-b.o)[0].c}
  commit()}
-function gradSync(){const key=gKey(),flat=gFlat();if(!hasSel()||!sel[key])return;for(const p of targets()){if(p!==sel&&p[key])p[key].s=gClone(sel[key].s);if(p[key])p[flat]=p[key].s.slice().sort((a,b)=>a.o-b.o)[0].c}}
+function gradSync(){const key=gKey(),flat=gFlat();if(!hasSel()||!sel[key])return;for(const p of paintT()){if(p!==sel&&p[key])p[key].s=gClone(sel[key].s);if(p[key])p[flat]=p[key].s.slice().sort((a,b)=>a.o-b.o)[0].c}}
 const hex2=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const lerpHex=(a,b,t)=>'#'+hex2(a).map((v,i)=>Math.round(v+(hex2(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
 let gAct=0,gPickStop=-1;
@@ -1225,7 +1347,7 @@ $('#gdd').addEventListener('toggle',()=>{gdOpen=$('#gdd').open;renderStops();dra
 $('#gdadd').onclick=()=>{const gg=hasSel()?sel[gKey()]:null;if(!gg||gg.s.length>=10)return;const s=gg.s.slice().sort((a,b)=>a.o-b.o);let bi=0,bg=-1;for(let i=0;i<s.length-1;i++)if(s[i+1].o-s[i].o>bg){bg=s[i+1].o-s[i].o;bi=i}
  gg.s.push({o:(s[bi].o+s[bi+1].o)/2,c:lerpHex(s[bi].c,s[bi+1].c,.5),a:(s[bi].a+s[bi+1].a)/2});gAct=gg.s.length-1;gradSync();commit()};
 $('#gdinv').onclick=()=>{const gg=hasSel()?sel[gKey()]:null;if(!gg)return;gg.s.forEach(x=>x.o=1-x.o);gradSync();commit()};
-$('#gdrst').onclick=()=>{const key=gKey();for(const p of targets())if(p[key])p[key]=gradDefault(p,p[key].t,p[key].s);commit()};
+$('#gdrst').onclick=()=>{const key=gKey();for(const p of paintT())if(p[key])p[key]=gradDefault(p,p[key].t,p[key].s);commit()};
 function gradHandles(k){const gg=sel[gKey()],[p0,p1]=gg.pts,s=gg.s.slice().sort((a,b)=>a.o-b.o);let h='';
  const ln=`x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}"`;
  if(gg.t==='l')h+=`<line ${ln} stroke="#000" stroke-width="${3.4*k}" opacity=".45"/><line ${ln} stroke="#fff" stroke-width="${1.6*k}"/>`;
@@ -1237,7 +1359,7 @@ function gradHandles(k){const gg=sel[gKey()],[p0,p1]=gg.pts,s=gg.s.slice().sort(
 let mRef=4,mLock=false;
 const fmtN=v=>String(Math.round(v*100)/100),parseN=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
 const refPt=(b,i)=>[b.x0+(i%3)/2*(b.x1-b.x0),b.y0+Math.floor(i/3)/2*(b.y1-b.y0)];
-function unionBox(ts,f){const r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(const p of ts){const v=f(p);r.x0=Math.min(r.x0,v.x0);r.y0=Math.min(r.y0,v.y0);r.x1=Math.max(r.x1,v.x1);r.y1=Math.max(r.y1,v.y1)}return r}
+function unionBox(ts,f){return unionSeen(ts,f)}
 function measure(){const ts=targets();return ts.length?{ts,b:unionBox(ts,visBounds)}:null}
 function moveTo(axis,val){const m=measure();if(!m)return;const r=refPt(m.b,mRef),d=val-(axis==='x'?r[0]:r[1]);if(Math.abs(d)<1e-9)return;shiftUnit({paths:m.ts},axis==='x'?d:0,axis==='y'?d:0);commit()}
 function resizeTo(axis,val){const m=measure();if(!m)return;const ts=m.ts,vb=m.b,gb=unionBox(ts,bounds),vw=vb.x1-vb.x0,vh=vb.y1-vb.y0,gw=gb.x1-gb.x0,gh=gb.y1-gb.y0,ew=vw-gw,eh=vh-gh;
@@ -1247,7 +1369,7 @@ function resizeTo(axis,val){const m=measure();if(!m)return;const ts=m.ts,vb=m.b,
  for(const p of ts)xformPath(p,cloneP(p),mat);
  const m2=measure(),R2=refPt(m2.b,mRef);shiftUnit({paths:ts},R[0]-R2[0],R[1]-R2[1]);commit()}
 function rotateBy(deg){const m=measure();if(!m||!deg)return;const R=refPt(m.b,mRef),a=deg*Math.PI/180,co=Math.cos(a),si=Math.sin(a),mat=[co,si,-si,co,R[0]-co*R[0]+si*R[1],R[1]-si*R[0]-co*R[1]];for(const p of m.ts)xformPath(p,cloneP(p),mat);commit()}
-function setSw(v){const ts=targets();if(!ts.length)return;v=Math.max(0,Math.min(200,v));for(const p of ts)p.sw=v;style.sw=v;commit()}
+function setSw(v){const ts=paintT();if(!ts.length)return;v=Math.max(0,Math.min(200,v));for(const p of ts)p.sw=v;style.sw=v;commit()}
 function syncMeasUI(){const m=measure(),on=!!m;['mdx','mdy','mdw','mdh','mdr','mds'].forEach(id=>$('#'+id).disabled=!on);
  document.querySelectorAll('#mrp button').forEach(b=>b.classList.toggle('on',+b.dataset.i===mRef));$('#mlock').textContent=mLock?'🔒':'🔓';$('#mlock').classList.toggle('on',mLock);
  document.querySelectorAll('#mmed button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===alStroke));
