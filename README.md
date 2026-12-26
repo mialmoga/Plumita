@@ -114,6 +114,7 @@ Plumita no busca reemplazar a los editores profesionales. Es para bocetar, y par
 - **Recortar al lienzo** (panel → **Lienzo**): esconde lo que se sale del lienzo mientras trabajas, como saldrá al exportar. No borra nada; con él encendido, lo que está fuera tampoco se selecciona al tocarlo.
 - **Zona de toque ajustable** (8 a 28 px, por defecto 18; panel → **Lienzo** → *Zona toque*): el margen con que se agarran los nodos, los jaladores, los puntos del degradado y los trazos se mide en **píxeles de pantalla**, así que no cambia con el zoom. Cuando hay varios nodos juntos gana **siempre el más cercano al dedo**, no el primero de la lista.
 - **Botón mano ✋** para mover el lienzo con un dedo sin cortar el trazo que estás haciendo.
+- **Vista previa** (botón redondo del ojo): deja solo tu dibujo, sin guías, retículas, pieza para calcar, imagen de fondo ni selección, y junta los botones redondos en uno. Puedes mover el lienzo y acercarte. Toca el ojo otra vez, o cualquier herramienta, y todo regresa como estaba.
 - **Cerrar trazo** con un botón, sin tener que atinarle al primer nodo.
 - Si un segundo dedo cae a la mitad de un toque con la pluma, el nodo accidental se descarta solo.
 - Pantalla completa y dos pestañitas (arriba y abajo) que pliegan las barras para dar más espacio al lienzo.
@@ -150,6 +151,7 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Letras en arco, en onda o sobre mi línea | *Retícula de lettering* → *Base*, y *Doblar a la base* si ya las dibujaste |
 | Armar un logo con emblema y letras | Selecciona tus letras → ☰ → *🛡 Emblemas* → *Colocar* |
 | Ponerle sombra dura o calcomanía a mi dibujo | Selecciónalo → panel → **Forma** → *Efecto en mi dibujo* |
+| Ver solo mi dibujo, sin guías ni calco | Botón del **ojo** |
 | Que mis curvas lleven la misma inclinación | Botón **Guías** → *+ Diagonal* → *Jala: Jaladores* |
 | Cortar la punta de una línea en diagonal | Panel → **Trazo** → *Corte: En ángulo* y gira el punto naranja con **Nodos** |
 | Un trazo tipo caligrafía | Panel → **Trazo** → *Pluma: Ancha* |
