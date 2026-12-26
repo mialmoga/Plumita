@@ -62,6 +62,13 @@ Un solo archivo HTML, sin dependencias, sin servidor y sin internet. Lo abres en
 - **Acomodar pieza** reparte la pieza de inspiración, un signo por celda y con la misma inclinación.
 - No se exporta, se guarda con el proyecto y deshacer también la regresa.
 
+**Emblemas y efectos planos** (botón ☰ → **🛡 Emblemas**)
+- **46 formas** (escudos, sello, corona, sol, luna, engrane, montaña, ojo, listón…), cada una con otra forma al centro, y **12 efectos:** plano, contorno, calcomanía, sombra dura, recorte, insignia, superposición, dividido, rayas, ecos, radial y rayos. Trae 16 ejemplos, después genera combinaciones al azar, y tus favoritos se guardan con ☆.
+- Controles de **Redondeo** (en cualquier forma, incluso entre curvas), **Grosor**, **Tamaño del centro**, **Cantidad** y **Ángulo**; las 22 paletas, y un toque a los colores los rota.
+- Con algo seleccionado, **Colocar** pone el emblema **arriba**, **al lado** o **detrás** de tu dibujo; si no cabe, centra y achica el conjunto.
+- **Efecto en mi dibujo** (panel → **Forma** → *Efectos*) aplica esos efectos a lo que tengas seleccionado, por ejemplo tu lettering.
+- Todo queda como trazos editables; recorte, dividido y rayas usan máscaras de verdad.
+
 **Ayudas para trazar**
 - **Imagen de referencia:** carga una foto (por ejemplo, de un dibujo en papel) y trázala a mano. Opacidad ajustable; la mueves y escalas con un dedo y pellizco. No se exporta.
 - **Retícula** de 10, 20, 25, 50 o 100 px, con **imán** para que pluma, línea, nodos y jaladores salten a las intersecciones.
@@ -122,6 +129,8 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Alinear o distribuir | Panel → **Organizar** → *Alinear y distribuir*; selecciona las formas y toca el botón |
 | Una chispa para empezar | Botón ☰ → *✨ Inspiración* o *🎲 Blackout* |
 | Dibujar letras a mano con guías | Panel → **Lienzo** → *Retícula de lettering* → *Activar* |
+| Armar un logo con emblema y letras | Selecciona tus letras → ☰ → *🛡 Emblemas* → *Colocar* |
+| Ponerle sombra dura o calcomanía a mi dibujo | Selecciónalo → panel → **Forma** → *Efecto en mi dibujo* |
 | Agrupar o desagrupar | Panel → **Organizar** → *Grupo* |
 | Copiar, cortar o pegar | Herramienta *Mover* → barrita de abajo a la izquierda |
 | Agregar un SVG sin perder mi dibujo | Botón ☰ → *Insertar en este dibujo* |
@@ -187,7 +196,7 @@ Plumita es una PWA: con el `site.webmanifest` se puede instalar desde el navegad
 
 ## Privacidad
 
-Todo ocurre en tu dispositivo. Los proyectos son archivos que tú guardas donde quieras. No hay cuentas, red ni analítica. El trabajo se guarda en el `localStorage` del navegador (`vec-doc`, `vec-ref`, `vec-grid`, `vec-ui`, `vec-clip`, `vec-insp`, `vec-fav`, `vec-ins`, `vec-pal`), así que sigue ahí si recargas la página. Si la foto de referencia es demasiado pesada para el almacenamiento del navegador, simplemente no se recuerda al recargar, pero tu dibujo vectorial sí.
+Todo ocurre en tu dispositivo. Los proyectos son archivos que tú guardas donde quieras. No hay cuentas, red ni analítica. El trabajo se guarda en el `localStorage` del navegador (`vec-doc`, `vec-ref`, `vec-grid`, `vec-ui`, `vec-clip`, `vec-insp`, `vec-fav`, `vec-ins`, `vec-pal`, `vec-em`, `vec-favem`), así que sigue ahí si recargas la página. Si la foto de referencia es demasiado pesada para el almacenamiento del navegador, simplemente no se recuerda al recargar, pero tu dibujo vectorial sí.
 
 ---
 
@@ -210,6 +219,7 @@ Todo vive en un solo archivo, organizado por secciones comentadas: geometría, h
 - Al **importar SVG** se omiten texto, imágenes y filtros; los patrones quedan en gris y la opacidad de un grupo se reparte entre sus formas; los degradados de forma o de contorno se leen (los que no se pueden resolver quedan en gris). Se leen esquinas, extremos, guiones y opacidad (los guiones se aproximan al más parecido de los cuatro tipos). Un SVG muy grande se reduce para caber en el lienzo (máximo 8000 px) y uno muy pequeño, como un ícono, se amplía.
 - **Contorno a forma** aproxima el resultado con curvas de Bézier ajustadas (error de décimas de unidad), no es el desplazamiento matemático exacto; en trazos muy gruesos sobre curvas muy cerradas puede convenir revisar los nodos.
 - Las capas son de un solo nivel (no hay subcapas); los grupos viven dentro de una capa, y un grupo con objetos en capas distintas se selecciona entero pero solo con lo que esté visible y desbloqueado.
+- Los efectos de emblema recolorean con la paleta elegida (se pierden los colores y degradados originales; deshacer los regresa) y los que usan máscara quedan en dos o tres grupos: selecciónalos juntos o cópialos recién insertados.
 - En la simetría vinculada, las copias no se editan directamente (se edita el original); mover, rotar o escalar el original mueve sus copias reflejadas, y Alinear/Distribuir miden solo el original. Si cambias el tipo o los ejes, todos los objetos vinculados se recalculan; **Desvincular** antes si quieres conservarlos como estaban.
 - Las formas básicas no son «formas vivas»: una vez dibujadas, sus lados, puntas o esquinas se editan con los nodos, no con los ajustes.
 - Los degradados radiales son circulares (un solo radio); el cuentagotas toma el color de la primera parada; no hay degradados de malla ni cónicos.
