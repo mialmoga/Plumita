@@ -1,8 +1,9 @@
+// Plumita · Copyright (C) 2026 Brujo · SPDX-License-Identifier: GPL-3.0-or-later
 /* Plumita · service worker
    Estrategia: red primero y caché como respaldo, así siempre ves la versión nueva
    cuando hay internet y la app sigue funcionando sin conexión.
    Sube el número de VERSION en cada release para limpiar cachés viejos. */
-const VERSION = 'plumita-v22';
+const VERSION = 'plumita-v23';
 const CORE = [
   './', './index.html', './plumita.html', './site.webmanifest', './favicon.ico',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'

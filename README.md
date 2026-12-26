@@ -245,4 +245,10 @@ Se construyó por etapas, probando cada una en un teléfono real antes de seguir
 
 ## Licencia
 
-[MIT](LICENSE). Úsalo, cámbialo, mézclalo con lo tuyo y compártelo.
+Copyright © 2026 Brujo. [GPL v3 o posterior](LICENSE).
+
+Puedes usarla, estudiarla, cambiarla y compartirla. Si distribuyes una copia o una versión modificada, gratis o cobrando, tienes que entregar también su código fuente, bajo esta misma licencia y conservando los créditos. Nadie puede convertirla en software cerrado.
+
+Lo que dibujas con Plumita es tuyo: la licencia cubre el programa, no tus dibujos.
+
+Las versiones publicadas antes de este cambio salieron con licencia MIT.
