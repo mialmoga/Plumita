@@ -113,7 +113,9 @@ dialog{max-height:92vh;overflow:auto}
 #fab{position:fixed;right:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:4}
 #fab button{width:52px;height:52px;border-radius:26px;background:var(--bar);box-shadow:0 2px 8px rgba(0,0,0,.5);font-size:22px;padding:0}
 #fab button.on{background:var(--acc);border-color:var(--acc)}
-#fab.ed #zbtn,#fab.ed #lbtn,#fab.ed #multi{display:none}
+#fab.ed #zbtn,#fab.ed #lbtn,#fab.ed #multi,#fab.ed #gbtn,#fab.ed #close{display:none}
+#fab.two{flex-wrap:wrap-reverse;align-items:flex-start}
+#fab #gbtn{flex-direction:column;gap:0;font-size:10px;line-height:1.1}#gbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #fab #ghok{width:auto;padding:0 18px;font-size:14px;background:var(--acc);border-color:var(--acc)}
 #fab #close{width:auto;padding:0 18px;font-size:14px}
 .hex{flex:1;width:auto;min-width:0;height:40px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
@@ -156,6 +158,11 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
  ::-webkit-scrollbar-thumb{background:#4a4f5a;border-radius:6px;border:2px solid var(--bar);background-clip:content-box}
  ::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:content-box}
  ::-webkit-scrollbar-corner{background:transparent}}
+#gdp{position:fixed;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:8px 10px;z-index:6;max-height:56vh;overflow:auto;overscroll-behavior:contain}
+#gdp .lhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}#gdp .lhead b{flex:1}#gdnew{display:flex;gap:6px;margin-bottom:6px}#gdnew button{flex:1;height:40px;font-size:13px}
+.gdr{display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px;border:1px solid transparent}.gdr.on{background:#2a2d34;border-color:var(--line)}
+.gdr input{width:34px;height:34px;padding:0;border:0;border-radius:9px;background:none;flex:none}.gdr button{height:40px;min-width:40px;padding:0;flex:none}.gdr .nm{flex:1;min-width:0;flex-direction:column;align-items:flex-start;background:none;border:0;gap:1px;text-align:left}.gdr .nm b{font-size:13px}.gdr small{font-size:11px;color:var(--dim)}.gdr button.off{opacity:.35}.gdr button.on{background:var(--acc);border-color:var(--acc)}
+#gdlist p{font-size:13px;color:var(--dim);margin:8px 4px}#gdset{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}#gdp .srow input[type=range]{flex:1;width:auto;min-width:0}#gdp .srow output{min-width:40px;text-align:right}#gdp .srow button.on{background:var(--acc);border-color:var(--acc);color:#fff}#gdp .stp{flex:0 0 38px;min-width:0;padding:0}
 #lay{position:fixed;left:8px;right:8px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:8px 10px;z-index:6;max-height:58vh;display:flex;flex-direction:column}
 #llist{overflow:auto;flex:1;min-height:60px}
 .lhead,.lfoot{display:flex;gap:6px;align-items:center;margin:4px 0}
@@ -205,11 +212,26 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
  </div>
 </div>
 
-<div id="fab"><button id="zbtn" aria-label="Zoom a la selección" title="Zoom a la selección (Ctrl+2)">⌖</button><button id="lbtn" aria-label="Capas" title="Capas">▤</button><button id="ghok" hidden>Listo</button><button id="close" hidden>Cerrar trazo</button><button id="multi" aria-label="Seleccionar varias formas" title="Seleccionar varias formas">☑</button><button id="hand" aria-label="Mover lienzo">✋</button></div>
+<div id="fab"><button id="zbtn" aria-label="Zoom a la selección" title="Zoom a la selección (Ctrl+2)">⌖</button><button id="lbtn" aria-label="Capas" title="Capas">▤</button><button id="gbtn" title="Guías"><svg viewBox="0 0 24 24"><path d="M3 15L15 3M7 20L20 7M14 21l7-7"/></svg>Guías</button><button id="ghok" hidden>Listo</button><button id="close" hidden>Cerrar trazo</button><button id="multi" aria-label="Seleccionar varias formas" title="Seleccionar varias formas">☑</button><button id="hand" aria-label="Mover lienzo">✋</button></div>
 
 <div id="sbar" hidden><button id="bcpy" title="Copiar (Ctrl+C)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button><button id="bcut" title="Cortar (Ctrl+X)"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.5 16L17 4M16.5 16L7 4"/></svg>Cortar</button><button id="bpst" title="Pegar (Ctrl+V)"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v4H9zM9 13h6M9 17h4"/></svg>Pegar</button><button id="bdup" title="Duplicar (Ctrl+D)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M14.5 12v5M12 14.5h5"/></svg>Duplicar</button><button id="bmsk" title="La forma de encima recorta a las demás"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>Máscara</button><button id="bdel" title="Borrar (Supr)"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Borrar</button></div>
 
 <div id="shp" hidden></div>
+
+<div id="gdp" hidden>
+ <div class="lhead"><b>Guías</b><button id="gdx" aria-label="Cerrar">✕</button></div>
+ <div id="gdnew"><button data-v="h">+ Horizontal</button><button data-v="v">+ Vertical</button><button data-v="d">+ Diagonal</button></div>
+ <div class="srow"><span>Tomar de</span><button id="gdsel" title="Las líneas rectas seleccionadas se vuelven guías">Mis líneas</button><button id="gdjal" title="Copia el ángulo del nodo seleccionado">Un jalador</button></div>
+ <div id="gdlist"></div>
+ <div id="gdset" hidden>
+  <div class="srow"><span>Ángulo</span><button id="gdam" class="stp" aria-label="Menos medio grado">−</button><input type="range" id="gd_ang" min="-90" max="90" step="1" aria-label="Ángulo"><button id="gdap" class="stp" aria-label="Más medio grado">+</button><output id="gd_ango"></output></div>
+  <div class="srow"><span>Líneas</span><input type="range" id="gd_n" min="1" max="40" step="1" aria-label="Número de líneas"><output id="gd_no"></output></div>
+  <div class="srow"><span>Separación</span><input type="range" id="gd_sp" min="4" step="1" aria-label="Separación"><output id="gd_spo"></output></div>
+  <div class="srow"><span>Jala</span><div class="seg" id="gdto"><button data-v="n" title="Los nodos se pegan a las líneas">Nodos</button><button data-v="h" title="Los jaladores toman el ángulo">Jaladores</button><button data-v="b">Los dos</button></div></div>
+  <div class="srow" id="gdlkr"><span></span><button id="gdlk" title="Los jaladores siempre quedan exactos en este ángulo"></button></div>
+  <div class="srow"><span></span><button id="gdaj" title="Muévelas y rótalas con el dedo">Ajustar</button><button id="gddup" title="Copia el juego con la inclinación contraria">Reflejar</button><button id="gddel">Borrar</button></div>
+ </div>
+</div>
 
 <div id="lay" hidden>
  <div class="lhead"><b>Capas</b><button id="lnew" title="Nueva capa">+ Capa</button><button id="ldup" title="Duplicar capa activa">Duplicar</button><button id="ldel" title="Borrar capa activa">Borrar</button><button id="lclose" aria-label="Cerrar">✕</button></div>
@@ -450,7 +472,7 @@ $('#fin').onclick=()=>finishCur();
 
 /* ---------- interfaz ---------- */
 function ui(){if(hasSel()&&sel.ly!==undefined&&doc.al!==sel.ly)doc.al=sel.ly;$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=H.length-1;$('#trash').disabled=!sel;$('#fin').style.display=cur?'inline-flex':'none';{const tg=cur||(hasSel()?sel:null);$('#close').hidden=!(tg&&!tg.closed&&tg.nodes.length>2)}$('#hand').classList.toggle('on',handOn);$('#multi').classList.toggle('on',multiOn);svg.style.cursor=handOn?'grab':refMove?'move':(tool==='pen'||tool==='pencil'||FAM.includes(tool))?'crosshair':(tool==='conv'||tool==='add'||tool==='del')?'pointer':'default';
- $('#size').textContent=`${doc.w}×${doc.h}`;$('#hint').textContent=handOn?'Mano: arrastra para mover el lienzo · pellizca para hacer zoom':ltEd?'Retícula: morado = kerning · verde = ancho y alturas · rojo = base y altura x · naranja = inclinación':ghMove?'Inspiración: arrastra para mover la pieza · pellizca para escalarla':refMove?'Imagen: arrastra para moverla · pellizca para escalarla':HINT[tool];
+ $('#size').textContent=`${doc.w}×${doc.h}`;$('#hint').textContent=handOn?'Mano: arrastra para mover el lienzo · pellizca para hacer zoom':gdEd?'Guías: arrastra para mover · flecha = rotar · rayitas = separar':ltEd?'Retícula: morado = kerning · verde = ancho y alturas · rojo = base y altura x · naranja = inclinación':ghMove?'Inspiración: arrastra para mover la pieza · pellizca para escalarla':refMove?'Imagen: arrastra para moverla · pellizca para escalarla':HINT[tool];
  document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===tool||(b.dataset.t==='line'&&FAM.includes(tool))));updateSty()}
 function setArt(){art.setAttribute('width',doc.w);art.setAttribute('height',doc.h)}
 function fit(){const W=innerWidth,Hh=innerHeight,top=topCol?22:$('.top').offsetHeight,bot=(botCol?22:$('.bot').offsetHeight)+(welOn?$('#wel').offsetHeight+24:0),av=Hh-top-bot-24;const s=Math.min((W-32)/doc.w,av/doc.h);view.s=s;view.ox=(W-doc.w*s)/2;view.oy=top+12+(av-doc.h*s)/2;draw()}
@@ -464,7 +486,7 @@ function draw(){
  world.setAttribute('transform',`translate(${view.ox} ${view.oy}) scale(${view.s})`);
  const k=1/view.s;let h='';drawRef();drawGrid(k);drawGuide(k);
  refresh();h+=ghostMk()+(ltOn()?ltGuides(k,true):'')+(welOn||cropOn?`<clipPath id="welc"><rect width="${doc.w}" height="${doc.h}"/></clipPath><g clip-path="url(#welc)">`:'')+paintList(doc.paths.filter(pvis),'a')+(welOn||cropOn?'</g>':'');h+=maskHints(k);
- if(doc.sym&&doc.sym.on)h+=symGuides(k);if(ltOn())h+=ltGuides(k)+(ltEd?ltHandlesMk(k):'');if(gdOpen&&hasSel()&&sel[gKey()])h+=gradHandles(k);if((tool==='pen'||tool==='pencil')&&!(g&&g.t==='pencil'))h+=endRings(k);if(g&&g.t==='pencil'&&g.pts.length>1)h+=pencilPreview(k);if(g&&g.t==='shp'&&g.nodes)h+=shapePreview(k);if(hasSel()&&targets().length>1)h+=selOutlines(k);
+ if(doc.sym&&doc.sym.on)h+=symGuides(k);if(ltOn())h+=ltGuides(k)+(ltEd?ltHandlesMk(k):'');h+=gdLines(k);if(gdEd)h+=gdKnobMk(k);if(gdOpen&&hasSel()&&sel[gKey()])h+=gradHandles(k);if((tool==='pen'||tool==='pencil')&&!(g&&g.t==='pencil'))h+=endRings(k);if(g&&g.t==='pencil'&&g.pts.length>1)h+=pencilPreview(k);if(g&&g.t==='shp'&&g.nodes)h+=shapePreview(k);if(hasSel()&&targets().length>1)h+=selOutlines(k);
  if(sel&&doc.paths.includes(sel)&&tool==='move')h+=moveBox(k);else if(sel&&doc.paths.includes(sel)){const A='#5b8cff',hs=5*k;
   const cx=cc();for(const i of visIdx(cx)){const n=cx.nodes[i];for(const w of['i','o']){const q=n[w];if(q[0]||q[1]){const hx=n.x+q[0],hy=n.y+q[1];h+=`<line x1="${n.x}" y1="${n.y}" x2="${hx}" y2="${hy}" stroke="${A}" stroke-width="${1.5*k}"/><circle cx="${hx}" cy="${hy}" r="${6*k}" fill="#fff" stroke="${A}" stroke-width="${1.8*k}"/>`}}}
   conts(sel).forEach(ct=>ct.nodes.forEach((n,i)=>{h+=`<rect x="${n.x-hs}" y="${n.y-hs}" width="${2*hs}" height="${2*hs}" fill="${(ct.nodes===cx.nodes&&i===selN)?A:'#fff'}" stroke="${A}" stroke-width="${1.8*k}"/>`}));
@@ -489,7 +511,7 @@ const up=e=>{P.delete(e.pointerId);if(pinch){if(P.size<2){if(pinch.r)saveRef();i
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const s=Math.max(.05,Math.min(60,view.s*Math.exp(-e.deltaY*.0015)));view.ox=e.clientX-(e.clientX-view.ox)*s/view.s;view.oy=e.clientY-(e.clientY-view.oy)*s/view.s;view.s=s;draw()},{passive:false});
 
-function down(pt){const tol=tolPx/view.s;g=null;hideWel();if(ltEd&&ltOn()&&!pick){ltDown(pt);return}if(ghMove&&ghost&&!pick){g={t:'ghmv',last:pt};return}if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
+function down(pt){const tol=tolPx/view.s;g=null;hideWel();if(gdEd&&gdCur()&&!pick){gdDown(pt);return}if(ltEd&&ltOn()&&!pick){ltDown(pt);return}if(ghMove&&ghost&&!pick){g={t:'ghmv',last:pt};return}if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
  if(tool!=='move')msel=[];if(pick){pickAt(pt);return}if((tool==='pen'||tool==='pencil'||FAM.includes(tool))&&drawBlocked())return;if(refMove&&ref){g={t:'refmv',last:pt};return}
  if(snapOn()&&!pend&&(tool==='pen'||tool==='line'))pt=sp(pt);
  if(pend){const B=hitPath(pt),op=pend;pend=null;if(B&&B!==sel&&B.closed&&!B.mt)doBool(op,sel,B);else toast('Cancelado: toca otra forma cerrada');return}
@@ -520,9 +542,9 @@ function drag(pt,e){const t=g.t;
  if(t==='pencil'){const list=(e&&e.getCoalescedEvents)?e.getCoalescedEvents():[];const pts=list.length?list.map(toDoc):[pt];for(const q of pts){const l=g.pts[g.pts.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])*view.s>=2){g.pts.push([q.x,q.y]);g.m=true}}draw();return}
  if(t==='ghmv'){ghost.x+=pt.x-g.last.x;ghost.y+=pt.y-g.last.y;g.last=pt;draw();return}
  if(t==='refmv'){ref.x+=pt.x-g.last.x;ref.y+=pt.y-g.last.y;g.last=pt;draw();return}
- if(t==='lt'){ltDrag(pt);draw();return}
- if(ltSnap()&&t==='n'){const n=g.n;if(!g.rw)g.rw={x:n.x,y:n.y};g.rw.x+=pt.x-g.last.x;g.rw.y+=pt.y-g.last.y;g.last=pt;const q=sp(g.rw);n.x=q.x;n.y=q.y;g.m=true;draw();return}
- if(ltSnap()&&(t==='pen'||t==='cv'||t==='h'))pt=ltHandle(g.n,pt);
+ if(t==='lt'){ltDrag(pt);draw();return}if(t==='gd'){gdDrag(pt);draw();return}
+ if((ltSnap()||gdN())&&t==='n'){const n=g.n;if(!g.rw)g.rw={x:n.x,y:n.y};g.rw.x+=pt.x-g.last.x;g.rw.y+=pt.y-g.last.y;g.last=pt;const q=sp(g.rw);n.x=q.x;n.y=q.y;g.m=true;draw();return}
+ if((ltSnap()||gdAny())&&(t==='pen'||t==='cv'||t==='h'))pt=gdHandle(g.n,pt);
  else if(snapOn()&&t!=='pan'&&t!=='mv'&&t!=='rot'&&t!=='scl'&&t!=='brush'&&t!=='idle')pt=sp(pt);
  if(t==='rot'||t==='scl'){moveDrag(t,pt);draw();return}
  if(t==='idle'){if(lp&&Math.hypot(pt.x-g.start.x,pt.y-g.start.y)*view.s>10){clearTimeout(lp);lp=null}return}
@@ -537,11 +559,11 @@ function drag(pt,e){const t=g.t;
  let dx=pt.x-g.last.x,dy=pt.y-g.last.y;if(grid.snap&&!ltSnap()&&tool==='move'&&g.b0){const q=sp({x:g.b0.x0+(pt.x-g.start.x),y:g.b0.y0+(pt.y-g.start.y)});dx=q.x-(g.b0.x0+g.tx);dy=q.y-(g.b0.y0+g.ty);g.tx+=dx;g.ty+=dy}else if(ltSnap()&&tool==='move'&&g.b0){const ax=pt.x-g.start.x,ay=pt.y-g.start.y,b=g.b0,[ex,ey]=ltMove({x0:b.x0+ax,y0:b.y0+ay,x1:b.x1+ax,y1:b.y1+ay});dx=ax+ex-g.tx;dy=ay+ey-g.ty;g.tx+=dx;g.ty+=dy}for(const p of(g.ps||[g.p])){for(const n of p.nodes.concat(...(p.holes||[]))){n.x+=dx;n.y+=dy}gshift(p,dx,dy)}g.last=pt;g.m=true}
  draw()}
 
-function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=null;
+function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=null;gdHit=null;if(q.t==='gd'){if(q.m)commit();else{ui();draw()}return}
  if(q.t==='pan')return;if(q.t==='shp'){finishShape(q);return}if(q.t==='gh'){if(q.m)commit();else{ui();draw()}return}if(q.t==='symc'){commit();return}if(q.t==='pencil'){finishPencil(q,cancel);return}if(q.t==='refmv'){saveRef();return}if(q.t==='ghmv'){saveGhost();return}if(q.t==='lt'){if(q.m)ltDone();else{ltG=null;ui();draw()}return}if(q.t==='brush'||q.t==='idle'){ui();draw();return}if(q.t==='mv'&&q.tg&&!q.m){toggleSel(q.tg);ui();draw();return}
  if(q.t==='line'){const[a,b]=q.p.nodes;if(!q.m||dist(a,b)*view.s<8){doc.paths=doc.paths.filter(x=>x!==q.p);sel=null;selN=-1;ui();draw()}else commit();return}
  if(q.t==='pen'){commit();return}
- if(q.t==='cv'){if(!q.m&&!cancel){const n=q.n;if(n.o[0]||n.o[1]||n.i[0]||n.i[1]){n.o=[0,0];n.i=[0,0];n.s=false}else autoSmooth(q.p,q.k);commit()}else if(q.m)commit();return}
+ if(q.t==='cv'){if(!q.m&&!cancel){const n=q.n;if(n.o[0]||n.o[1]||n.i[0]||n.i[1]){n.o=[0,0];n.i=[0,0];n.s=false}else{autoSmooth(q.p,q.k);gdSmooth(q.n)}commit()}else if(q.m)commit();return}
  if(q.m)commit();else{ui();draw()}}
 
 /* ---------- estilo (etapa 2) ---------- */
@@ -658,7 +680,7 @@ $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
   const k=Math.min(doc.w/c.width,doc.h/c.height);ref={src:c.toDataURL('image/jpeg',.85),w:c.width*k,h:c.height*k,x:(doc.w-c.width*k)/2,y:(doc.h-c.height*k)/2,op:.5};refMove=false;saveRef();ui();draw();toast('Imagen cargada')};
  im.onerror=()=>toast('No se pudo leer la imagen');im.src=u};
 $('#rdel').onclick=()=>{ref=null;refMove=false;rsrc='';saveRef();ui();draw()};
-$('#rmove').onclick=()=>{refMove=!refMove;ghMove=false;ltEd=false;if(refMove){styOpen=false;toast('Mover imagen activo: reabre el panel para desactivarlo')}ui()};
+$('#rmove').onclick=()=>{refMove=!refMove;ghMove=false;ltEd=false;gdEd=false;if(refMove){styOpen=false;toast('Mover imagen activo: reabre el panel para desactivarlo')}ui()};
 $('#rop').oninput=e=>{if(!ref)return;ref.op=e.target.value/100;$('#ropo').textContent=e.target.value;draw()};
 $('#rop').onchange=saveRef;
 $('#gon').onclick=()=>{grid.on=!grid.on;saveGrid();draw();syncRefUI()};
@@ -679,7 +701,7 @@ $('#fs').onclick=()=>{const el=document.documentElement,en=el.requestFullscreen|
 
 /* ---------- mano y cerrar trazo (etapa 6) ---------- */
 let handOn=false;
-function placeFab(){{const b=(botCol?22:$('.bot').offsetHeight);$('#wel').style.bottom=$('#sbar').style.bottom=(b+(botCol?12:28))+'px'}$('#fab').style.bottom=((botCol?22:$('.bot').offsetHeight)+12)+'px'}
+function placeFab(){{const b=(botCol?22:$('.bot').offsetHeight);$('#wel').style.bottom=$('#sbar').style.bottom=(b+(botCol?12:28))+'px'}$('#fab').style.bottom=((botCol?22:$('.bot').offsetHeight)+12)+'px';const F=$('#fab'),m=innerHeight-(botCol?22:$('.bot').offsetHeight)-(topCol?22:$('.top').offsetHeight)-24;F.classList.remove('two');F.style.maxHeight='';if(F.offsetHeight>m){F.classList.add('two');F.style.maxHeight=Math.max(120,m)+'px'}}
 function dropPenTouch(){if(g&&g.t==='pen'&&!g.m&&cur){cur.nodes.pop();if(!cur.nodes.length){doc.paths=doc.paths.filter(x=>x!==cur);sel=null;selN=-1;cur=null}else selN=cur.nodes.length-1;g=null;ui();draw()}}
 $('#hand').onclick=()=>{handOn=!handOn;ui()};
 $('#close').onclick=()=>{const t=cur||(hasSel()?sel:null);if(!t||t.closed||t.nodes.length<3)return;t.closed=true;if(t.fill==='none')t.fill=style.fill;selN=0;if(cur===t)finishCur();else commit()};
@@ -697,7 +719,7 @@ function cleanProject(o){if(!o||o.app!=='plumita'||!o.doc||!Array.isArray(o.doc.
   if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
  let rf=null;const r=o.ref;if(r&&typeof r.src==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(r.src)&&[r.x,r.y,r.w,r.h,r.op].every(fin2))rf={src:r.src,x:r.x,y:r.y,w:r.w,h:r.h,op:Math.max(.05,Math.min(1,r.op))};
  const sy=o.doc.sym||{},sym={on:!!sy.on,kind:['v','h','q','r'].includes(sy.kind)?sy.kind:'v',n:fin2(sy.n)?Math.max(2,Math.min(24,Math.round(sy.n))):6,refl:sy.refl!==false,cx:fin2(sy.cx)?sy.cx:null,cy:fin2(sy.cy)?sy.cy:null,ang:fin2(sy.ang)?Math.max(-90,Math.min(90,sy.ang)):0};
- const g=o.grid||{};return{doc:{w:Math.round(w),h:Math.round(h),paths,sym,...(cleanLt(o.doc.lt)?{lt:cleanLt(o.doc.lt)}:{}),layers,al:(fin2(o.doc.al)&&lids.has(Math.floor(o.doc.al)))?Math.floor(o.doc.al):layers[layers.length-1].id},ref:rf,insp:cleanGhost(o.insp),grid:{on:!!g.on,snap:!!g.snap,size:[10,20,25,50,100].includes(g.size)?g.size:50}}}
+ const g=o.grid||{};return{doc:{w:Math.round(w),h:Math.round(h),paths,sym,...(cleanLt(o.doc.lt)?{lt:cleanLt(o.doc.lt)}:{}),...(cleanGd(o.doc.gd).length?{gd:cleanGd(o.doc.gd)}:{}),layers,al:(fin2(o.doc.al)&&lids.has(Math.floor(o.doc.al)))?Math.floor(o.doc.al):layers[layers.length-1].id},ref:rf,insp:cleanGhost(o.insp),grid:{on:!!g.on,snap:!!g.snap,size:[10,20,25,50,100].includes(g.size)?g.size:50}}}
 function applyProject(pr){hideWel();finishCur(true);doc=pr.doc;refresh();nid+=doc.paths.length;ref=pr.ref;rsrc='';ghost=pr.insp||null;ghMove=false;saveGhost();refMove=false;grid=pr.grid;sel=null;selN=-1;saveRef();saveGrid();setArt();commit();fit();ui()}
 const dirty=()=>doc.paths.length>0||!!ref;
 $('#pnew').onclick=()=>{if(dirty()&&!confirm('Esto borra el dibujo actual. ¿Ya lo guardaste?'))return;applyProject({doc:{w:doc.w,h:doc.h,paths:[]},ref:null,grid:{...grid}})};
@@ -1625,12 +1647,12 @@ function insertText(t){svgNote='';const r=readPaste(t);if(!r){toast(svgNote||'No
 const cdlg=$('#cdlg');function openCode(){$('#code').value='';$('#codem').textContent='';if(!cdlg.open)cdlg.showModal();$('#code').focus()}
 $('#pcode').onclick=openCode;$('#codeok').onclick=()=>{if(insertText($('#code').value))cdlg.close();else $('#codem').textContent=$('#toast').textContent};$('#codeno').onclick=()=>cdlg.close();
 /* barrita junto al dibujo */
-function syncBar(){const s=hasSel(),mv=tool==='move';$('#ghok').hidden=!(ghMove||ltEd);$('#sbar').hidden=welOn||ghMove||ltEd||!!cur||styOpen||layOpen||shpOpen||!(mv||(s&&tool==='direct'));for(const id of['bcpy','bcut','bdup','bdel'])$('#'+id).hidden=!s;{const t=s?targets():[];$('#bmsk').hidden=t.length<2;$('#bmsk').classList.toggle('on',t.some(p=>p.mt))}for(const id of['cpy','cut'])$('#'+id).disabled=!s}
+function syncBar(){const s=hasSel(),mv=tool==='move';syncGd();$('#ghok').hidden=!(ghMove||ltEd||gdEd);$('#sbar').hidden=welOn||ghMove||ltEd||gdEd||gdpOpen||!!cur||styOpen||layOpen||shpOpen||!(mv||(s&&tool==='direct'));for(const id of['bcpy','bcut','bdup','bdel'])$('#'+id).hidden=!s;{const t=s?targets():[];$('#bmsk').hidden=t.length<2;$('#bmsk').classList.toggle('on',t.some(p=>p.mt))}for(const id of['cpy','cut'])$('#'+id).disabled=!s}
 
 /* ---------- retícula de lettering (etapa 30) ----------
    Vive en doc.lt (así deshacer la acompaña): {on,snap,fol,x,y,asc,xh,desc,ang,ws:[anchos],ks:[espacio después de cada celda]}. y es la línea base. */
 let ltEd=false,ltG=null,ltPair=0;
-const ltOn=()=>!!(doc.lt&&doc.lt.on),ltSnap=()=>ltOn()&&doc.lt.snap,ltTan=()=>Math.tan(doc.lt.ang*Math.PI/180),snapOn=()=>grid.snap||ltSnap();
+const ltOn=()=>!!(doc.lt&&doc.lt.on),ltSnap=()=>ltOn()&&doc.lt.snap,ltTan=()=>Math.tan(doc.lt.ang*Math.PI/180),snapOn=()=>grid.snap||ltSnap()||gdN();
 function cleanLt(o){if(!o||!Array.isArray(o.ws)||!o.ws.length||![o.x,o.y,o.asc,o.xh,o.desc].every(fin2))return null;const c=(v,a,b)=>Math.max(a,Math.min(b,v)),ws=o.ws.slice(0,12).map(v=>fin2(v)?c(v,4,8000):100),asc=c(o.asc,4,8000);
  return{on:!!o.on,snap:o.snap!==false,fol:o.fol!==false,x:o.x,y:o.y,asc,xh:c(o.xh,2,asc),desc:c(o.desc,0,8000),ang:c(fin2(o.ang)?o.ang:0,-45,45),ws,ks:ws.map((_,i)=>Array.isArray(o.ks)&&fin2(o.ks[i])?c(o.ks[i],-4000,4000):0)}}
 function ltNew(){const n=4,w=Math.min(doc.w*.8/(n+.12*(n-1)),doc.h*.75/1.95),k=w*.12,tot=n*w+(n-1)*k,asc=w*1.5,desc=w*.45,R=Math.round;return{on:true,snap:true,fol:true,x:R((doc.w-tot)/2),y:R((doc.h+asc-desc)/2),asc:R(asc),xh:R(w),desc:R(desc),ang:0,ws:Array(n).fill(R(w)),ks:Array(n).fill(R(k))}}
@@ -1638,7 +1660,7 @@ function ltStarts(){const L=doc.lt,r=[];let x=L.x;L.ws.forEach((w,i)=>{r.push(x)
 const ltEnd=()=>{const s=ltStarts(),i=s.length-1;return s[i]+doc.lt.ws[i]},ltYs=()=>{const L=doc.lt;return[L.y,L.y-L.xh,L.y-L.asc,L.y+L.desc]},ltX=(X,y)=>X+(doc.lt.y-y)*ltTan();
 /* imán: primero las horizontales, luego los lados (inclinados) y el centro de cada celda */
 function ltNear(pt){const t=tolPx*.6/view.s;let y=null,bd=t;for(const v of ltYs()){const d=Math.abs(pt.y-v);if(d<bd){bd=d;y=v}}const yy=y==null?pt.y:y,s=ltStarts();let x=null;bd=t;s.forEach((a,i)=>{for(const[X,f]of[[a,1],[a+doc.lt.ws[i],1],[a+doc.lt.ws[i]/2,.6]]){const q=ltX(X,yy),d=Math.abs(pt.x-q);if(d<bd*f){bd=d;x=q}}});return{x,y}}
-const sp=pt=>{const q=ltSnap()?ltNear(pt):{x:null,y:null},G=v=>grid.snap?Math.round(v/grid.size)*grid.size:v;return{x:q.x==null?G(pt.x):q.x,y:q.y==null?G(pt.y):q.y}};
+const sp=pt=>{gdHit=null;const gq=gdN()?gdNear(pt):null;if(gq)return gq;const q=ltSnap()?ltNear(pt):{x:null,y:null},G=v=>grid.snap?Math.round(v/grid.size)*grid.size:v;return{x:q.x==null?G(pt.x):q.x,y:q.y==null?G(pt.y):q.y}};
 /* jaladores: se enderezan si van casi horizontales o casi con la inclinación */
 function ltHandle(n,pt){if(grid.snap)return sp(pt);if(!ltSnap())return pt;const dx=pt.x-n.x,dy=pt.y-n.y,l=Math.hypot(dx,dy);if(l*view.s<12)return pt;const a=doc.lt.ang*Math.PI/180;for(const u of[[1,0],[Math.sin(a),-Math.cos(a)]]){const c=dx*u[0]+dy*u[1],s=Math.abs(dx*u[1]-dy*u[0]);if(s/l<.1)return{x:n.x+u[0]*c,y:n.y+u[1]*c}}return pt}
 function ltMove(b){let dy=0,bd=tolPx*.6/view.s,dx=0;for(const v of ltYs())for(const e of[b.y1,b.y0]){const d=v-e;if(Math.abs(d)<bd){bd=Math.abs(d);dy=d}}if(Math.abs(doc.lt.ang)<.5){bd=tolPx*.6/view.s;const s=ltStarts();s.forEach((a,i)=>{for(const[v,e]of[[a,b.x0],[a+doc.lt.ws[i],b.x1],[a+doc.lt.ws[i]/2,(b.x0+b.x1)/2]]){const d=v-e;if(Math.abs(d)<bd){bd=Math.abs(d);dx=d}}})}return[dx,dy]}
@@ -1664,19 +1686,79 @@ function ltDrag(pt){const L=doc.lt,o=g.L0,h=g.h,dx=pt.x-g.p0.x,dy=pt.y-g.p0.y,R=
  else if(h.t==='w')ltChange(l=>l.ws[h.i]=Math.max(4,R(o.ws[h.i]+dx)));else if(h.t==='k'){ltPair=h.i;ltChange(l=>l.ks[h.i]=Math.max(-l.ws[h.i]*.9,R(o.ks[h.i]+dx)))}}
 /* panel */
 const ltAvg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-function syncLt(){const L=doc.lt,on=ltOn();$('#fab').classList.toggle('ed',ltEd&&on);$('#lton').classList.toggle('on',on);$('#lton').textContent=on?'Activa':'Activar';$('#ltbox').hidden=!on;if(!on){ltEd=false;return}
+function syncLt(){const L=doc.lt,on=ltOn();$('#lton').classList.toggle('on',on);$('#lton').textContent=on?'Activa':'Activar';$('#ltbox').hidden=!on;if(!on){ltEd=false;return}
  $('#ltsn').classList.toggle('on',L.snap);$('#lted').classList.toggle('on',ltEd);$('#ltfol').classList.toggle('on',L.fol);const V={n:L.ws.length,w:ltAvg(L.ws),k:L.ws.length>1?ltAvg(L.ks.slice(0,-1)):L.ks[0],asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang},M=Math.max(doc.w,doc.h),mx={w:doc.w*.6,k:doc.w*.15,asc:M*.7,xh:M*.6,desc:M*.4};
  for(const q in V){const el=$('#lt_'+q);if(mx[q]){el.max=Math.max(Math.ceil(mx[q]),Math.ceil(V[q]));el.min=q==='k'?-Math.ceil(mx[q]):q==='desc'?0:4}if(document.activeElement!==el||!ltG)el.value=Math.round(V[q]);$('#lt_'+q+'o').textContent=Math.round(V[q])+(q==='ang'?'°':'')}
  const n=L.ws.length;ltPair=Math.max(0,Math.min(n-2,ltPair));const sl=$('#ltpr');if(sl.options.length!==Math.max(0,n-1))sl.innerHTML=Array.from({length:n-1},(_,i)=>`<option value="${i}">${i+1} y ${i+2}</option>`).join('');sl.value=ltPair;$('#ltprr').hidden=n<2;$('#ltpv').textContent=n>1?Math.round(L.ks[ltPair]):'';$('#ltfit').hidden=!ghost;$('#ltfit').classList.toggle('on',!!(ghost&&ghost.fit))}
 $('#lton').onclick=()=>{if(!doc.lt)doc.lt=ltNew();else doc.lt.on=!doc.lt.on;if(ghost)ghost.fit=doc.lt.on;saveGhost();commit();if(doc.lt.on)toast('Retícula lista: dibuja un signo por celda')};
 $('#ltsn').onclick=()=>{doc.lt.snap=!doc.lt.snap;commit()};$('#ltfol').onclick=()=>{doc.lt.fol=!doc.lt.fol;commit()};
-$('#lted').onclick=()=>{ltEd=!ltEd;if(ltEd){finishCur();ghMove=false;refMove=false;styOpen=false;ctxPos=null;toast('Arrastra los puntos. Dentro de la retícula, la mueves entera')}ui();draw()};
+$('#lted').onclick=()=>{ltEd=!ltEd;if(ltEd){gdEd=false;finishCur();ghMove=false;refMove=false;styOpen=false;ctxPos=null;toast('Arrastra los puntos. Dentro de la retícula, la mueves entera')}ui();draw()};
 const LTSET={n:v=>{ltChange(L=>{while(L.ws.length<v){const i=L.ws.length-1;L.ws.push(L.ws[i]);L.ks.push(L.ks[Math.max(0,i-1)])}L.ws.length=L.ks.length=v});ltG=null},w:v=>ltChange(L=>{const f=v/ltAvg(L.ws);L.ws=L.ws.map(x=>Math.max(4,x*f))}),k:v=>ltChange(L=>{const d=v-(L.ws.length>1?ltAvg(L.ks.slice(0,-1)):L.ks[0]);L.ks=L.ks.map(x=>x+d)}),asc:v=>{doc.lt.asc=Math.max(v,doc.lt.xh)},xh:v=>{doc.lt.xh=Math.min(v,doc.lt.asc)},desc:v=>{doc.lt.desc=v},ang:v=>{doc.lt.ang=v}};
 for(const q in LTSET){const el=$('#lt_'+q);el.oninput=()=>{LTSET[q](+el.value);$('#lt_'+q+'o').textContent=el.value+(q==='ang'?'°':'');draw()};el.onchange=ltDone}
 $('#ltpr').onchange=e=>{ltPair=+e.target.value;syncLt()};
 const ltNudge=s=>{const L=doc.lt,st=Math.max(1,Math.round(ltAvg(L.ws)*.02));ltChange(l=>l.ks[ltPair]=Math.max(-l.ws[ltPair]*.9,l.ks[ltPair]+s*st));ltDone()};$('#ltpm').onclick=()=>ltNudge(-1);$('#ltpp').onclick=()=>ltNudge(1);
 $('#ltcen').onclick=()=>{const L=doc.lt,dx=Math.round((doc.w-(ltEnd()-L.x))/2-L.x),dy=Math.round((doc.h+L.asc-L.desc)/2-L.y);if(L.fol){for(const{u}of ltAssign())shiftUnit(u,dx,dy)}L.x+=dx;L.y+=dy;commit()};
 $('#ltfit').onclick=()=>{ghost.fit=!ghost.fit;if(!ghost.fit){const f=ghost.op;setGhost(ghost.rec);ghost.fit=false;ghost.op=f}saveGhost();ui();draw()};
+
+/* ---------- guías (etapa 33) ----------
+   doc.gd = juegos de líneas paralelas {id,c,ang,n,sp,x,y,on,mg,to,lk}. ang en grados desde la horizontal (sube a la derecha); x,y es el centro del juego.
+   to: 'n' los nodos se pegan a las líneas · 'h' los jaladores toman el ángulo · 'b' los dos. lk obliga a los jaladores al ángulo exacto. Oculto = sin imán. */
+let gdpOpen=false,gdEd=false,gdAct=0,gdHit=null;
+const GDC=['#a06bd8','#f5a524','#5b8cff','#3fb27f','#e86bb0','#e5484d'],gdList=()=>doc.gd||[],gdNorm=a=>{a=((a+90)%180+180)%180-90;return a===-90?90:a};
+function cleanGd(a){if(!Array.isArray(a))return[];const c=(v,l,h)=>Math.max(l,Math.min(h,v)),ids=new Set();return a.slice(0,24).filter(o=>o&&[o.ang,o.n,o.sp,o.x,o.y].every(fin2)).map((o,i)=>{let id=fin2(o.id)?Math.floor(o.id):i+1;while(ids.has(id))id++;ids.add(id);return{id,c:/^#[0-9a-f]{6}$/i.test(o.c)?o.c.toLowerCase():GDC[i%6],ang:gdNorm(o.ang),n:c(Math.round(o.n),1,60),sp:c(o.sp,2,8000),x:c(o.x,-1e5,1e5),y:c(o.y,-1e5,1e5),on:o.on!==false,mg:o.mg!==false,to:['n','h','b'].includes(o.to)?o.to:'b',lk:!!o.lk}})}
+const gdDir=s=>{const a=s.ang*Math.PI/180;return[Math.cos(a),-Math.sin(a)]},gdLive=k=>gdList().filter(s=>s.on&&s.mg&&(s.to==='b'||s.to===k)),gdN=()=>gdLive('n').length>0,gdAny=()=>gdList().some(s=>s.on&&s.mg);
+const gdOff=(s,i)=>(i-(s.n-1)/2)*s.sp,gdPt=(s,i)=>{const u=gdDir(s),o=gdOff(s,i);return[s.x-u[1]*o,s.y+u[0]*o]};
+/* nodo: a la línea más cercana, o al cruce si hay dos (también con las de la retícula de lettering) */
+function gdNear(pt){const t=tolPx*.6/view.s,near=[];for(const s of gdLive('n')){const u=gdDir(s),d0=(pt.x-s.x)*-u[1]+(pt.y-s.y)*u[0],i=Math.max(0,Math.min(s.n-1,Math.round(d0/s.sp+(s.n-1)/2)));for(const k of[i-1,i,i+1]){if(k<0||k>=s.n)continue;const d=d0-gdOff(s,k);if(Math.abs(d)<t)near.push({d:Math.abs(d),p:gdPt(s,k),u,s:s.id,i:k})}}
+ if(!near.length)return null;near.sort((a,b)=>a.d-b.d);const all=near.slice();
+ if(ltSnap()){for(const y of ltYs()){const d=Math.abs(pt.y-y);if(d<t)all.push({d,p:[0,y],u:[1,0]})}const a=doc.lt.ang*Math.PI/180,u=[Math.sin(a),-Math.cos(a)];ltStarts().forEach((X,i)=>{for(const q of[X,X+doc.lt.ws[i],X+doc.lt.ws[i]/2]){const d=Math.abs((pt.x-ltX(q,pt.y))*u[1]);if(d<t)all.push({d,p:[q,doc.lt.y],u})}})}
+ let best=null,bd=t*1.5;for(const a of near)for(const b of all){const D=a.u[0]*b.u[1]-a.u[1]*b.u[0];if(a===b||Math.abs(D)<.05)continue;const k=((b.p[0]-a.p[0])*b.u[1]-(b.p[1]-a.p[1])*b.u[0])/D,x=a.p[0]+a.u[0]*k,y=a.p[1]+a.u[1]*k,d=Math.hypot(x-pt.x,y-pt.y);if(d<bd){bd=d;best={x,y,h:[a,b]}}}
+ if(best){gdHit=best.h.filter(q=>q.s!==undefined).map(q=>[q.s,q.i]);return{x:best.x,y:best.y}}
+ const a=near[0],k=(pt.x-a.p[0])*a.u[0]+(pt.y-a.p[1])*a.u[1];gdHit=[[a.s,a.i]];return{x:a.p[0]+a.u[0]*k,y:a.p[1]+a.u[1]*k}}
+/* jalador: conserva el largo que le des y toma el ángulo; con candado, siempre */
+function gdHandle(n,pt,only){gdHit=null;const L=gdLive('h').filter(s=>!only||s.lk),dx=pt.x-n.x,dy=pt.y-n.y,l=Math.hypot(dx,dy),lk=L.some(s=>s.lk);if(!L.length||l<1e-6||(!lk&&l*view.s<12))return only?pt:ltHandle(n,pt);
+ let b=null,bs=lk?2:.15;for(const s of L){if(lk&&!s.lk)continue;const u=gdDir(s),q=Math.abs(dx*u[1]-dy*u[0])/l;if(q<bs){bs=q;b=s}}if(!b)return only?pt:ltHandle(n,pt);
+ const u=gdDir(b),c=dx*u[0]+dy*u[1],r=lk?(c<0?-l:l):c;gdHit=[[b.id,-1]];return{x:n.x+u[0]*r,y:n.y+u[1]*r}}
+/* al suavizar un nodo con Convertir, un juego con candado también manda */
+function gdSmooth(n){if(!gdLive('h').some(s=>s.lk)||!(n.o[0]||n.o[1]||n.i[0]||n.i[1]))return;const w=(n.o[0]||n.o[1])?'o':'i',z=w==='o'?'i':'o',q=gdHandle(n,{x:n.x+n[w][0],y:n.y+n[w][1]},true),d=[q.x-n.x,q.y-n.y],l=Math.hypot(...d)||1,m=Math.hypot(...n[z]);n[w]=d;n[z]=[-d[0]/l*m,-d[1]/l*m];gdHit=null}
+function gdLines(k){const L=gdList().filter(s=>s.on);if(!L.length)return'';const W=svg.clientWidth||innerWidth,Hh=svg.clientHeight||innerHeight,cx=(W/2-view.ox)/view.s,cy=(Hh/2-view.oy)/view.s,R=Math.hypot(W,Hh)/view.s*.6,f=v=>+v.toFixed(2);let h='<g fill="none" pointer-events="none">';
+ for(const s of L){const u=gdDir(s),hot=gdHit&&gdHit.filter(q=>q[0]===s.id),act=(gdpOpen||gdEd)&&s.id===gdAct;let d='',dh='';for(let i=0;i<s.n;i++){const p=gdPt(s,i),t=(cx-p[0])*u[0]+(cy-p[1])*u[1],m=[p[0]+u[0]*t,p[1]+u[1]*t];if(Math.hypot(m[0]-cx,m[1]-cy)>R)continue;const q=`M${f(m[0]-u[0]*R)} ${f(m[1]-u[1]*R)}L${f(m[0]+u[0]*R)} ${f(m[1]+u[1]*R)}`;d+=q;if(hot&&hot.some(z=>z[1]===i||z[1]===-1))dh+=q}
+  if(d)h+=`<path d="${d}" stroke="${s.c}" stroke-opacity="${s.mg?.75:.45}" stroke-width="${(act?1.8:1.2)*k}"${s.mg?'':` stroke-dasharray="${6*k} ${5*k}"`}/>`;if(dh)h+=`<path d="${dh}" stroke="${s.c}" stroke-width="${2.6*k}"/>`}
+ return h+'</g>'}
+const gdCur=()=>gdList().find(s=>s.id===gdAct)||null;
+function gdKnobs(s,k){const u=gdDir(s),R=84*k,b=s.n%2?1:.5,f=b+Math.max(0,Math.ceil(36*k/s.sp-b)),D=s.sp*f;return{f,c:[s.x,s.y],r:[s.x+u[0]*R,s.y+u[1]*R],s:s.n>1?[s.x-u[1]*D,s.y+u[0]*D]:null}}
+function gdKnobMk(k){const s=gdCur();if(!s)return'';const q=gdKnobs(s,k),dot=(p,r,t)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r*k}" fill="#fff" stroke="${s.c}" stroke-width="${2.6*k}"/>`+t,L=(a,b)=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${s.c}" stroke-width="${2*k}"/>`,ic=(p,d)=>`<path transform="translate(${p[0]} ${p[1]}) scale(${k})" d="${d}" fill="none" stroke="${s.c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return'<g pointer-events="none">'+L(q.c,q.r)+(q.s?L(q.c,q.s):'')+dot(q.c,12,ic(q.c,'M-6 0H6M0 -6V6'))+dot(q.r,11,ic(q.r,'M4.5 -2.5A5 5 0 1 0 5 1M5 -5.5V-2H1.5'))+(q.s?dot(q.s,9,ic(q.s,'M-3.5 -1.5H3.5M-3.5 1.5H3.5')):'')+'</g>'}
+function gdDown(pt){const s=gdCur(),k=1/view.s,q=gdKnobs(s,k);let b='c',bd=tolPx*1.3*k;for(const t of['s','r','c'])if(q[t]){const d=Math.hypot(pt.x-q[t][0],pt.y-q[t][1]);if(d<bd){bd=d;b=t}}g={t:'gd',k:b,p0:pt,s0:{...s},f:q.f,m:false}}
+function gdDrag(pt){const s=gdCur(),o=g.s0;if(!s)return;g.m=true;const dx=pt.x-g.p0.x,dy=pt.y-g.p0.y;if(g.k==='c'){s.x=o.x+dx;s.y=o.y+dy}
+ else if(g.k==='r'){let a=Math.atan2(-(pt.y-s.y),pt.x-s.x)*180/Math.PI;const q=Math.round(a/15)*15;a=Math.abs(a-q)<1.5?q:Math.round(a*2)/2;s.ang=gdNorm(a)}
+ else{const u=gdDir(s),d=Math.abs((pt.x-s.x)*-u[1]+(pt.y-s.y)*u[0]);s.sp=Math.max(4,Math.round(d/g.f))}}
+/* crear */
+const viewMid=()=>{const a=availRect(),c=(v,m)=>Math.max(0,Math.min(m,v));return[Math.round(c((a.x+a.w/2-view.ox)/view.s,doc.w)),Math.round(c((a.y+a.h/2-view.oy)/view.s,doc.h))]};
+function gdAdd(o){if(!doc.gd)doc.gd=[];if(doc.gd.length>=24){toast('Son demasiados juegos de guías');return null}const m=viewMid(),id=Math.max(0,...doc.gd.map(s=>s.id))+1,s=cleanGd([{c:GDC[(id-1)%6],ang:0,n:5,sp:Math.round(Math.max(doc.w,doc.h)/10),x:m[0],y:m[1],on:true,mg:true,to:'b',lk:false,...o,id}])[0];doc.gd.push(s);gdAct=s.id;return s}
+/* una o varias líneas rectas dibujadas se vuelven un juego */
+function gdFromSel(){finishCur();const L=targets().filter(p=>!p.closed&&p.nodes.length>1&&!p.mt).map(p=>{const a=p.nodes[0],b=p.nodes[p.nodes.length-1],l=dist(a,b);if(l<1)return null;const w=q=>Math.abs((b.x-a.x)*(q[1]-a.y)-(b.y-a.y)*(q[0]-a.x))/l;return p.nodes.every(n=>[[n.x,n.y],[n.x+n.i[0],n.y+n.i[1]],[n.x+n.o[0],n.y+n.o[1]]].every(q=>w(q)<l*.02))?{p,a,b,l,ang:gdNorm(-Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI)}:null}).filter(Boolean);
+ if(!L.length){toast('Selecciona una o varias líneas rectas');return}const A=L.reduce((x,y)=>y.l>x.l?y:x),near=L.filter(q=>{const d=Math.abs(gdNorm(q.ang-A.ang));return d<3}),ang=Math.round((A.ang+near.reduce((t,q)=>t+gdNorm(q.ang-A.ang),0)/near.length)*2)/2,u=gdDir({ang}),of=near.map(q=>{const x=(q.a.x+q.b.x)/2,y=(q.a.y+q.b.y)/2;return{x,y,o:-x*u[1]+y*u[0]}}).sort((a,b)=>a.o-b.o),n=of.length,lo=of[0],hi=of[n-1];
+ const mx=of.reduce((t,q)=>t+q.x,0)/n,my=of.reduce((t,q)=>t+q.y,0)/n,mid=(lo.o+hi.o)/2,cur0=-mx*u[1]+my*u[0],s=gdAdd({ang,n,x:mx-u[1]*(mid-cur0),y:my+u[0]*(mid-cur0),c:A.p.stroke,...(n>1&&hi.o-lo.o>n?{sp:(hi.o-lo.o)/(n-1)}:{})});if(!s)return;
+ const del=near.map(q=>q.p);doc.paths=doc.paths.filter(p=>!del.includes(p));setSel([]);commit();toast(n>1?n+' líneas ahora son guías':'Tu línea ahora es una guía: súbele a «Líneas» para repetirla')}
+function gdFromHandle(){const ns=hasSel()?(selH||sel.nodes):null,n=ns&&selN>=0?ns[selN]:null,d=n&&(Math.hypot(...n.o)>1?n.o:Math.hypot(...n.i)>1?n.i:null);if(!d){toast('Con «Nodos», toca un nodo que tenga jaladores');return}if(gdAdd({ang:Math.round(gdNorm(-Math.atan2(d[1],d[0])*180/Math.PI)*2)/2,x:n.x,y:n.y,to:'h'})){commit();toast('Guía con el ángulo de ese jalador')}}
+/* panel */
+const gdName=s=>Math.abs(s.ang)<.25?'Horizontal':Math.abs(s.ang)>89.75?'Vertical':'Diagonal '+s.ang+'°',GDT={n:'nodos',h:'jaladores',b:'nodos y jaladores'};
+function syncGd(){if(gdpOpen&&(styOpen||layOpen))gdpOpen=false;const L=gdList();if(!gdCur())gdAct=L.length?L[L.length-1].id:0;const s=gdCur();if(!s)gdEd=false;$('#gdp').hidden=!gdpOpen;$('#gbtn').classList.toggle('on',gdpOpen);$('#fab').classList.toggle('ed',gdEd||(ltEd&&ltOn()));if(!gdpOpen)return;
+ $('#gdlist').innerHTML=L.length?L.map(q=>`<div class="gdr${q.id===gdAct?' on':''}" data-id="${q.id}"><input type="color" value="${q.c}" aria-label="Color"><button class="nm" data-a="pick"><b>${gdName(q)}</b><small>${q.n>1?q.n+' líneas':'1 línea'} · ${q.mg?(q.lk&&q.to!=='n'?'🔒 ':'')+GDT[q.to]:'sin imán'}</small></button><button data-a="mg" class="${q.mg?'on':''}" title="Imán" aria-label="Imán" aria-pressed="${q.mg}">🧲</button><button data-a="eye" class="${q.on?'':'off'}" title="Ver u ocultar" aria-label="Ver u ocultar" aria-pressed="${q.on}">👁</button></div>`).join(''):'<p>Agrega un juego de guías, o selecciona líneas que ya dibujaste y conviértelas.</p>';
+ $('#gdset').hidden=!s;if(s)gdVals(s);$('#gdsel').disabled=!targets().some(p=>!p.closed);$('#gdjal').disabled=!(hasSel()&&selN>=0);placeGd()}
+function gdVals(s){$('#gd_ang').value=s.ang;$('#gd_n').value=s.n;const sp=$('#gd_sp');sp.max=Math.max(Math.ceil(Math.max(doc.w,doc.h)/3),Math.ceil(s.sp));sp.value=s.sp;$('#gd_ango').textContent=s.ang+'°';$('#gd_no').textContent=s.n;$('#gd_spo').textContent=Math.round(s.sp);document.querySelectorAll('#gdto button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.to));$('#gdlkr').hidden=s.to==='n';$('#gdlk').classList.toggle('on',s.lk);$('#gdlk').textContent=s.lk?'🔒 Ángulo obligado':'🔓 Obligar el ángulo'}
+function placeGd(){const p=$('#gdp');if(innerWidth>=600){p.style.width='340px';p.style.left='auto';p.style.right='8px';p.style.bottom='auto';p.style.top=((topCol?22:$('.top').offsetHeight)+8)+'px'}else{p.style.width='';p.style.left='8px';p.style.right='8px';p.style.top='auto';p.style.bottom=((botCol?22:$('.bot').offsetHeight)+8)+'px'}}
+$('#gbtn').onclick=()=>{hideWel();gdpOpen=!gdpOpen;if(gdpOpen){styOpen=false;ctxPos=null;layOpen=false;$('#lay').hidden=true;gdEd=false}updateSty();ui();draw()};$('#gdx').onclick=()=>{gdpOpen=false;ui();draw()};
+$('#gdnew').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,la=ltOn()&&doc.lt.ang?gdNorm(90-doc.lt.ang):60;if(gdAdd(v==='h'?{ang:0,to:'n'}:v==='v'?{ang:90,to:'n'}:{ang:la}))commit()};
+$('#gdlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=gdList().find(q=>q.id===+b.closest('.gdr').dataset.id);if(!s)return;gdAct=s.id;if(b.dataset.a==='pick'){ui();draw();return}if(b.dataset.a==='mg')s.mg=!s.mg;else s.on=!s.on;commit()};
+$('#gdlist').addEventListener('input',e=>{const s=gdList().find(q=>q.id===+e.target.closest('.gdr').dataset.id);if(s){s.c=e.target.value;draw()}});$('#gdlist').addEventListener('change',()=>commit());
+for(const k of['ang','n','sp']){const el=$('#gd_'+k);el.oninput=()=>{const s=gdCur();if(!s)return;s[k]=k==='ang'?gdNorm(+el.value):+el.value;$('#gd_'+k+'o').textContent=el.value+(k==='ang'?'°':'');draw()};el.onchange=()=>commit()}
+const gdStep=d=>{const s=gdCur();if(s){s.ang=gdNorm(Math.round((s.ang+d)*2)/2);commit()}};$('#gdam').onclick=()=>gdStep(-.5);$('#gdap').onclick=()=>gdStep(.5);
+$('#gdto').onclick=e=>{const b=e.target.closest('button'),s=gdCur();if(b&&s){s.to=b.dataset.v;commit()}};$('#gdlk').onclick=()=>{const s=gdCur();if(s){s.lk=!s.lk;if(s.lk)s.mg=true;commit()}};
+$('#gdaj').onclick=()=>{const s=gdCur();if(!s)return;finishCur();const u=gdDir(s),m=viewMid(),t=(m[0]-s.x)*u[0]+(m[1]-s.y)*u[1];s.x+=u[0]*t;s.y+=u[1]*t;s.on=true;gdEd=true;gdpOpen=false;ghMove=false;refMove=false;ltEd=false;ui();draw();toast('Arrastra para mover · el punto con flecha rota · el chico separa')};
+$('#gddup').onclick=()=>{const s=gdCur();if(s&&gdAdd({...s,id:undefined,c:GDC[gdList().length%6],ang:gdNorm(-s.ang)}))commit()};$('#gddel').onclick=()=>{const s=gdCur();if(!s)return;doc.gd=doc.gd.filter(q=>q!==s);if(!doc.gd.length)delete doc.gd;gdAct=0;commit()};
+$('#gdsel').onclick=gdFromSel;$('#gdjal').onclick=gdFromHandle;
 
 /* ---------- inspiración: formas-letra (etapa 29) ----------
    Una pieza es una receta: {f:'geo'|'cal', sd:semilla, res, inc, gro, esp, n, pl, pal}. No escribe letras: propone trazos a medio resolver.
@@ -1724,8 +1806,8 @@ function insertInsp(rec,x,y,s,fit){if(fit){x=y=0;s=1}const r=inspPaths(rec,fit?d
 function syncGhost(){const g=!!ghost;$('#ghbox').hidden=!g;if(!g)return;$('#ghop').value=Math.round(ghost.op*100);$('#ghopo').textContent=Math.round(ghost.op*100)+'%';ghDim();$('#ghsz').value=Math.round(ghC.w*ghost.s/doc.w*100);$('#ghszo').textContent=$('#ghsz').value+'%';$('#ghmv').classList.toggle('on',ghMove)}
 $('#ghop').oninput=e=>{ghost.op=e.target.value/100;$('#ghopo').textContent=e.target.value+'%';draw()};$('#ghop').onchange=saveGhost;
 $('#ghsz').oninput=e=>{ghostScale(e.target.value/100*doc.w/ghC.w);$('#ghszo').textContent=e.target.value+'%';draw()};$('#ghsz').onchange=saveGhost;
-$('#ghmv').onclick=()=>{ghMove=!ghMove;if(ghMove){ltEd=false;ghost.fit=false;refMove=false;styOpen=false;toast('Arrastra o pellizca la pieza. Toca «Listo» al terminar')}ui();draw()};
-$('#ghok').onclick=()=>{ghMove=false;ltEd=false;saveGhost();ui();draw()};
+$('#ghmv').onclick=()=>{ghMove=!ghMove;if(ghMove){ltEd=false;gdEd=false;ghost.fit=false;refMove=false;styOpen=false;toast('Arrastra o pellizca la pieza. Toca «Listo» al terminar')}ui();draw()};
+$('#ghok').onclick=()=>{ghMove=false;ltEd=false;if(gdEd){gdEd=false;gdpOpen=true}saveGhost();ui();draw()};
 $('#ghdel').onclick=()=>{ghost=null;ghMove=false;saveGhost();ui();draw();toast('Pieza quitada')};
 $('#ghed').onclick=()=>{styOpen=false;updateSty();openInsp(ghost.rec)};
 $('#ghin').onclick=()=>{const g=ghost;if(insertInsp(g.rec,g.x,g.y,g.s,g.fit&&ltOn())){ghost=null;saveGhost();styOpen=false;ui();draw()}};

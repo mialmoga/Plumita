@@ -67,6 +67,14 @@ Plumita no busca reemplazar a los editores profesionales. Es para bocetar, y par
 - **Acomodar pieza** reparte la pieza de inspiración, un signo por celda y con la misma inclinación.
 - No se exporta, se guarda con el proyecto y deshacer también la regresa.
 
+**Guías** (botón redondo **Guías**)
+- Juegos de **líneas paralelas** horizontales, verticales o diagonales, en una lista como la de capas. Cada juego tiene su color, ángulo, número de líneas, separación, ojo e **imán**. Funcionan con o sin la retícula de lettering.
+- **Jala** decide para qué sirve el imán: **Nodos** (el nodo se pega a la línea), **Jaladores** (el jalador toma el ángulo de la guía desde su nodo, con el largo que tú le des, para que todas las curvas lleven la misma tendencia) o **Los dos**. Si dos guías se cruzan cerca, el nodo cae en el cruce, también con las líneas de la retícula.
+- **🔒 Obligar el ángulo:** los jaladores siempre quedan exactos en ese ángulo. Sin candado, el imán solo jala cuando pasas cerca.
+- **Ajustar** las mueve, rota y separa con el dedo. **Reflejar** copia el juego con la inclinación contraria.
+- **Tomar de → Mis líneas** convierte en guías las líneas rectas seleccionadas; **Un jalador** copia el ángulo del nodo seleccionado.
+- No se exportan, se guardan con el proyecto y no estorban al tocar el dibujo.
+
 **Emblemas y efectos planos** (botón ☰ → **🛡 Emblemas**)
 - **46 formas** (escudos, sello, corona, sol, luna, engrane, montaña, ojo, listón…), cada una con otra forma al centro, y **12 efectos:** plano, contorno, calcomanía, sombra dura, recorte, insignia, superposición, dividido, rayas, ecos, radial y rayos. Trae 16 ejemplos, después genera combinaciones al azar, y tus favoritos se guardan con ☆.
 - Controles de **Redondeo** (en cualquier forma, incluso entre curvas), **Grosor**, **Tamaño del centro**, **Cantidad** y **Ángulo**; las 22 paletas, y un toque a los colores los rota.
@@ -137,6 +145,7 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Dibujar letras a mano con guías | Panel → **Lienzo** → *Retícula de lettering* → *Activar* |
 | Armar un logo con emblema y letras | Selecciona tus letras → ☰ → *🛡 Emblemas* → *Colocar* |
 | Ponerle sombra dura o calcomanía a mi dibujo | Selecciónalo → panel → **Forma** → *Efecto en mi dibujo* |
+| Que mis curvas lleven la misma inclinación | Botón **Guías** → *+ Diagonal* → *Jala: Jaladores* |
 | Agrupar o desagrupar | Panel → **Organizar** → *Grupo* |
 | Copiar, cortar o pegar | Herramienta *Mover* → barrita de abajo a la izquierda |
 | Agregar un SVG sin perder mi dibujo | Botón ☰ → *Insertar en este dibujo* |
