@@ -47,6 +47,9 @@ Un solo archivo HTML, sin dependencias, sin servidor y sin internet. Lo abres en
 - **Usados:** fila con tus últimos colores (se guardan) y los colores del dibujo abierto, para reutilizar uno sin buscarlo en el selector.
 - **Cuentagotas:** toca el 💧 de relleno o contorno y luego cualquier forma: toma su color. Si tocas la **foto de referencia**, toma el color de ese punto de la foto.
 
+**Primera visita**
+- Quien abre Plumita por primera vez ve la portada, trazada por Brujo en la propia Plumita, con tres opciones: **Jugar con el ejemplo**, **Empezar en blanco** o **🎲 Blackout**. Si ya hay un dibujo guardado en el navegador, no aparece. Se puede abrir después en ☰ → **🖼 Ver ejemplo**.
+
 **Inspiración (para cuando estás en blanco)**
 - **Formas-letra:** botón ☰ → **✨ Inspiración**. Una galería de piezas que parecen letras sin serlo, en dos familias: **geométrica** y **caligráfica** (pluma ancha). No usa fuentes ni escribe palabras: propone trazos a medio resolver para que tú los termines. Se ajustan **Resuelta** (de pedazos sueltos a casi alfabeto), **Inclinación**, **Grosor**, **Espacio**, **Piezas** y el ángulo de la **Pluma**.
 - **Calcar** deja la pieza tenue de fondo: no se selecciona, no se exporta y se guarda con el proyecto. En panel → **Lienzo** la mueves, cambias de tamaño u opacidad, la quitas o la conviertes en formas. **Insertar** la mete como formas editables, un grupo por signo.
@@ -196,7 +199,7 @@ Plumita es una PWA: con el `site.webmanifest` se puede instalar desde el navegad
 
 ## Privacidad
 
-Todo ocurre en tu dispositivo. Los proyectos son archivos que tú guardas donde quieras. No hay cuentas, red ni analítica. El trabajo se guarda en el `localStorage` del navegador (`vec-doc`, `vec-ref`, `vec-grid`, `vec-ui`, `vec-clip`, `vec-insp`, `vec-fav`, `vec-ins`, `vec-pal`, `vec-em`, `vec-favem`), así que sigue ahí si recargas la página. Si la foto de referencia es demasiado pesada para el almacenamiento del navegador, simplemente no se recuerda al recargar, pero tu dibujo vectorial sí.
+Todo ocurre en tu dispositivo. Los proyectos son archivos que tú guardas donde quieras. No hay cuentas, red ni analítica. El trabajo se guarda en el `localStorage` del navegador (`vec-doc`, `vec-ref`, `vec-grid`, `vec-ui`, `vec-clip`, `vec-insp`, `vec-fav`, `vec-ins`, `vec-pal`, `vec-em`, `vec-favem`, `vec-hi`), así que sigue ahí si recargas la página. Si la foto de referencia es demasiado pesada para el almacenamiento del navegador, simplemente no se recuerda al recargar, pero tu dibujo vectorial sí.
 
 ---
 
