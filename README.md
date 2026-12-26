@@ -4,6 +4,8 @@
 
 Un solo archivo HTML, sin dependencias, sin servidor y sin internet. Lo abres en el navegador del teléfono y dibujas curvas Bézier como en Illustrator, CorelDRAW o FreeHand, pero solo con las herramientas que de verdad se usan.
 
+Plumita no busca reemplazar a los editores profesionales. Es para bocetar, y para esos días en que ya hiciste demasiados logos y nomás no sale nada nuevo: en vez de un lienzo en blanco, te pone algo enfrente para que lo termines tú.
+
 > *Para quienes dibujan donde no hay escritorio: en el camión, en la fila, en la sala de espera.*
 > *Y para toda la gente que alguna vez pensó "ojalá esto existiera en el celular".*
 
