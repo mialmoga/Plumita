@@ -63,7 +63,9 @@ Plumita no busca reemplazar a los editores profesionales. Es para bocetar, y par
 
 **Retícula de lettering** (panel → **Lienzo**)
 - De 1 a 12 **celdas**, una por signo, con línea **base**, **altura x**, **ascendente**, **descendente** e **inclinación** (hasta 30° en el panel y 45° en el lienzo). No usa fuentes: tú dibujas cada signo.
-- **Ajustar** muestra puntos para mover las guías con el dedo: morado, kerning; verde, ancho y alturas; rojo, base y altura x; naranja, inclinación. Arrastrar dentro mueve toda la retícula. **Listo** termina.
+- **Ajustar** muestra puntos para mover las guías con el dedo: morado, kerning; verde, ancho y alturas; rojo, base y altura x; naranja, inclinación; azul, curva de la base. Arrastrar dentro mueve toda la retícula. **Listo** termina.
+- **Base** curva la retícula completa, con imán y todo: **Recta**, **Arco** (hacia arriba o hacia abajo, hasta medio círculo), **Onda** (altura y vueltas) o **Mi trazo**, que usa como base la línea o el círculo que tengas seleccionado. **Llenar mi trazo** ajusta el tamaño de las celdas al largo de tu línea. **Letras** decide si van **Giradas** (se inclinan con la curva) o **Paradas** (siguen verticales y solo suben y bajan). La curva tiene un tope para que las letras giradas no se encimen por dentro.
+- **Doblar a la base:** dibuja cómodo en la retícula recta, elige la curva y toca el botón. Dobla lo seleccionado o, si no hay nada seleccionado, todas las letras de la retícula. Quedan con nodos y jaladores editables, y el grosor del trazo no se deforma. Se dobla una sola vez, al tocar el botón: si no te gusta, deshaz, ajusta la base y dobla de nuevo. Con la base curva, cambiar anchos o kerning mueve la retícula pero no lo dibujado, así que afina el kerning antes de doblar.
 - **Imán:** los nodos se pegan a las líneas, a los lados inclinados y al centro de cada celda solo cuando están cerca; los jaladores se enderezan si van casi horizontales o casi con la inclinación; y al mover una forma, su borde de arriba o de abajo se pega a las líneas.
 - **Kerning** por pares (botones o puntos morados). Con **El dibujo sigue**, lo que hay en cada celda se mueve con ella; un fondo que ocupa casi todo el ancho se queda en su sitio.
 - **Acomodar pieza** reparte la pieza de inspiración, un signo por celda y con la misma inclinación.
@@ -145,6 +147,7 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Alinear o distribuir | Panel → **Organizar** → *Alinear y distribuir*; selecciona las formas y toca el botón |
 | Una chispa para empezar | Botón ☰ → *✨ Inspiración* o *🎲 Blackout* |
 | Dibujar letras a mano con guías | Panel → **Lienzo** → *Retícula de lettering* → *Activar* |
+| Letras en arco, en onda o sobre mi línea | *Retícula de lettering* → *Base*, y *Doblar a la base* si ya las dibujaste |
 | Armar un logo con emblema y letras | Selecciona tus letras → ☰ → *🛡 Emblemas* → *Colocar* |
 | Ponerle sombra dura o calcomanía a mi dibujo | Selecciónalo → panel → **Forma** → *Efecto en mi dibujo* |
 | Que mis curvas lleven la misma inclinación | Botón **Guías** → *+ Diagonal* → *Jala: Jaladores* |
