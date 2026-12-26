@@ -55,7 +55,28 @@ dialog{max-height:92vh;overflow:auto}
 .chk{display:inline-flex;align-items:center;gap:8px}
 .chk input{width:22px;height:22px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(76px + env(safe-area-inset-top));background:rgba(0,0,0,.82);color:#fff;padding:10px 14px;border-radius:12px;z-index:9;font-size:13px;max-width:90vw;text-align:center}
-#sty{max-height:58vh;overflow:auto}
+#sty{max-height:58vh;display:flex;flex-direction:column;padding:0}
+#stb{overflow:auto;flex:1;min-height:0;padding:6px 10px;overscroll-behavior:contain}
+#stt{display:flex;gap:2px;padding:4px;border-top:1px solid var(--line)}
+#sty.dock #stt{order:-1;border-top:0;border-bottom:1px solid var(--line)}
+#stt button{flex:1;flex-direction:column;gap:1px;min-width:0;height:48px;padding:0;font-size:11px;color:var(--dim);background:none;border-color:transparent}
+#stt button.on{color:var(--ink);background:#2a2d34;border-color:var(--line);box-shadow:inset 0 -2px 0 var(--acc)}
+#stt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#stb .srow input[type=range]{flex:1;width:auto;min-width:0}
+#stb .srow output{min-width:36px;text-align:right}
+#stb h4{margin:12px 0 2px;font-size:12px;font-weight:600;color:var(--ink)}
+#stb section>h4:first-child{margin-top:4px}
+#sty summary{cursor:pointer;color:var(--ink);font-size:12px;font-weight:600;padding:10px 0;list-style:none}
+#sty summary::before{content:'▸ '}#sty details[open]>summary::before{content:'▾ '}
+#stybtn svg{width:20px;height:20px;stroke:#fff;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+#menu .mh{display:flex;align-items:center;margin:-6px 0 8px}#menu .mh b{flex:1;font-size:16px}
+#menu .row{margin:8px 0 14px}
+.g3 button{flex:1;padding:0 4px}
+#sbar{position:fixed;left:8px;max-width:calc(100vw - 80px);display:flex;gap:4px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:4px;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#sbar button{flex-direction:column;gap:1px;width:54px;flex:0 1 auto;min-width:0;height:48px;padding:0;font-size:10px;border-color:transparent;background:none}
+#sbar button:active{background:#3a3e48}
+#sbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#code{display:block;width:100%;height:150px;margin:12px 0;padding:10px;resize:vertical;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:#2a2d34;border:1px solid var(--line);border-radius:10px;user-select:text;-webkit-user-select:text}
 .srow>button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .srow select{flex:none;width:72px}
 #size{max-width:96px;overflow:hidden}
@@ -75,18 +96,12 @@ dialog{max-height:92vh;overflow:auto}
 .seg{display:flex;gap:4px;flex:1;min-width:0}
 .seg button{flex:1;min-width:0;height:36px;padding:0 2px;font-size:12px}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#lnd summary,#ald summary,#syd summary,#gdd summary{cursor:pointer;color:var(--dim);font-size:12px;padding:8px 0;list-style:none}
-#lnd summary::before,#ald summary::before,#syd summary::before,#gdd summary::before{content:'▸ '}#lnd[open] summary::before,#ald[open] summary::before,#syd[open] summary::before,#gdd[open] summary::before{content:'▾ '}
 #lnd .srow>span,#ald .srow>span,#syd .srow>span,#gdd .srow>span{width:74px}
 #gdd .srow>button{flex:1}
-#shd summary{cursor:pointer;color:var(--dim);font-size:12px;padding:8px 0;list-style:none}
-#shd summary::before{content:'▸ '}#shd[open] summary::before{content:'▾ '}
 #shd .srow>span{width:74px}
 #shp{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:6;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 #shp button{flex-direction:column;height:54px;min-width:54px;font-size:11px;gap:2px;padding:0 6px}
 #shp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mtd summary{cursor:pointer;color:var(--dim);font-size:12px;padding:8px 0;list-style:none}
-#mtd summary::before{content:'▸ '}#mtd[open] summary::before{content:'▾ '}
 #mtd .srow>span{width:56px}#mtd .srow>span.u{width:50px;text-align:right}
 .mn{flex:1;width:auto;min-width:0;height:38px;font-size:14px;text-align:right}
 .rp{display:grid;grid-template-columns:repeat(3,20px);gap:3px;flex:1}
@@ -141,12 +156,12 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
 
 <div class="top">
  <button class="tab" id="ttab" aria-label="Plegar barra superior">▲</button>
+ <button id="mbtn" aria-label="Menú" title="Proyecto, insertar y exportar">☰</button>
  <button id="undo" aria-label="Deshacer">↶</button>
  <button id="redo" aria-label="Rehacer">↷</button>
- <button id="fs" aria-label="Pantalla completa">⛶</button>
  <span class="sp"></span>
  <button id="size"></button>
- <button id="stybtn" aria-label="Color y grosor"></button>
+ <button id="stybtn" aria-label="Panel de opciones" title="Color, trazo, forma, organizar y lienzo"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
  <button id="fin" aria-label="Terminar trazo">✓</button>
  <button id="trash" aria-label="Borrar trazo"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button>
 </div>
@@ -167,6 +182,8 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
 
 <div id="fab"><button id="zbtn" aria-label="Zoom a la selección" title="Zoom a la selección (Ctrl+2)">⌖</button><button id="lbtn" aria-label="Capas" title="Capas">▤</button><button id="close" hidden>Cerrar trazo</button><button id="multi" aria-label="Seleccionar varias formas" title="Seleccionar varias formas">☑</button><button id="hand" aria-label="Mover lienzo">✋</button></div>
 
+<div id="sbar" hidden><button id="bcpy" title="Copiar (Ctrl+C)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button><button id="bcut" title="Cortar (Ctrl+X)"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.5 16L17 4M16.5 16L7 4"/></svg>Cortar</button><button id="bpst" title="Pegar (Ctrl+V)"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v4H9zM9 13h6M9 17h4"/></svg>Pegar</button><button id="bdup" title="Duplicar (Ctrl+D)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M14.5 12v5M12 14.5h5"/></svg>Duplicar</button><button id="bmsk" title="La forma de encima recorta a las demás"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>Máscara</button><button id="bdel" title="Borrar (Supr)"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Borrar</button></div>
+
 <div id="shp" hidden></div>
 
 <div id="lay" hidden>
@@ -176,53 +193,67 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
 </div>
 
 <div id="sty" hidden>
+<div id="stb">
+<section data-p="color" hidden>
  <div class="srow"><span>Relleno</span><div class="sw" id="fsw"></div></div>
  <div class="srow"><span>Contorno</span><div class="sw" id="ssw"></div></div>
  <div class="srow"><span>Código</span><input class="hex" id="hexf" placeholder="Relleno #ff8000" maxlength="9" autocapitalize="off" autocomplete="off" spellcheck="false"><input class="hex" id="hexs" placeholder="Contorno #000" maxlength="9" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
  <div class="srow"><span>Gotero</span><button id="dpf">💧 Relleno</button><button id="dps">💧 Contorno</button></div>
  <div class="srow"><span>Usados</span><button id="utf" class="on">Relleno</button><button id="uts">Contorno</button></div>
  <div class="srow"><div class="sw" id="used"></div></div>
- <div class="srow"><span>Grosor</span><input type="range" id="sw" min="0" max="60" step="1"><output id="swo"></output></div>
- <details id="lnd"><summary>Estilo de línea y opacidad</summary>
-  <div class="srow"><span>Esquinas</span><div class="seg" data-k="join"><button data-v="miter">Punta</button><button data-v="round">Redonda</button><button data-v="bevel">Bisel</button></div></div>
-  <div class="srow"><span>Extremos</span><div class="seg" data-k="cap"><button data-v="butt">Plano</button><button data-v="round">Redondo</button><button data-v="square">Cuadrado</button></div></div>
-  <div class="srow"><span>Trazo</span><div class="seg" data-k="dash"><button data-v="solid">Sólido</button><button data-v="dash">Rayas</button><button data-v="dot">Puntos</button><button data-v="dashdot" title="Raya y punto">Mixto</button></div></div>
-  <div class="srow"><span>Alinear</span><div class="seg" data-k="align"><button data-v="center">Centro</button><button data-v="inside">Dentro</button><button data-v="outside">Fuera</button></div></div>
-  <div class="srow"><span>Opac. relleno</span><input type="range" id="fo" min="0" max="100"><output id="foo"></output></div>
-  <div class="srow"><span>Opac. contorno</span><input type="range" id="so" min="0" max="100"><output id="soo"></output></div>
- </details>
- <div class="srow"><span>Imagen</span><button id="rload">Cargar</button><button id="rmove">Mover</button><button id="rdel">Quitar</button></div>
- <div class="srow"><span>Opacidad</span><input type="range" id="rop" min="5" max="100"><output id="ropo"></output></div>
- <div class="srow"><span>Retícula</span><button id="gon">Cuadrícula</button><button id="gsnap">Imán</button><select id="gsz"><option>10</option><option>20</option><option>25</option><option>50</option><option>100</option></select></div>
- <input type="file" id="file" accept="image/*" hidden>
- <input type="file" id="pfile" accept=".json,.svg,application/json,image/svg+xml" hidden>
- <div class="srow"><span>Proyecto</span><button id="pnew">Nuevo</button><button id="popen">Abrir</button><button id="psave">Guardar</button></div>
- <div class="srow"><span>Espejo</span><button id="mh">↔ Lados</button><button id="mv">↕ Arriba</button><button id="m4">✛ Cuatro</button></div>
- <div class="srow"><span>Eje</span><button id="axl">Lienzo</button><button id="axf">Forma</button></div>
- <div class="srow"><span>Guía ícono</span><button id="gand">Android</button><button id="gios">Apple</button></div>
- <div class="srow"><span>Zona toque</span><input type="range" id="tolr" min="8" max="28"><output id="tolo"></output></div>
- <div class="srow"><span>Suavizado</span><input type="range" id="psm" min="1" max="30" step="1"><output id="psmo"></output></div>
+ <div class="srow"><span>Opac. relleno</span><input type="range" id="fo" min="0" max="100"><output id="foo"></output></div>
+ <div class="srow"><span>Opac. contorno</span><input type="range" id="so" min="0" max="100"><output id="soo"></output></div>
  <details id="gdd"><summary>Degradado</summary>
   <div class="srow"><span>Aplicar a</span><div class="seg" id="gdt"><button data-v="fill">Relleno</button><button data-v="stroke">Contorno</button></div></div>
   <div class="srow"><span>Tipo</span><div class="seg" id="gdk"><button data-v="s">Sólido</button><button data-v="l">Lineal</button><button data-v="r">Radial</button></div></div>
   <div id="gdl"></div>
   <div class="srow"><button id="gdadd">+ Parada</button><button id="gdinv">Invertir</button><button id="gdrst" title="Devuelve el degradado a su posición inicial">Restablecer</button></div>
  </details>
- <div class="srow"><span>Vista</span><button id="zsel">A la selección</button><button id="z100" title="1 unidad = 1 píxel">100 %</button><button id="zfit">Al lienzo</button></div>
+</section>
+<section data-p="trazo" hidden>
+ <div class="srow"><span>Grosor</span><input type="range" id="sw" min="0" max="60" step="1"><output id="swo"></output></div>
+ <div id="lnd">
+ <div class="srow"><span>Tipo</span><div class="seg" data-k="dash"><button data-v="solid">Sólido</button><button data-v="dash">Rayas</button><button data-v="dot">Puntos</button><button data-v="dashdot" title="Raya y punto">Mixto</button></div></div>
+ <div class="srow"><span>Alinear</span><div class="seg" data-k="align"><button data-v="center">Centro</button><button data-v="inside">Dentro</button><button data-v="outside">Fuera</button></div></div>
+ <div class="srow"><span>Esquinas</span><div class="seg" data-k="join"><button data-v="miter">Punta</button><button data-v="round">Redonda</button><button data-v="bevel">Bisel</button></div></div>
+ <div class="srow"><span>Extremos</span><div class="seg" data-k="cap"><button data-v="butt">Plano</button><button data-v="round">Redondo</button><button data-v="square">Cuadrado</button></div></div>
+ </div>
+ <div class="srow"><span>Línea</span><button id="o2s">Contorno a forma</button></div>
+ <h4>Lápiz</h4>
+ <div class="srow"><span>Suavizado</span><input type="range" id="psm" min="1" max="30" step="1"><output id="psmo"></output></div>
+</section>
+<section data-p="forma" hidden>
+ <h4>Combinar</h4>
+ <div class="srow"><span>Unir</span><button id="badd">Sumar</button><button id="bsub">Restar</button></div>
+ <div class="srow"><span></span><button id="bint">Intersecar</button><button id="bxor">Excluir</button><button id="bdiv">Dividir</button></div>
+ <h4>Máscara</h4>
+ <div class="srow"><span>Tipo</span><div class="seg" id="msk"><button data-v="c" title="Solo se ve lo que queda dentro de la forma de encima">Ventana</button><button data-v="x" title="La forma de encima hace un agujero">Perforar</button><button data-v="l" title="Blanco muestra, negro oculta; acepta degradados">Por luz</button></div></div>
+ <div class="srow"><span></span><button id="mskx" title="Quita la máscara sin borrar nada">Soltar máscara</button></div>
+ <h4>Copias en espejo</h4>
+ <div class="srow"><span>Espejo</span><button id="mh">↔ Lados</button><button id="mv">↕ Arriba</button><button id="m4">✛ Cuatro</button></div>
+ <div class="srow"><span>Eje</span><button id="axl">Lienzo</button><button id="axf">Forma</button></div>
+ <h4>Más</h4>
+ <div class="srow"><span>Hueco</span><button id="hrel">Soltar hueco</button></div>
+ <details id="syd"><summary>Simetría en vivo</summary>
+  <div class="srow"><span>Simetría</span><button id="symon">Activar</button><button id="symun" title="Convierte las copias en objetos independientes">Desvincular</button></div>
+  <div class="srow"><span>Tipo</span><div class="seg" id="symk"><button data-v="v" title="Espejo con eje vertical">↔</button><button data-v="h" title="Espejo con eje horizontal">↕</button><button data-v="q" title="Cuatro cuadrantes">✛</button><button data-v="r">Radial</button></div></div>
+  <div class="srow"><span>Ejes</span><input type="range" id="symn" min="2" max="24"><output id="symno"></output><button id="symr" title="Cada rebanada es espejo de la vecina">Reflejar</button></div>
+  <div class="srow"><span>Ángulo</span><input type="range" id="syma" min="-90" max="90"><output id="symao"></output></div>
+  <div class="srow"><span>Centro</span><button id="symc">Centrar en el lienzo</button></div>
+ </details>
  <details id="shd"><summary>Ajustes de formas</summary>
   <div class="srow"><span>Lados</span><input type="range" id="shn" min="3" max="24"><output id="shno"></output></div>
   <div class="srow"><span>Radio int.</span><input type="range" id="shr" min="5" max="95"><output id="shro"></output></div>
   <div class="srow"><span>Esquinas</span><input type="range" id="shc" min="0" max="120"><output id="shco"></output></div>
   <div class="srow"><span>Opciones</span><button id="shsq" title="Cuadrados y círculos perfectos">1:1</button><button id="shct" title="El primer toque es el centro">Desde el centro</button></div>
  </details>
- <details id="mtd"><summary>Medidas exactas</summary>
-  <div class="srow"><span>Punto</span><div class="rp" id="mrp"><button data-i="0"></button><button data-i="1"></button><button data-i="2"></button><button data-i="3"></button><button data-i="4"></button><button data-i="5"></button><button data-i="6"></button><button data-i="7"></button><button data-i="8"></button></div><button id="mlock" title="Bloquear proporción">🔓</button></div>
-  <div class="srow"><span>X</span><input class="mn" id="mdx" inputmode="decimal"><span class="u">Y</span><input class="mn" id="mdy" inputmode="decimal"></div>
-  <div class="srow"><span>Ancho</span><input class="mn" id="mdw" inputmode="decimal"><span class="u">Alto</span><input class="mn" id="mdh" inputmode="decimal"></div>
-  <div class="srow"><span>Girar °</span><input class="mn" id="mdr" inputmode="decimal" placeholder="0"><span class="u">Grosor</span><input class="mn" id="mds" inputmode="decimal"></div>
-  <div class="srow"><span>Medir</span><div class="seg" id="mmed"><button data-v="1">Con contorno</button><button data-v="0">Solo forma</button></div></div>
- </details>
- <details id="ald"><summary>Alinear y distribuir</summary>
+</section>
+<section data-p="org" hidden>
+ <div class="srow"><span>Editar</span><button id="cpy" title="Ctrl+C">Copiar</button><button id="cut" title="Ctrl+X">Cortar</button><button id="pst" title="Ctrl+V">Pegar</button></div>
+ <div class="srow"><span></span><button id="pstp" title="Ctrl+Shift+V">Pegar en su lugar</button><button id="dup">Duplicar</button></div>
+ <div class="srow"><span>Orden</span><button id="fwd">Al frente</button><button id="bck">Atrás</button></div>
+ <div class="srow"><span>Grupo</span><button id="grp">Agrupar</button><button id="ugrp">Desagrupar</button></div>
+ <details id="ald" open><summary>Alinear y distribuir</summary>
   <div class="srow"><span>Alinear</span><div class="seg" id="alg">
    <button data-a="l" title="Izquierda"><svg viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="8" y="6" width="12" height="4"/><rect x="8" y="14" width="8" height="4"/></svg></button>
    <button data-a="ch" title="Centro horizontal"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><rect x="5" y="6" width="14" height="4"/><rect x="8" y="14" width="8" height="4"/></svg></button>
@@ -235,38 +266,55 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
   <div class="srow"><span>Respecto a</span><div class="seg" id="alr"><button data-v="auto" title="Una forma: el lienzo. Varias: entre ellas">Auto</button><button data-v="canvas">Lienzo</button><button data-v="sel">Selección</button></div></div>
   <div class="srow"><span>Medir</span><div class="seg" id="alm"><button data-v="1">Con contorno</button><button data-v="0">Solo forma</button></div></div>
  </details>
- <details id="syd"><summary>Simetría en vivo</summary>
-  <div class="srow"><span>Simetría</span><button id="symon">Activar</button><button id="symun" title="Convierte las copias en objetos independientes">Desvincular</button></div>
-  <div class="srow"><span>Tipo</span><div class="seg" id="symk"><button data-v="v" title="Espejo con eje vertical">↔</button><button data-v="h" title="Espejo con eje horizontal">↕</button><button data-v="q" title="Cuatro cuadrantes">✛</button><button data-v="r">Radial</button></div></div>
-  <div class="srow"><span>Ejes</span><input type="range" id="symn" min="2" max="24"><output id="symno"></output><button id="symr" title="Cada rebanada es espejo de la vecina">Reflejar</button></div>
-  <div class="srow"><span>Ángulo</span><input type="range" id="syma" min="-90" max="90"><output id="symao"></output></div>
-  <div class="srow"><span>Centro</span><button id="symc">Centrar en el lienzo</button></div>
+ <details id="mtd"><summary>Medidas exactas</summary>
+  <div class="srow"><span>Punto</span><div class="rp" id="mrp"><button data-i="0"></button><button data-i="1"></button><button data-i="2"></button><button data-i="3"></button><button data-i="4"></button><button data-i="5"></button><button data-i="6"></button><button data-i="7"></button><button data-i="8"></button></div><button id="mlock" title="Bloquear proporción">🔓</button></div>
+  <div class="srow"><span>X</span><input class="mn" id="mdx" inputmode="decimal"><span class="u">Y</span><input class="mn" id="mdy" inputmode="decimal"></div>
+  <div class="srow"><span>Ancho</span><input class="mn" id="mdw" inputmode="decimal"><span class="u">Alto</span><input class="mn" id="mdh" inputmode="decimal"></div>
+  <div class="srow"><span>Girar °</span><input class="mn" id="mdr" inputmode="decimal" placeholder="0"><span class="u">Grosor</span><input class="mn" id="mds" inputmode="decimal"></div>
+  <div class="srow"><span>Medir</span><div class="seg" id="mmed"><button data-v="1">Con contorno</button><button data-v="0">Solo forma</button></div></div>
  </details>
- <div class="srow"><span>Grupo</span><button id="grp">Agrupar</button><button id="ugrp">Desagrupar</button></div>
- <div class="srow"><span>Máscara</span><div class="seg" id="msk"><button data-v="c" title="Solo se ve lo que queda dentro de la forma de encima">Ventana</button><button data-v="x" title="La forma de encima hace un agujero">Perforar</button><button data-v="l" title="Blanco muestra, negro oculta; acepta degradados">Por luz</button></div></div>
- <div class="srow"><span></span><button id="mskx" title="Quita la máscara sin borrar nada">Soltar máscara</button></div>
- <div class="srow"><span>Hueco</span><button id="hrel">Soltar hueco</button></div>
- <div class="srow"><span>Formas</span><button id="badd">Sumar</button><button id="bsub">Restar</button></div>
- <div class="srow"><span>Más</span><button id="bint">Intersecar</button><button id="bxor">Excluir</button><button id="bdiv">Dividir</button></div>
- <div class="srow"><span>Línea</span><button id="o2s">Contorno a forma</button></div>
- <div class="srow"><button id="dup">Duplicar</button><button id="fwd">Al frente</button><button id="bck">Atrás</button></div>
+</section>
+<section data-p="lienzo" hidden>
+ <div class="srow"><span>Vista</span><button id="zsel">A la selección</button><button id="z100" title="1 unidad = 1 píxel">100 %</button><button id="zfit">Al lienzo</button></div>
+ <div class="srow"><span>Retícula</span><button id="gon">Cuadrícula</button><button id="gsnap">Imán</button><select id="gsz"><option>10</option><option>20</option><option>25</option><option>50</option><option>100</option></select></div>
+ <h4>Imagen de referencia</h4>
+ <div class="srow"><span>Imagen</span><button id="rload">Cargar</button><button id="rmove">Mover</button><button id="rdel">Quitar</button></div>
+ <div class="srow"><span>Opacidad</span><input type="range" id="rop" min="5" max="100"><output id="ropo"></output></div>
+ <h4>Ayudas</h4>
+ <div class="srow"><span>Guía ícono</span><button id="gand">Android</button><button id="gios">Apple</button></div>
+ <div class="srow"><span>Zona toque</span><input type="range" id="tolr" min="8" max="28"><output id="tolo"></output></div>
+</section>
 </div>
+<div id="stt" role="tablist"><button role="tab" data-p="color"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>Color</button><button role="tab" data-p="trazo"><svg viewBox="0 0 24 24"><path d="M4 18C9 18 7 6 12 6s3 12 8 12"/></svg>Trazo</button><button role="tab" data-p="forma"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><rect x="10" y="10" width="10.5" height="10.5" rx="1"/></svg>Forma</button><button role="tab" data-p="org"><svg viewBox="0 0 24 24"><path d="M4 3v18"/><rect x="8" y="5" width="12" height="5"/><rect x="8" y="14" width="7" height="5"/></svg>Organizar</button><button role="tab" data-p="lienzo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></svg>Lienzo</button></div>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="pfile" accept=".json,.svg,application/json,image/svg+xml" hidden>
+<input type="file" id="ifile" accept=".json,.svg,application/json,image/svg+xml" hidden>
 
 <div id="toast" hidden></div>
 
+<dialog id="menu"><div class="mh"><b>Plumita</b><button id="mclose" aria-label="Cerrar">✕</button></div>
+ <b>Proyecto</b>
+ <div class="row g3"><button id="pnew">Nuevo</button><button id="popen">Abrir</button><button id="psave">Guardar</button></div>
+ <b>Insertar en este dibujo</b>
+ <div class="row g3"><button id="pins" title="Agrega un SVG o un proyecto sin borrar nada">Archivo</button><button id="pcode" title="Pega código SVG o los datos de un path">Código SVG</button></div>
+ <b>Exportar</b>
+ <div class="row"><label class="chk"><input type="checkbox" id="xbg"> Fondo blanco</label>
+ <select id="xsc"><option value="1">PNG ×1</option><option value="2" selected>PNG ×2</option><option value="4">PNG ×4</option></select></div>
+ <div class="row g3"><button type="button" id="xsvg">SVG</button><button type="button" id="xpng">PNG</button><button type="button" id="cpsvg" title="Código SVG limpio de lo seleccionado o de todo el dibujo">Copiar código</button></div>
+ <b>Íconos para app</b>
+ <div class="row"><label class="chk"><input type="color" id="icbg" value="#ffffff" style="width:44px;padding:2px"> Fondo (Apple y maskable)</label></div>
+ <div class="row"><label class="chk"><input type="checkbox" id="icall"> Aplicar el fondo a todos los íconos</label></div>
+ <div class="row"><button type="button" id="xicons">Exportar assets para app</button></div>
+ <div class="row"><button id="fs">⛶ Pantalla completa</button></div>
+</dialog>
+<dialog id="cdlg"><b>Insertar código SVG</b><textarea id="code" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="&lt;svg …&gt; o los datos de un path: M10 10 L90 90…"></textarea><div id="codem" class="hint2"></div><div class="row"><button type="button" id="codeno">Cancelar</button><button type="button" class="pri" id="codeok">Insertar</button></div></dialog>
 <dialog id="dlg"><form method="dialog">
  <b>Tamaño del lienzo (px)</b>
  <div class="row"><input id="iw" type="number" inputmode="numeric" min="16" max="8000"> ×
  <input id="ih" type="number" inputmode="numeric" min="16" max="8000"></div>
  <div class="row" id="pre"></div>
- <b>Exportar</b>
- <div class="row"><label class="chk"><input type="checkbox" id="xbg"> Fondo blanco</label>
- <select id="xsc"><option value="1">PNG ×1</option><option value="2" selected>PNG ×2</option><option value="4">PNG ×4</option></select></div>
- <div class="row"><button type="button" id="xsvg">Descargar SVG</button><button type="button" id="xpng">Descargar PNG</button></div>
- <b>Íconos para app</b>
- <div class="row"><label class="chk"><input type="color" id="icbg" value="#ffffff" style="width:44px;padding:2px"> Fondo (Apple y maskable)</label></div>
- <div class="row"><label class="chk"><input type="checkbox" id="icall"> Aplicar el fondo a todos los íconos</label></div>
- <div class="row"><button type="button" id="xicons">Exportar assets para app</button></div>
  <div class="row"><button value="x">Cancelar</button><button class="pri" value="ok">Aplicar</button></div>
 </form></dialog>
 
@@ -415,7 +463,12 @@ function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=n
 
 /* ---------- estilo (etapa 2) ---------- */
 const COL=['#14161a','#ffffff','#e5484d','#f5a524','#f7d84a','#3fb27f','#5b8cff','#a06bd8'];
-const sty=$('#sty');let styOpen=false;
+const sty=$('#sty');let styOpen=false,styTab='color';try{const t=localStorage.getItem('vec-tab');if(t&&document.querySelector(`#stt [data-p="${t}"]`))styTab=t}catch(e){}
+function showTab(t){const ch=t!==styTab;styTab=t;document.querySelectorAll('#stb>section').forEach(x=>x.hidden=x.dataset.p!==t);document.querySelectorAll('#stt button').forEach(b=>{b.classList.toggle('on',b.dataset.p===t);b.setAttribute('aria-selected',b.dataset.p===t)});if(ch)$('#stb').scrollTop=0;try{localStorage.setItem('vec-tab',t)}catch(e){}}
+function openTab(t,q){showTab(t);ctxPos=null;styOpen=true;updateSty();if(q)$(q).scrollIntoView({block:'center'})}
+$('#stt').onclick=e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.p);gdOpen=$('#gdd').open&&styTab==='color';if(ctxPos)placeSty();draw()};
+$('#mbtn').onclick=()=>$('#menu').showModal();
+$('#menu').onclick=e=>{if((e.target===$('#menu')||e.target.closest('button'))&&$('#menu').open)$('#menu').close()};showTab(styTab);
 const hasSel=()=>sel&&doc.paths.includes(sel);
 function setCol(key,c,live){style[key]=c;for(const p of paintT()){p[key]=c;if(key==='fill')delete p.gf;else if(key==='stroke')delete p.gs}if(live){draw();return}noteCol(c);commit()}
 function swRow(id,key){const box=$(id);
@@ -427,7 +480,7 @@ function updateSty(){if(styOpen&&layOpen){layOpen=false;$('#lay').hidden=true}if
  $('#sw').value=t.sw;$('#swo').textContent=t.sw;
  const b=$('#stybtn');b.style.background=t.fill==='none'?'repeating-linear-gradient(45deg,#666 0 3px,#2a2d34 3px 6px)':t.fill;b.style.borderColor=t.stroke==='none'?'#33363d':t.stroke;
  sty.hidden=!styOpen;placeSty();placeFab();
- $('#dup').disabled=$('#fwd').disabled=$('#bck').disabled=!hasSel();$('#badd').disabled=$('#bsub').disabled=$('#bint').disabled=$('#bxor').disabled=$('#bdiv').disabled=!(hasSel()&&sel.closed);$('#mh').disabled=$('#mv').disabled=$('#m4').disabled=$('#o2s').disabled=!hasSel();$('#hrel').disabled=!(hasSel()&&sel.holes&&sel.holes.length);{const T=targets();$('#grp').disabled=!(T.length>1&&!T.every(p=>p.gid&&p.gid===T[0].gid));$('#ugrp').disabled=!T.some(p=>p.gid)}syncRefUI();syncMirrorUI();syncGuideUI();syncColorUI();syncLineUI();syncAlignUI();syncSymUI();syncGradUI();syncMeasUI();syncMaskUI()}
+ $('#dup').disabled=$('#fwd').disabled=$('#bck').disabled=!hasSel();$('#badd').disabled=$('#bsub').disabled=$('#bint').disabled=$('#bxor').disabled=$('#bdiv').disabled=!(hasSel()&&sel.closed);$('#mh').disabled=$('#mv').disabled=$('#m4').disabled=$('#o2s').disabled=!hasSel();$('#hrel').disabled=!(hasSel()&&sel.holes&&sel.holes.length);{const T=targets();$('#grp').disabled=!(T.length>1&&!T.every(p=>p.gid&&p.gid===T[0].gid));$('#ugrp').disabled=!T.some(p=>p.gid)}syncRefUI();syncMirrorUI();syncGuideUI();syncColorUI();syncLineUI();syncAlignUI();syncSymUI();syncGradUI();syncMeasUI();syncMaskUI();syncBar()}
 $('#stybtn').onclick=()=>{ctxPos=null;styOpen=!styOpen;updateSty()};
 $('#sw').oninput=e=>{const v=+e.target.value;style.sw=v;for(const p of paintT())p.sw=v;$('#swo').textContent=v;draw()};
 $('#sw').onchange=()=>{if(hasSel())commit()};
@@ -540,11 +593,11 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 $('#fs').onclick=()=>{const el=document.documentElement,en=el.requestFullscreen||el.webkitRequestFullscreen;
  if(!en){toast('Este navegador no permite pantalla completa en esta página');return}
  try{const r=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):en.call(el);if(r&&r.catch)r.catch(()=>toast('No se pudo cambiar la pantalla completa'))}catch(e){toast('No se pudo cambiar la pantalla completa')}};
-['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{$('#fs').textContent=fsEl()?'✕':'⛶';setTimeout(fit,150)}));
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{$('#fs').textContent=fsEl()?'✕ Salir de pantalla completa':'⛶ Pantalla completa';setTimeout(fit,150)}));
 
 /* ---------- mano y cerrar trazo (etapa 6) ---------- */
 let handOn=false;
-function placeFab(){$('#fab').style.bottom=((botCol?22:$('.bot').offsetHeight)+12)+'px'}
+function placeFab(){{const b=(botCol?22:$('.bot').offsetHeight);$('#sbar').style.bottom=(b+(botCol?12:28))+'px'}$('#fab').style.bottom=((botCol?22:$('.bot').offsetHeight)+12)+'px'}
 function dropPenTouch(){if(g&&g.t==='pen'&&!g.m&&cur){cur.nodes.pop();if(!cur.nodes.length){doc.paths=doc.paths.filter(x=>x!==cur);sel=null;selN=-1;cur=null}else selN=cur.nodes.length-1;g=null;ui();draw()}}
 $('#hand').onclick=()=>{handOn=!handOn;ui()};
 $('#close').onclick=()=>{const t=cur||(hasSel()?sel:null);if(!t||t.closed||t.nodes.length<3)return;t.closed=true;if(t.fill==='none')t.fill=style.fill;selN=0;if(cur===t)finishCur();else commit()};
@@ -576,7 +629,7 @@ $('#psave').onclick=()=>{finishCur();const d=new Date(),z=n=>String(n).padStart(
  dl(new Blob([JSON.stringify({app:'plumita',v:1,doc,ref,grid})],{type:'application/json'}),name);toast('Proyecto guardado en tus descargas')};
 
 /* ---------- importar SVG (etapa 8, rehecho en la 26) ---------- */
-let svgNote='',svgWarn=null,colAl=1,curCol='#14161a',svgVP=[1080,1080],colCtx=null;
+let svgK=1,svgNote='',svgWarn=null,colAl=1,curCol='#14161a',svgVP=[1080,1080],colCtx=null;
 const NAMED={black:'#000000',white:'#ffffff',red:'#ff0000',green:'#008000',blue:'#0000ff',yellow:'#ffff00',orange:'#ffa500',purple:'#800080',gray:'#808080',grey:'#808080',cyan:'#00ffff',aqua:'#00ffff',magenta:'#ff00ff',fuchsia:'#ff00ff',pink:'#ffc0cb',brown:'#a52a2a',lime:'#00ff00',navy:'#000080',teal:'#008080',silver:'#c0c0c0',gold:'#ffd700',maroon:'#800000',olive:'#808000'};
 const hx2=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0');
 /* devuelve #rrggbb o none; la transparencia del color queda en colAl */
@@ -681,7 +734,7 @@ function svgToProject(txt){svgWarn={text:0,img:0,pat:0,filt:0,oth:0};svgNote='';
  if(dom.querySelector('parsererror')||!root||root.localName!=='svg'){dom=new DOMParser().parseFromString(txt,'text/html');root=dom.querySelector('svg');if(!root)return null}
  const box=el=>{const v=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);return v.length===4&&v.every(fin2)&&v[2]>0&&v[3]>0?v:null},len=(v,r,d)=>{const n=parseFloat(v);return fin2(n)?(/%\s*$/.test(v)?n/100*r:n):d};
  const vb=box(root);let W,Hh,mx=0,my=0;if(vb){[mx,my,W,Hh]=vb}else{W=len(root.getAttribute('width'),1080,0)||1080;Hh=len(root.getAttribute('height'),1080,0)||1080}
- svgVP=[W,Hh];let k=1;const big=Math.max(W,Hh);if(big<200)k=1080/big;if(big*k>8000)k=8000/big;
+ svgVP=[W,Hh];let k=1;const big=Math.max(W,Hh);if(big<200)k=1080/big;if(big*k>8000)k=8000/big;svgK=k;
  const css=[];root.querySelectorAll('style').forEach(s=>parseCss(s.textContent,css));css.sort((a,b)=>a.w-b.w);css.vars={};for(const r of css)for(const q in r.d)if(q.startsWith('--'))css.vars[q]=r.d[q];{const d=cssDecl(root.getAttribute('style')||'');for(const q in d)if(q.startsWith('--'))css.vars[q]=d[q]}
  const gmap={},ids={};root.querySelectorAll('[id]').forEach(e=>{const id=e.getAttribute('id');if(!ids[id])ids[id]=e;if(/^(linear|radial)Gradient$/.test(e.localName))gmap[id]=e});
  const SKIPT=['defs','clipPath','mask','symbol','marker','pattern','style','title','desc','metadata','linearGradient','radialGradient','script','namedview','filter'],
@@ -782,13 +835,13 @@ $('#hrel').onclick=()=>{if(!hasSel()||!(sel.holes&&sel.holes.length))return;cons
 
 /* ---------- escritorio: ratón y teclado (etapa 11) ---------- */
 let ctxPos=null,lastPT='touch',spaceHand=false;
-function placeSty(){if(ctxPos&&innerWidth>=600){const w=340;sty.style.width=w+'px';sty.style.right='auto';sty.style.bottom='auto';sty.style.left=Math.max(8,Math.min(innerWidth-w-8,ctxPos.x))+'px';sty.style.top=Math.max(8,Math.min(innerHeight-(sty.offsetHeight||300)-8,ctxPos.y))+'px'}
+function placeSty(){sty.classList.toggle('dock',innerWidth>=600);if(innerWidth>=600&&!ctxPos){sty.style.width='360px';sty.style.left='auto';sty.style.right='8px';sty.style.bottom='auto';sty.style.top=((topCol?22:$('.top').offsetHeight)+8)+'px'}else if(ctxPos&&innerWidth>=600){const w=340;sty.style.width=w+'px';sty.style.right='auto';sty.style.bottom='auto';sty.style.left=Math.max(8,Math.min(innerWidth-w-8,ctxPos.x))+'px';sty.style.top=Math.max(8,Math.min(innerHeight-(sty.offsetHeight||300)-8,ctxPos.y))+'px'}
  else{sty.style.width='';sty.style.left='8px';sty.style.right='8px';sty.style.top='auto';sty.style.bottom=((botCol?0:$('.bot').offsetHeight)+8)+'px'}}
 function openCtx(x,y){ctxPos={x,y};styOpen=true;updateSty();placeSty()}
 const TK={r:'rect',e:'ell',g:'poly',s:'star','1':'pen','2':'pencil','3':'shape','4':'direct','5':'move','6':'conv','7':'add',p:'pen',n:'pencil',l:'line',a:'direct',v:'move',m:'move',c:'conv','+':'add','=':'add','-':'add','_':'add'};
 function handOff(){if(spaceHand){spaceHand=false;handOn=false;ui()}}
 addEventListener('keydown',e=>{const ae=document.activeElement;
- if(dlg.open||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!['range','checkbox','file'].includes(ae.type)))return;
+ if(document.querySelector('dialog[open]')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!['range','checkbox','file'].includes(ae.type)))return;
  const k=e.key,mod=e.ctrlKey||e.metaKey;
  if(mod){const kl=k.toLowerCase(),act={z:()=>e.shiftKey?$('#redo').click():$('#undo').click(),y:()=>$('#redo').click(),d:()=>$('#dup').click(),s:()=>$('#psave').click(),g:()=>e.shiftKey?$('#ugrp').click():$('#grp').click(),a:()=>{setSel(doc.paths.slice());ui();draw()},'0':()=>fit(),'1':()=>zoom100(),'2':()=>zoomSel()}[kl];if(act){e.preventDefault();act()}return}
  if(e.altKey)return;
@@ -899,7 +952,7 @@ function startPick(k){finishCur();pick=k;styOpen=false;ctxPos=null;updateSty();t
 $('#dpf').onclick=()=>startPick('fill');$('#dps').onclick=()=>startPick('stroke');
 function pickAt(pt){const key=pick,gi=gPickStop;pick=null;gPickStop=-1;const p=hitPath(pt,true);let c=null;
  if(p){c=p[key];if(c==='none')c=key==='fill'?p.stroke:p.fill;if(c==='none')c=null}
- (c?Promise.resolve(c):refColor(pt)).then(c=>{if(!c){toast('Ahí no hay color que tomar');return}if(gi>=0){stopColor(gi,c);styOpen=true;updateSty()}else setCol(key,c);toast('Color tomado: '+c)})}
+ (c?Promise.resolve(c):refColor(pt)).then(c=>{if(!c){toast('Ahí no hay color que tomar');return}if(gi>=0){stopColor(gi,c);showTab('color');styOpen=true;updateSty()}else setCol(key,c);toast('Color tomado: '+c)})}
 /* Mover / rotar / escalar */
 const cloneP=p=>JSON.parse(JSON.stringify({nodes:p.nodes,holes:p.holes||[],gf:p.gf,gs:p.gs}));
 function xformPath(p,o,m){const f=(n,s)=>{n.x=m[0]*s.x+m[2]*s.y+m[4];n.y=m[1]*s.x+m[3]*s.y+m[5];n.i=[m[0]*s.i[0]+m[2]*s.i[1],m[1]*s.i[0]+m[3]*s.i[1]];n.o=[m[0]*s.o[0]+m[2]*s.o[1],m[1]*s.o[0]+m[3]*s.o[1]]};
@@ -1211,7 +1264,7 @@ function renderLayers(){if(!layOpen)return;const box=$('#llist');let h='';const 
  box.innerHTML=h}
 function placeLay(){const el=$('#lay');if(innerWidth>=600){el.style.left='auto';el.style.right='8px';el.style.width='320px';el.style.top='76px';el.style.bottom='auto'}else{el.style.left='8px';el.style.right='8px';el.style.width='';el.style.top='auto';el.style.bottom=((botCol?0:$('.bot').offsetHeight)+8)+'px'}}
 $('#lbtn').onclick=()=>{layOpen=!layOpen;if(layOpen){styOpen=false;ctxPos=null}$('#lay').hidden=!layOpen;placeLay();updateSty();renderLayers()};
-$('#lclose').onclick=()=>{layOpen=false;$('#lay').hidden=true};
+$('#lclose').onclick=()=>{layOpen=false;$('#lay').hidden=true;syncBar()};
 $('#llist').onclick=e=>{const row=e.target.closest('.lrow');if(!row)return;const k=row.dataset.k,id=+row.dataset.id,a=(e.target.closest('[data-act]')||{dataset:{}}).dataset.act;
  if(k==='l'){const l=doc.layers.find(x=>x.id===id);if(!l)return;
   if(a==='exp'){layOpenSet.has(id)?layOpenSet.delete(id):layOpenSet.add(id);renderLayers()}
@@ -1328,7 +1381,7 @@ function syncGradUI(){document.querySelectorAll('#gdt button').forEach(b=>b.clas
  $('#gdadd').disabled=$('#gdinv').disabled=$('#gdrst').disabled=!gg||0;$('#gdadd').disabled=!gg||gg.s.length>=10;renderStops()}
 $('#gdt').onclick=e=>{const b=e.target.closest('button');if(b){gdTarget=b.dataset.v;syncGradUI();draw()}};
 $('#gdk').onclick=e=>{const b=e.target.closest('button');if(b)gradSet(b.dataset.v)};
-$('#gdd').addEventListener('toggle',()=>{gdOpen=$('#gdd').open;renderStops();draw()});
+$('#gdd').addEventListener('toggle',()=>{gdOpen=$('#gdd').open&&styTab==='color';renderStops();draw()});
 {const box=$('#gdl'),idx=e=>{const r=e.target.closest('.gst');return r?+r.dataset.i:-1},gg=()=>hasSel()?sel[gKey()]:null,
   setAct=i=>{if(i<0)return;gAct=i;box.querySelectorAll('.gst').forEach(r=>r.classList.toggle('act',+r.dataset.i===i))};
  box.addEventListener('focusin',e=>setAct(idx(e)));box.addEventListener('pointerdown',e=>{if(e.target.closest('.gst'))setAct(idx(e))});
@@ -1394,7 +1447,7 @@ function famUI(){const b=document.querySelector('#tools [data-t=line]'),f=FAMI[F
 function placeShp(){const el=$('#shp');el.hidden=!shpOpen;el.style.bottom=((botCol?22:$('.bot').offsetHeight)+8)+'px'}
 function setTool(t){if(t==='shape')t=lastShape;if(FAM.includes(t))lastShape=t;if(t!==tool)finishCur();tool=t;handOn=false;if(t!=='move')multiOn=false;shpOpen=false;placeShp();famUI();ui();draw()}
 $('#tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
- if(t==='line'){if(FAM.includes(tool)){shpOpen=!shpOpen;placeShp()}else setTool(lastShape);return}setTool(t)};
+ if(t==='line'){if(FAM.includes(tool)){shpOpen=!shpOpen;placeShp();syncBar()}else setTool(lastShape);return}setTool(t)};
 $('#shp').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.s)};
 const KP=.5523;
 function shapeNodes(k,p0,p1,sq,ctr){let dx=p1[0]-p0[0],dy=p1[1]-p0[1];
@@ -1434,6 +1487,63 @@ function zoomSel(){const b=selBox2();if(!b){fit();return}prevView={...view};cons
 function zoom100(){const a=availRect(),b=selBox2(),c=b?[(b.x0+b.x1)/2,(b.y0+b.y1)/2]:[(a.x+a.w/2-view.ox)/view.s,(a.y+a.h/2-view.oy)/view.s];view.s=1;view.ox=a.x+a.w/2-c[0];view.oy=a.y+a.h/2-c[1];draw()}
 $('#zbtn').onclick=()=>{if(prevView&&lastZ&&Math.abs(view.s-lastZ.s)<1e-9&&Math.abs(view.ox-lastZ.ox)<1e-6&&Math.abs(view.oy-lastZ.oy)<1e-6){Object.assign(view,prevView);prevView=null;lastZ=null;draw();return}zoomSel()};
 $('#zsel').onclick=zoomSel;$('#z100').onclick=zoom100;$('#zfit').onclick=()=>fit();
+
+/* ---------- copiar, cortar, pegar e insertar (etapa 27) ----------
+   Lo copiado viaja como SVG normal con los trazos exactos de Plumita dentro de <metadata>: pega idéntico entre proyectos y pestañas, y otros programas lo leen como SVG.
+   También queda en localStorage (vec-clip) por si el navegador no deja usar el portapapeles. */
+let clip=null,pasteN=0,sysOk=false;try{clip=localStorage.getItem('vec-clip')}catch(e){}
+const tidyNum=s=>s.replace(/-?\d+\.\d{4,}/g,m=>String(+(+m).toFixed(3)));
+function svgOf(ps,meta){const b=unionSeen(ps,p=>{const q=bounds(p),e=p.stroke==='none'||p.mt?0:(p.sw||0)*(p.closed&&lv(p,'align')==='inside'?0:p.closed&&lv(p,'align')==='outside'?1:.5)*(lv(p,'join')==='miter'?1.5:1);return{x0:q.x0-e,y0:q.y0-e,x1:q.x1+e,y1:q.y1+e}}),f=v=>+v.toFixed(2),w=f(Math.max(1,b.x1-b.x0)),h=f(Math.max(1,b.y1-b.y0));
+ return`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(b.x0)} ${f(b.y0)} ${w} ${h}">${meta?`<metadata id="plumita">${esc(meta)}</metadata>`:''}${tidyNum(paintList(ps.filter(p=>pvis(p)&&p.nodes.length>1),'q'))}</svg>`}
+function copyData(){const ts=targets();if(!ts.length)return null;const json=JSON.stringify({app:'plumita',v:1,doc:{w:doc.w,h:doc.h,paths:ts.map(p=>{const c={...p};delete c.ly;return c})}});
+ clip=json;pasteN=0;try{localStorage.setItem('vec-clip',json)}catch(e){try{localStorage.removeItem('vec-clip')}catch(x){}}return{n:ts.length,svg:svgOf(ts,json)}}
+function legacyCopy(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text';document.body.appendChild(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+async function toSys(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return legacyCopy(t)}}
+const nForm=n=>n+(n>1?' formas':' forma');
+async function doCopy(cut){finishCur();const d=copyData();if(!d){toast('Selecciona algo para copiar');return}if(cut){pasteN=-1;$('#trash').click()}sysOk=false;syncBar();toast((cut?'Cortado: ':'Copiado: ')+nForm(d.n));const mine=clip,ok=await toSys(d.svg);if(clip===mine)sysOk=ok}
+/* saca de un texto cualquiera lo que Plumita sepa dibujar */
+function readPaste(t){t=String(t||'').replace(/^\uFEFF/,'').trim();if(!t||t.length>40e6)return null;let m=/^data:image\/svg\+xml([^,]*),([\s\S]*)$/i.exec(t);if(m)try{t=/base64/i.test(m[1])?new TextDecoder().decode(Uint8Array.from(atob(m[2].trim()),c=>c.charCodeAt(0))):decodeURIComponent(m[2])}catch(e){return null}
+ m=/<metadata id="plumita">([\s\S]*?)<\/metadata>/.exec(t);if(m)try{const j=m[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),pr=cleanProject(JSON.parse(j));if(pr&&pr.doc.paths.length)return{own:true,json:j,pr}}catch(e){}
+ if(t[0]==='{')try{const pr=cleanProject(JSON.parse(t));return pr&&pr.doc.paths.length?{own:true,json:null,pr}:null}catch(e){return null}
+ const wrap=s=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${doc.w} ${doc.h}">${s}</svg>`;
+ m=/(?:<\?xml[\s\S]*?)?<svg[\s\S]*<\/svg\s*>/i.exec(t);let s=m?m[0]:/^<(path|g|circle|ellipse|rect|line|poly\w+|use|defs)[\s>]/i.test(t)?wrap(t):/^[Mm]\s*[-+.\d][-+.,\d\seEMmLlHhVvCcSsQqTtAaZz]*$/.test(t)?wrap(`<path d="${t}"/>`):null;if(!s)return null;
+ svgK=1;const pr=svgToProject(s);return pr&&pr.doc.paths.length?{own:false,pr,k:svgK}:null}
+const cenOf=b=>[(b.x0+b.x1)/2,(b.y0+b.y1)/2];
+/* mete los trazos en la capa activa sin tocar lo que ya había */
+function insertPr(r,o){finishCur();if(drawBlocked())return false;const src=r.pr.doc,hidL=new Set((src.layers||[]).filter(l=>l.vis===false).map(l=>l.id)),ps=src.paths;
+ if(doc.paths.length+ps.length>5000){toast('Son demasiadas formas para un solo dibujo');return false}
+ const gm={},sy=(doc.sym&&doc.sym.on)||doc.paths.some(p=>p.sm);
+ for(const p of ps){p.id=nid++;if(hidL.has(p.ly))p.hid=true;p.ly=doc.al;delete p.lk;if(!sy)delete p.sm;if(p.gid)p.gid=gm[p.gid]=gm[p.gid]||nextGid()}
+ const b0=unionSeen(ps,bounds),a=availRect(),V={x0:(a.x-view.ox)/view.s,y0:(a.y-view.oy)/view.s,x1:(a.x+a.w-view.ox)/view.s,y1:(a.y+a.h-view.oy)/view.s};let f=1,dx=0,dy=0;
+ if(o.fit){const W=src.w/(r.k||1),Hh=src.h/(r.k||1),S=Math.min(doc.w/W,doc.h/Hh);f=S<1||S>8?S*.6:1;f/=(r.k||1)}
+ const c=cenOf(b0),mid=[Math.max(0,Math.min(doc.w,(V.x0+V.x1)/2)),Math.max(0,Math.min(doc.h,(V.y0+V.y1)/2))];
+ if(o.fit){dx=mid[0]-c[0]*f;dy=mid[1]-c[1]*f}
+ else{dx=dy=o.off||0;if(!o.place){const x=c[0]+dx,y=c[1]+dy,out=x<0||y<0||x>doc.w||y>doc.h||b0.x1+dx<V.x0||b0.x0+dx>V.x1||b0.y1+dy<V.y0||b0.y0+dy>V.y1;if(out){dx=mid[0]-c[0];dy=mid[1]-c[1]}}}
+ if(f!==1||dx||dy)for(const p of ps){xformPath(p,cloneP(p),[f,0,0,f,dx,dy]);p.sw=Math.min(200,p.sw*f)}
+ doc.paths.push(...ps);if(tool!=='move')setTool('move');setSel(ps);commit();return true}
+function doPaste(t,place){const r=(t&&readPaste(t))||(clip&&readPaste(clip)&&{...readPaste(clip),json:clip});if(!r){toast(t&&/<svg/i.test(t)&&svgNote?svgNote:'No hay nada que Plumita pueda pegar');return false}
+ let ok;if(r.own){if(r.json&&r.json!==clip){clip=r.json;pasteN=-1;try{localStorage.setItem('vec-clip',clip)}catch(e){}}pasteN++;ok=insertPr(r,{off:place?0:24*pasteN,place});if(!ok)pasteN--}
+ else ok=insertPr(r,{fit:true});if(ok)toast('Pegado: '+nForm(r.pr.doc.paths.length)+(!r.own&&/no se leyó/.test(svgNote)?svgNote.replace('SVG importado',''):''));syncBar();return ok}
+async function pasteBtn(place){let t='';if(!(clip&&!sysOk&&copiedHere))try{t=await navigator.clipboard.readText()}catch(e){}
+ if(t||clip)doPaste(t,place);else{openCode();toast('El navegador no deja leer el portapapeles: pégalo aquí')}}
+let copiedHere=false;
+const inField=()=>{const a=document.activeElement;return!!document.querySelector('dialog[open]')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['range','checkbox','file'].includes(a.type))))};
+for(const ev of['copy','cut'])document.addEventListener(ev,e=>{if(inField())return;finishCur();const d=copyData();if(!d)return;e.preventDefault();e.clipboardData.setData('text/plain',d.svg);sysOk=true;copiedHere=true;if(ev==='cut'){pasteN=-1;$('#trash').click()}syncBar();toast((ev==='cut'?'Cortado: ':'Copiado: ')+nForm(d.n))});
+document.addEventListener('paste',e=>{if(inField())return;e.preventDefault();doPaste(e.clipboardData.getData('text/plain'),shiftV)});
+let shiftV=false;addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v')shiftV=e.shiftKey},true);
+for(const id of['cpy','bcpy'])$('#'+id).onclick=()=>{copiedHere=true;doCopy(false)};for(const id of['cut','bcut'])$('#'+id).onclick=()=>{copiedHere=true;doCopy(true)};
+for(const id of['pst','bpst'])$('#'+id).onclick=()=>pasteBtn(false);$('#pstp').onclick=()=>pasteBtn(true);$('#bdup').onclick=()=>$('#dup').click();$('#bdel').onclick=()=>$('#trash').click();
+$('#bmsk').onclick=()=>{if(targets().some(p=>p.mt)){openTab('forma','#msk');return}maskSel('c')};
+$('#cpsvg').onclick=async()=>{finishCur();const ts=targets(),t=ts.length?svgOf(ts,''):tidyNum(buildSVG());toast(await toSys(t)?'Código SVG copiado ('+(ts.length?'lo seleccionado':'todo el dibujo')+')':'El navegador no dejó copiar')};
+/* insertar un archivo o código */
+$('#pins').onclick=()=>$('#ifile').click();
+$('#ifile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>40e6){toast('El archivo es demasiado grande');return}const rd=new FileReader();rd.onload=()=>insertText(rd.result);rd.onerror=()=>toast('No se pudo leer el archivo');rd.readAsText(f)};
+function insertText(t){svgNote='';const r=readPaste(t);if(!r){toast(svgNote||'No encontré un SVG ni un proyecto de Plumita ahí');return false}
+ if(!insertPr(r,r.own?{off:0}:{fit:true}))return false;styOpen=false;ctxPos=null;updateSty();toast('Insertado: '+nForm(r.pr.doc.paths.length)+(!r.own&&/no se leyó/.test(svgNote)?svgNote.replace('SVG importado',''):''));return true}
+const cdlg=$('#cdlg');function openCode(){$('#code').value='';$('#codem').textContent='';if(!cdlg.open)cdlg.showModal();$('#code').focus()}
+$('#pcode').onclick=openCode;$('#codeok').onclick=()=>{if(insertText($('#code').value))cdlg.close();else $('#codem').textContent=$('#toast').textContent};$('#codeno').onclick=()=>cdlg.close();
+/* barrita junto al dibujo */
+function syncBar(){const s=hasSel(),mv=tool==='move';$('#sbar').hidden=!!cur||styOpen||layOpen||shpOpen||!(mv||(s&&tool==='direct'));for(const id of['bcpy','bcut','bdup','bdel'])$('#'+id).hidden=!s;{const t=s?targets():[];$('#bmsk').hidden=t.length<2;$('#bmsk').classList.toggle('on',t.some(p=>p.mt))}for(const id of['cpy','cut'])$('#'+id).disabled=!s}
 
 /* ---------- inicio ---------- */
 try{const s=JSON.parse(localStorage.getItem('vec-doc'));if(s&&s.paths)doc=s}catch(e){}
