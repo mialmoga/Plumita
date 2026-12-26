@@ -40,6 +40,8 @@ Plumita no busca reemplazar a los editores profesionales. Es para bocetar, y par
 - **Huecos editables:** los huecos son contornos como cualquier otro. Al seleccionar una forma ves los nodos de todos sus contornos, y puedes mover nodos, estirar jaladores, convertir curva/recta y agregar o quitar nodos igual que en el exterior. Si un hueco se queda con menos de 3 nodos, desaparece. **Soltar hueco** lo convierte en una forma independiente (con el mismo estilo de la original). Tocar dentro de un hueco selecciona lo que hay detrás, como debe ser.
 - Relleno, contorno y grosor, con paleta rápida y selector libre de color.
 - **Estilo de línea** (panel → **Trazo**; la opacidad está en **Color**): **esquinas** en punta, redondas o biseladas; **extremos** planos, redondos o cuadrados; trazo **sólido, de rayas, de puntos o mixto** (los guiones escalan con el grosor); **alineación** del contorno al centro, **dentro** o **fuera** de la forma (en formas cerradas, huecos incluidos); y **opacidad** independiente para relleno y contorno. Las formas nuevas heredan el estilo activo, y todo se conserva al duplicar, espejar, agrupar, sumar y restar, soltar un hueco, guardar proyectos y exportar a SVG o PNG. Dentro y fuera se resuelven con recortes (`clipPath`) dentro del SVG, así que se ven igual en navegadores y en editores.
+- **Corte de las puntas** (panel → **Trazo** → *Corte: En ángulo*): en trazos abiertos y sólidos, cada extremo se corta en el ángulo que quieras, los dos **iguales** o cada uno por su lado. Con **Nodos** aparece un punto naranja en cada punta: gíralo con el dedo y se pega cada 15° y al ángulo de tus **guías** con imán.
+- **Pluma ancha** (panel → **Trazo** → *Pluma: Ancha*): el trazo engorda y adelgaza según su dirección, como una plumilla de caligrafía. **Plumilla** es el ángulo y **Contraste** qué tanto cambia el grosor. Sigue siendo un trazo con nodos y jaladores, funciona con Pluma, Lápiz y simetría, y se combina con el corte. **De mi guía** copia el ángulo de una guía. Al exportar sale como forma rellena, para que se vea igual en cualquier programa; si vuelves a abrir ese SVG en Plumita, regresa como trazo editable.
 - Duplicar, llevar al frente, mandar atrás.
 - **Copiar, cortar y pegar:** con *Mover* (o *Nodos* y una forma seleccionada) aparece una barrita con **Copiar, Cortar, Pegar, Duplicar, Máscara y Borrar**. Funciona entre proyectos y pestañas, y conserva grupos, máscaras y degradados. *Pegar en su lugar* usa la posición original. Lo copiado viaja como SVG, así que otros programas pueden leerlo, y también puedes pegar en Plumita un SVG copiado de otro lado. **Copiar código** (botón ☰) da el SVG limpio de lo seleccionado o, sin selección, de todo el dibujo.
 - **Espejo:** crea una copia reflejada de la forma seleccionada, de lado a lado (↔), de arriba a abajo (↕) o las tres copias de los cuatro cuadrantes (✛). El eje puede ser el **centro del lienzo** (ideal para dibujar una mitad y completar la otra) o el **borde de la forma** (la copia queda pegada). La copia es editable como cualquier otra, y los jaladores y huecos se reflejan con ella.
@@ -146,6 +148,8 @@ o 1. En linea [Plumita en GitHub pages](https://mialmoga.github.io/Plumita/)
 | Armar un logo con emblema y letras | Selecciona tus letras → ☰ → *🛡 Emblemas* → *Colocar* |
 | Ponerle sombra dura o calcomanía a mi dibujo | Selecciónalo → panel → **Forma** → *Efecto en mi dibujo* |
 | Que mis curvas lleven la misma inclinación | Botón **Guías** → *+ Diagonal* → *Jala: Jaladores* |
+| Cortar la punta de una línea en diagonal | Panel → **Trazo** → *Corte: En ángulo* y gira el punto naranja con **Nodos** |
+| Un trazo tipo caligrafía | Panel → **Trazo** → *Pluma: Ancha* |
 | Agrupar o desagrupar | Panel → **Organizar** → *Grupo* |
 | Copiar, cortar o pegar | Herramienta *Mover* → barrita de abajo a la izquierda |
 | Agregar un SVG sin perder mi dibujo | Botón ☰ → *Insertar en este dibujo* |
@@ -222,6 +226,7 @@ Todo vive en un solo archivo, organizado por secciones comentadas: geometría, h
 - **Modelo:** cada trazo es una lista de nodos `{x, y, i, o, s}`, donde `i` y `o` son los jaladores de entrada y salida (relativos al nodo) y `s` indica si el nodo es suave. Los trazos cerrados pueden llevar `holes`.
 - **Render:** SVG puro; el mismo `path` que se ve en pantalla es el que se exporta.
 - **Entrada:** Pointer Events, con gestos de uno y dos dedos manejados a mano.
+- **Pluma ancha:** la plumilla es una elipse. El trazo se estira a un espacio donde esa elipse es un círculo, ahí se calcula el contorno de un trazo normal y se regresa, así que todo sale en un solo contorno, sin uniones entre pedazos.
 - **Booleanas con curvas:** se buscan las intersecciones entre los segmentos Bézier muestreándolos y afinando con Newton; se corta cada trazo en esos puntos con De Casteljau; cada pedazo se clasifica como dentro o fuera de la otra forma con un test de punto en polígono; y los pedazos que se quedan se vuelven a encadenar en contornos cerrados. Los huecos se pintan con la regla `evenodd`.
 - **Imán:** redondea al múltiplo más cercano del tamaño de celda.
 
