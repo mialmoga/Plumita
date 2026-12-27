@@ -112,8 +112,8 @@ dialog{max-height:92vh;overflow:auto}
 .top .tab,.bot .tab{position:absolute;left:50%;transform:translateX(-50%);width:68px;min-width:0;height:22px;padding:0;font-size:11px;color:var(--dim);background:var(--bar);border:1px solid var(--line)}
 .top .tab{top:100%;border-top:0;border-radius:0 0 10px 10px}
 .bot .tab{bottom:100%;border-bottom:0;border-radius:10px 10px 0 0}
-#fab{position:fixed;right:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:4}
-#fab button{width:52px;height:52px;border-radius:26px;background:var(--bar);box-shadow:0 2px 8px rgba(0,0,0,.5);font-size:22px;padding:0}
+#fab{position:fixed;right:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:4;pointer-events:none}
+#fab button{pointer-events:auto;width:52px;height:52px;border-radius:26px;background:var(--bar);box-shadow:0 2px 8px rgba(0,0,0,.5);font-size:22px;padding:0}
 #fab button.on{background:var(--acc);border-color:var(--acc)}
 #fab.ed #zbtn,#fab.ed #lbtn,#fab.ed #multi,#fab.ed #gbtn,#fab.ed #close{display:none}
 #fab.two{flex-wrap:wrap-reverse;align-items:flex-start}
@@ -166,7 +166,7 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
 .gdr{display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px;border:1px solid transparent}.gdr.on{background:#2a2d34;border-color:var(--line)}
 .gdr input{width:34px;height:34px;padding:0;border:0;border-radius:9px;background:none;flex:none}.gdr button{height:40px;min-width:40px;padding:0;flex:none}.gdr .nm{flex:1;min-width:0;flex-direction:column;align-items:flex-start;background:none;border:0;gap:1px;text-align:left}.gdr .nm b{font-size:13px}.gdr small{font-size:11px;color:var(--dim)}.gdr button.off{opacity:.35}.gdr button.on{background:var(--acc);border-color:var(--acc)}
 #gdlist p{font-size:13px;color:var(--dim);margin:8px 4px}#gdset{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}#gdp .srow input[type=range]{flex:1;width:auto;min-width:0}#gdp .srow output{min-width:40px;text-align:right}#gdp .srow button.on{background:var(--acc);border-color:var(--acc);color:#fff}#gdp .stp{flex:0 0 38px;min-width:0;padding:0}
-#cutr>span,#cutr+div .srow>span,#cutr~.srow>span,#nibbox .srow>span{width:74px}
+#vwp button{padding:0 2px}#vwp svg{width:100%;max-width:33px;height:18px;display:block;margin:auto}#cutr>span,#cutr+div .srow>span,#cutr~.srow>span,#nibbox .srow>span{width:74px}
 #cutbox .srow input[type=range],#nibbox .srow input[type=range]{flex:1;width:auto;min-width:0}
 #lay{position:fixed;left:8px;right:8px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:8px 10px;z-index:6;max-height:58vh;display:flex;flex-direction:column}
 #llist{overflow:auto;flex:1;min-height:60px}
@@ -285,6 +285,8 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
   <div class="srow"><span>Contraste</span><input type="range" id="br_nb" min="5" max="95" step="1" aria-label="Contraste"><output id="br_nbo"></output></div>
   <div class="srow"><span></span><button id="nibgd" title="Usa el ángulo de la guía elegida">De mi guía</button></div>
  </div>
+ <div class="srow"><span>Perfil</span><div class="seg" id="vwp"></div></div>
+ <div id="vwbox" hidden><div class="srow"><span></span><button id="vwrv" title="Cambia de lado lo gordo y lo flaco">Voltear</button><button id="vwad" title="Agrega un punto para ajustar el grosor a mano">+ Punto</button></div></div>
  <div class="srow"><span>Línea</span><button id="o2s">Contorno a forma</button></div>
  <h4>Lápiz</h4>
  <div class="srow"><span>Suavizado</span><input type="range" id="psm" min="1" max="30" step="1"><output id="psmo"></output></div>
@@ -364,8 +366,15 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
    <div class="srow" id="cvar"><span id="cv_al">Curva</span><input type="range" id="cv_a" min="-180" max="180" step="1" aria-label="Qué tanto se curva"><output id="cv_ao"></output></div>
    <div class="srow" id="cvnr"><span>Vueltas</span><input type="range" id="cv_n" min="0.5" max="4" step="0.5" aria-label="Vueltas de la onda"><output id="cv_no"></output></div>
    <div class="srow" id="cvtr"><span></span><button id="cvfill" title="Agranda o achica la retícula para llenar tu línea">Llenar mi trazo</button></div>
-   <div class="srow"><span></span><button id="cvbend" title="Dobla lo seleccionado, o todas las letras que dibujaste en la retícula recta">Doblar a la base</button></div>
   </div>
+  <div class="srow"><span>Lente</span><div class="seg" id="lnt"><button data-v="n">Ninguno</button><button data-v="p" title="Infla o chupa las letras alrededor de un punto">Ojo de pez</button><button data-v="q" title="La retícula se aleja hacia un lado">Perspectiva</button></div></div>
+  <div id="lnbox" hidden>
+   <div class="srow" id="lnkr"><span>Fuerza</span><input type="range" id="ln_k" min="-70" max="100" step="1" aria-label="Fuerza del ojo de pez"><output id="ln_ko"></output></div>
+   <div class="srow" id="lndr"><span>Se aleja</span><div class="seg" id="lnd2"><button data-v="l" aria-label="Hacia la izquierda">←</button><button data-v="r" aria-label="Hacia la derecha">→</button><button data-v="u" aria-label="Hacia arriba">↑</button><button data-v="d" aria-label="Hacia abajo">↓</button></div></div>
+   <div class="srow" id="lnar"><span>Cuánto</span><input type="range" id="ln_a" min="0" max="85" step="1" aria-label="Cuánto se aleja"><output id="ln_ao"></output></div>
+   <div class="srow"><span>Grosor</span><div class="seg" id="lng"><button data-v="u" title="Todos los trazos conservan su grosor">Parejo</button><button data-v="d" title="Lo lejano más delgado, lo cercano más grueso">Con la distancia</button></div></div>
+  </div>
+  <div class="srow" id="cvbr"><span></span><button id="cvbend" title="Deforma lo seleccionado, o todas las letras que dibujaste en la retícula recta">Doblar a la base</button></div>
   <div class="srow"><span>El dibujo</span><div class="seg" id="ltfm"><button data-v="0" title="La retícula cambia y tus letras no">Quieto</button><button data-v="1" title="Cada letra viaja con su celda, sin deformarse">Se mueve</button><button data-v="a" title="Las letras se deforman junto con la retícula">Se adapta</button></div></div>
   <div class="srow"><span></span><button id="ltfit" title="Reparte la pieza de inspiración, un signo por celda">Acomodar pieza</button></div>
  </div>
@@ -499,7 +508,7 @@ $('#fin').onclick=()=>finishCur();
 
 /* ---------- interfaz ---------- */
 function ui(){if(hasSel()&&sel.ly!==undefined&&doc.al!==sel.ly)doc.al=sel.ly;$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=H.length-1;$('#trash').disabled=!sel;$('#fin').style.display=cur?'inline-flex':'none';{const tg=cur||(hasSel()?sel:null);$('#close').hidden=!(tg&&!tg.closed&&tg.nodes.length>2)}$('#hand').classList.toggle('on',handOn);$('#multi').classList.toggle('on',multiOn);svg.style.cursor=handOn?'grab':refMove?'move':(tool==='pen'||tool==='pencil'||FAM.includes(tool))?'crosshair':(tool==='conv'||tool==='add'||tool==='del')?'pointer':'default';
- $('#size').textContent=`${doc.w}×${doc.h}`;$('#hint').textContent=pv?'Vista previa: arrastra para mover · pellizca para acercar · toca el ojo para volver':handOn?'Mano: arrastra para mover el lienzo · pellizca para hacer zoom':gdEd?'Guías: arrastra para mover · flecha = rotar · rayitas = separar':ltEd?'Retícula: morado = kerning · verde = ancho y alturas · rojo = base y altura x · naranja = inclinación · azul = curva':ghMove?'Inspiración: arrastra para mover la pieza · pellizca para escalarla':refMove?'Imagen: arrastra para moverla · pellizca para escalarla':mnOn()?'Varios nodos: toca para sumar · arrastra en vacío para encerrar · jala un jalador y los demás responden':HINT[tool];
+ $('#size').textContent=`${doc.w}×${doc.h}`;$('#hint').textContent=pv?'Vista previa: arrastra para mover · pellizca para acercar · toca el ojo para volver':handOn?'Mano: arrastra para mover el lienzo · pellizca para hacer zoom':gdEd?'Guías: arrastra para mover · flecha = rotar · rayitas = separar':ltEd?'Retícula: morado = kerning · verde = ancho y alturas · rojo = base y altura x · naranja = inclinación · azul = curva · rosa = lente':ghMove?'Inspiración: arrastra para mover la pieza · pellizca para escalarla':refMove?'Imagen: arrastra para moverla · pellizca para escalarla':mnOn()?'Varios nodos: toca para sumar · arrastra en vacío para encerrar · jala un jalador y los demás responden':HINT[tool];
  document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===tool||(b.dataset.t==='line'&&FAM.includes(tool))));updateSty()}
 function setArt(){art.setAttribute('width',doc.w);art.setAttribute('height',doc.h)}
 function fit(){const W=innerWidth,Hh=innerHeight,top=topCol?22:$('.top').offsetHeight,bot=(botCol?22:$('.bot').offsetHeight)+(welOn?$('#wel').offsetHeight+24:0),av=Hh-top-bot-24;const s=Math.min((W-32)/doc.w,av/doc.h);view.s=s;view.ox=(W-doc.w*s)/2;view.oy=top+12+(av-doc.h*s)/2;draw()}
@@ -513,7 +522,7 @@ function draw(){
  world.setAttribute('transform',`translate(${view.ox} ${view.oy}) scale(${view.s})`);
  const k=1/view.s;let h='';if(pv){rimg.setAttribute('visibility','hidden');$('#grid').setAttribute('d','');$('#gd').innerHTML='';refresh();C.innerHTML=(cropOn?`<clipPath id="welc"><rect width="${doc.w}" height="${doc.h}"/></clipPath><g clip-path="url(#welc)">`:'')+paintList(doc.paths.filter(pvis),'a')+(cropOn?'</g>':'');return}drawRef();drawGrid(k);drawGuide(k);
  refresh();h+=ghostMk()+(ltOn()?ltGuides(k,true):'')+(welOn||cropOn?`<clipPath id="welc"><rect width="${doc.w}" height="${doc.h}"/></clipPath><g clip-path="url(#welc)">`:'')+paintList(doc.paths.filter(pvis),'a')+(welOn||cropOn?'</g>':'');h+=maskHints(k);
- if(doc.sym&&doc.sym.on)h+=symGuides(k);if(ltOn())h+=ltGuides(k)+(ltEd?ltHandlesMk(k):'');h+=gdLines(k);if(gdEd)h+=gdKnobMk(k);h+=cutKnobMk(k);if(mnOn())h+=mnMk(k);if(gdOpen&&hasSel()&&sel[gKey()])h+=gradHandles(k);if((tool==='pen'||tool==='pencil')&&!(g&&g.t==='pencil'))h+=endRings(k);if(g&&g.t==='pencil'&&g.pts.length>1)h+=pencilPreview(k);if(g&&g.t==='shp'&&g.nodes)h+=shapePreview(k);if(hasSel()&&targets().length>1)h+=selOutlines(k);
+ if(doc.sym&&doc.sym.on)h+=symGuides(k);if(ltOn())h+=ltGuides(k)+(ltEd?lnMk(k)+ltHandlesMk(k):'');h+=gdLines(k);if(gdEd)h+=gdKnobMk(k);h+=cutKnobMk(k)+vwMk(k);if(mnOn())h+=mnMk(k);if(gdOpen&&hasSel()&&sel[gKey()])h+=gradHandles(k);if((tool==='pen'||tool==='pencil')&&!(g&&g.t==='pencil'))h+=endRings(k);if(g&&g.t==='pencil'&&g.pts.length>1)h+=pencilPreview(k);if(g&&g.t==='shp'&&g.nodes)h+=shapePreview(k);if(hasSel()&&targets().length>1)h+=selOutlines(k);
  if(sel&&doc.paths.includes(sel)&&tool==='move')h+=moveBox(k);else if(sel&&doc.paths.includes(sel)){const A='#5b8cff',hs=5*k;
   const cx=cc();for(const i of visIdx(cx)){const n=cx.nodes[i];for(const w of['i','o']){const q=n[w];if(q[0]||q[1]){const hx=n.x+q[0],hy=n.y+q[1];h+=`<line x1="${n.x}" y1="${n.y}" x2="${hx}" y2="${hy}" stroke="${A}" stroke-width="${1.5*k}"/><circle cx="${hx}" cy="${hy}" r="${6*k}" fill="#fff" stroke="${A}" stroke-width="${1.8*k}"/>`}}}
   conts(sel).forEach(ct=>ct.nodes.forEach((n,i)=>{h+=`<rect x="${n.x-hs}" y="${n.y-hs}" width="${2*hs}" height="${2*hs}" fill="${(ct.nodes===cx.nodes&&i===selN)?A:'#fff'}" stroke="${A}" stroke-width="${1.8*k}"/>`}));
@@ -538,7 +547,7 @@ const up=e=>{P.delete(e.pointerId);if(pinch){if(P.size<2){if(pinch.r)saveRef();i
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const s=Math.max(.05,Math.min(60,view.s*Math.exp(-e.deltaY*.0015)));view.ox=e.clientX-(e.clientX-view.ox)*s/view.s;view.oy=e.clientY-(e.clientY-view.oy)*s/view.s;view.s=s;draw()},{passive:false});
 
-function down(pt){const tol=tolPx/view.s;g=null;hideWel();if(gdEd&&gdCur()&&!pick){gdDown(pt);return}if(!pick&&cutHit(pt,tol*.75))return;if(ltEd&&ltOn()&&!pick){ltDown(pt);return}if(ghMove&&ghost&&!pick){g={t:'ghmv',last:pt};return}if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
+function down(pt){const tol=tolPx/view.s;g=null;hideWel();if(gdEd&&gdCur()&&!pick){gdDown(pt);return}if(!pick&&(cutHit(pt,tol*.75)||vwHit(pt,tol*.8)))return;if(ltEd&&ltOn()&&!pick){ltDown(pt);return}if(ghMove&&ghost&&!pick){g={t:'ghmv',last:pt};return}if(doc.sym&&doc.sym.on&&!pick&&!(refMove&&ref)){const sc=symTransforms().c;if(Math.hypot(pt.x-sc[0],pt.y-sc[1])<tol*.9){g={t:'symc'};return}}if(gdOpen&&hasSel()&&sel[gKey()]&&!pick){const gg=sel[gKey()];{let bi=-1,bd=tol;for(let i=0;i<2;i++){const d=Math.hypot(pt.x-gg.pts[i][0],pt.y-gg.pts[i][1]);if(d<bd){bd=d;bi=i}}if(bi>=0){g={t:'gh',i:bi,p:sel,m:false};return}}}
  if(tool!=='move')msel=[];if(pick){pickAt(pt);return}if((tool==='pen'||tool==='pencil'||FAM.includes(tool))&&drawBlocked())return;if(refMove&&ref){g={t:'refmv',last:pt};return}
  if(snapOn()&&!pend&&(tool==='pen'||tool==='line'))pt=sp(pt);
  if(pend){const B=hitPath(pt),op=pend;pend=null;if(B&&B!==sel&&B.closed&&!B.mt)doBool(op,sel,B);else toast('Cancelado: toca otra forma cerrada');return}
@@ -549,7 +558,7 @@ function down(pt){const tol=tolPx/view.s;g=null;hideWel();if(gdEd&&gdCur()&&!pic
   if(!cur){cur=inheritLine({id:nid++,nodes:[],closed:false,fill:'none',stroke:style.stroke,sw:style.sw});symMark(cur);doc.paths.push(cur)}
   cur.nodes.push(n);sel=cur;selN=cur.nodes.length-1;g={t:'pen',n,m:false};ui()}
  else if(['rect','ell','poly','star'].includes(tool)){const q=snapOn()?sp(pt):pt;g={t:'shp',k:tool,p0:[q.x,q.y],nodes:null,m:false};ui()}
- else if(tool==='pencil'){const ep=endpointAt(pt,tol*1.2,null);let cont=null,pts=[[pt.x,pt.y]];if(ep){cont=ep.p;if(ep.end==='first')cont.nodes=revN(cont.nodes);const l=cont.nodes[cont.nodes.length-1];pts=[[l.x,l.y]];sel=cont;selN=cont.nodes.length-1}g={t:'pencil',pts,cont,m:false};ui()}
+ else if(tool==='pencil'){const ep=endpointAt(pt,tol*1.2,null);let cont=null,pts=[[pt.x,pt.y]];if(ep){cont=ep.p;if(ep.end==='first')revP(cont);const l=cont.nodes[cont.nodes.length-1];pts=[[l.x,l.y]];sel=cont;selN=cont.nodes.length-1}g={t:'pencil',pts,cont,m:false};ui()}
  else if(tool==='line'){const p=inheritLine({id:nid++,nodes:[mk(pt),mk(pt)],closed:false,fill:'none',stroke:style.stroke,sw:style.sw});symMark(p);doc.paths.push(p);sel=p;selN=1;g={t:'line',p,m:false};ui()}
  else if(tool==='add'){const nh=nodeHit(pt,tol);if(nh){sel=nh.p;delNode(nh.c,nh.k)}else{const h=hitNearest(pt,tol*1.2);if(h){sel=h.p;selH=h.c.nodes===h.p.nodes?null:h.c.nodes;selN=addNodeAt(h.c,h.si,h.t);commit()}else{sel=null;selN=-1;ui()}}}
  else if(tool==='move'){moveDown(pt,tol)}
@@ -570,7 +579,7 @@ function drag(pt,e){const t=g.t;if(t==='mh'||t==='mk'||t==='mb'){mnDrag(pt);if(t
  if(t==='pencil'){const list=(e&&e.getCoalescedEvents)?e.getCoalescedEvents():[];const pts=list.length?list.map(toDoc):[pt];for(const q of pts){const l=g.pts[g.pts.length-1];if(Math.hypot(q.x-l[0],q.y-l[1])*view.s>=2){g.pts.push([q.x,q.y]);g.m=true}}draw();return}
  if(t==='ghmv'){ghost.x+=pt.x-g.last.x;ghost.y+=pt.y-g.last.y;g.last=pt;draw();return}
  if(t==='refmv'){ref.x+=pt.x-g.last.x;ref.y+=pt.y-g.last.y;g.last=pt;draw();return}
- if(t==='lt'){ltDrag(pt);draw();return}if(t==='gd'){gdDrag(pt);draw();return}if(t==='cut'){cutDrag(pt);draw();return}
+ if(t==='lt'){ltDrag(pt);draw();return}if(t==='gd'){gdDrag(pt);draw();return}if(t==='cut'){cutDrag(pt);draw();return}if(t==='vw'){vwDrag(pt);draw();return}
  if((ltSnap()||gdN())&&t==='n'){const n=g.n;if(!g.rw)g.rw={x:n.x,y:n.y};g.rw.x+=pt.x-g.last.x;g.rw.y+=pt.y-g.last.y;g.last=pt;const q=sp(g.rw);n.x=q.x;n.y=q.y;g.m=true;draw();return}
  if((ltSnap()||gdAny())&&(t==='pen'||t==='cv'||t==='h'))pt=gdHandle(g.n,pt);
  else if(snapOn()&&t!=='pan'&&t!=='mv'&&t!=='rot'&&t!=='scl'&&t!=='brush'&&t!=='idle')pt=sp(pt);
@@ -587,7 +596,7 @@ function drag(pt,e){const t=g.t;if(t==='mh'||t==='mk'||t==='mb'){mnDrag(pt);if(t
  let dx=pt.x-g.last.x,dy=pt.y-g.last.y;if(grid.snap&&!ltSnap()&&tool==='move'&&g.b0){const q=sp({x:g.b0.x0+(pt.x-g.start.x),y:g.b0.y0+(pt.y-g.start.y)});dx=q.x-(g.b0.x0+g.tx);dy=q.y-(g.b0.y0+g.ty);g.tx+=dx;g.ty+=dy}else if(ltSnap()&&tool==='move'&&g.b0){const ax=pt.x-g.start.x,ay=pt.y-g.start.y,b=g.b0,[ex,ey]=ltMove({x0:b.x0+ax,y0:b.y0+ay,x1:b.x1+ax,y1:b.y1+ay});dx=ax+ex-g.tx;dy=ay+ey-g.ty;g.tx+=dx;g.ty+=dy}for(const p of(g.ps||[g.p])){for(const n of p.nodes.concat(...(p.holes||[]))){n.x+=dx;n.y+=dy}gshift(p,dx,dy)}g.last=pt;g.m=true}
  draw()}
 
-function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=null;gdHit=null;if(q.t==='mh'||q.t==='mk'||q.t==='mb'){mnUp(q,cancel);return}if(q.t==='gd'||q.t==='cut'){if(q.m)commit();else{ui();draw()}return}
+function endG(cancel){if(lp){clearTimeout(lp);lp=null}if(!g)return;const q=g;g=null;gdHit=null;if(q.t==='mh'||q.t==='mk'||q.t==='mb'){mnUp(q,cancel);return}if(q.t==='vw'){vwUp(q);return}if(q.t==='gd'||q.t==='cut'){if(q.m)commit();else{ui();draw()}return}
  if(q.t==='pan')return;if(q.t==='shp'){finishShape(q);return}if(q.t==='gh'){if(q.m)commit();else{ui();draw()}return}if(q.t==='symc'){commit();return}if(q.t==='pencil'){finishPencil(q,cancel);return}if(q.t==='refmv'){saveRef();return}if(q.t==='ghmv'){saveGhost();return}if(q.t==='lt'){if(q.m)ltDone();else{ltG=null;ui();draw()}return}if(q.t==='brush'||q.t==='idle'){ui();draw();return}if(q.t==='mv'&&q.tg&&!q.m){toggleSel(q.tg);ui();draw();return}
  if(q.t==='line'){const[a,b]=q.p.nodes;if(!q.m||dist(a,b)*view.s<8){doc.paths=doc.paths.filter(x=>x!==q.p);sel=null;selN=-1;ui();draw()}else commit();return}
  if(q.t==='pen'){commit();return}
@@ -610,7 +619,7 @@ function swRow(id,key){const box=$(id);
 swRow('#fsw','fill');swRow('#ssw','stroke');
 function updateSty(){if(styOpen&&layOpen){layOpen=false;$('#lay').hidden=true}if(layOpen)renderLayers();const t=hasSel()?sel:style;
  for(const[id,key]of[['#fsw','fill'],['#ssw','stroke']]){const v=t[key];$(id).querySelectorAll('.dot').forEach(b=>b.classList.toggle('on',b.dataset.c===v));const i=$(id).querySelector('.pick');if(/^#[0-9a-f]{6}$/i.test(v))i.value=v}
- $('#sw').value=t.sw;$('#swo').textContent=t.sw;
+ $('#sw').value=t.sw;$('#swo').textContent=Math.round(t.sw*10)/10;
  const b=$('#stybtn');b.style.background=t.fill==='none'?'repeating-linear-gradient(45deg,#666 0 3px,#2a2d34 3px 6px)':t.fill;b.style.borderColor=t.stroke==='none'?'#33363d':t.stroke;
  sty.hidden=!styOpen;placeSty();placeFab();
  $('#dup').disabled=$('#fwd').disabled=$('#bck').disabled=!hasSel();$('#badd').disabled=$('#bsub').disabled=$('#bint').disabled=$('#bxor').disabled=$('#bdiv').disabled=!(hasSel()&&sel.closed);$('#mh').disabled=$('#mv').disabled=$('#m4').disabled=$('#o2s').disabled=!hasSel();$('#efsel').disabled=!hasSel();$('#hrel').disabled=!(hasSel()&&sel.holes&&sel.holes.length);{const T=targets();$('#grp').disabled=!(T.length>1&&!T.every(p=>p.gid&&p.gid===T[0].gid));$('#ugrp').disabled=!T.some(p=>p.gid)}syncRefUI();syncMirrorUI();syncGuideUI();syncColorUI();syncLineUI();syncAlignUI();syncSymUI();syncGradUI();syncMeasUI();syncMaskUI();syncGhost();syncLt();$('#crop').classList.toggle('on',cropOn);syncBar()}
@@ -749,7 +758,7 @@ function cleanProject(o){if(!o||o.app!=='plumita'||!o.doc||!Array.isArray(o.doc.
  if(!layers.length){layers.push({id:1,name:'Capa 1',vis:true,lock:false});lids.add(1)}
  const paths=[];for(const p of o.doc.paths){if(p&&p.sc!==undefined)continue;const nodes=cleanNodes(p&&p.nodes);if(!nodes||nodes.length<2)continue;
   const q={id:nid+paths.length,nodes,closed:!!p.closed,fill:okCol(p.fill)?p.fill:'none',stroke:okCol(p.stroke)?p.stroke:'#14161a',sw:fin2(p.sw)?Math.max(0,Math.min(200,p.sw)):4};
-  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];if(fin2(p.nb)&&p.nb>0)q.nb=Math.min(95,p.nb);for(const k of['na','c0','c1'])if(fin2(p[k]))q[k]=gdNorm(p[k]);for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;{const f=cleanFl(p.fl);if(f)q.fl=f}if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
+  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];{const a=cleanVw(p.vw);if(a)q.vw=a}if(fin2(p.nb)&&p.nb>0)q.nb=Math.min(95,p.nb);for(const k of['na','c0','c1'])if(fin2(p[k]))q[k]=gdNorm(p[k]);for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;{const f=cleanFl(p.fl);if(f)q.fl=f}if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
  let rf=null;const r=o.ref;if(r&&typeof r.src==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(r.src)&&[r.x,r.y,r.w,r.h,r.op].every(fin2))rf={src:r.src,x:r.x,y:r.y,w:r.w,h:r.h,op:Math.max(.05,Math.min(1,r.op))};
  const sy=o.doc.sym||{},sym={on:!!sy.on,kind:['v','h','q','r'].includes(sy.kind)?sy.kind:'v',n:fin2(sy.n)?Math.max(2,Math.min(24,Math.round(sy.n))):6,refl:sy.refl!==false,cx:fin2(sy.cx)?sy.cx:null,cy:fin2(sy.cy)?sy.cy:null,ang:fin2(sy.ang)?Math.max(-90,Math.min(90,sy.ang)):0};
  const g=o.grid||{};return{doc:{w:Math.round(w),h:Math.round(h),paths,sym,...(cleanLt(o.doc.lt)?{lt:cleanLt(o.doc.lt)}:{}),...(cleanGd(o.doc.gd).length?{gd:cleanGd(o.doc.gd)}:{}),layers,al:(fin2(o.doc.al)&&lids.has(Math.floor(o.doc.al)))?Math.floor(o.doc.al):layers[layers.length-1].id},ref:rf,insp:cleanGhost(o.insp),grid:{on:!!g.on,snap:!!g.snap,size:[10,20,25,50,100].includes(g.size)?g.size:50}}}
@@ -916,8 +925,8 @@ function svgToProject(txt){svgWarn={text:0,img:0,pat:0,filt:0,oth:0};svgNote='';
  function node(ch,M,inh,chain,dep,bare){const tag=ch.localName;if(SKIPT.includes(tag))return;if(++steps>60000)throw 1;
   if(tag==='text'){svgWarn.text++;return}if(tag==='image'){svgWarn.img++;return}if(tag==='foreignObject'){if(!ch.parentNode||ch.parentNode.localName!=='switch')svgWarn.oth++;return}
   const st=elStyle(ch,css);if(st.display==='none')return;const M2=bare?M:mmul(M,parseTf(st.transform)),cur=ctx(st,inh);
-  const BJ=ch.getAttribute('data-plumita');if(BJ&&tag==='path')try{const J=JSON.parse(BJ);if(typeof J.d==='string'&&fin2(J.sw)&&cur.fill!=='none'){const o0=out.length,prev=out[o0-1],ch3=bare?chain:chainOf(st,ch,M2,chain,dep),ps=add(J.d,M2,{...cur,fill:'#000000',fref:null,fop:1,fca:1,fr:'evenodd',stroke:'none',sw:0},ch3);for(const p of ps){p.fill='none';delete p.fo;delete p.gf;p.stroke=cur.fill;p.sw=J.sw*Math.sqrt(Math.abs(M2[0]*M2[3]-M2[1]*M2[2]));p.closed=/z\s*$/i.test(J.d);if(cur.fop*cur.fca*cur.op<1)p.so=cur.fop*cur.fca*cur.op;if(cur.fref){const gg=gradFromSvg(gmap,css,cur.fref,M2,bounds(p));if(gg)p.gs=gg}for(const k of['join','cap','nb','na','c0','c1'])if(J[k]!==undefined)p[k]=J[k];turnBr(p,{...p},M2)}
-   if(ps.length===1&&prev&&prev._d===J.d&&prev._c===ch3&&prev.stroke==='none'){const z=ps[0];out.pop();for(const q of['stroke','sw','join','cap','so','gs','nb','na','c0','c1'])if(z[q]!==undefined)prev[q]=z[q]}if(ps.length)return}}catch(e){if(e===1)throw e}if(ch.getAttribute('filter'))svgWarn.filt++;
+  const BJ=ch.getAttribute('data-plumita');if(BJ&&tag==='path')try{const J=JSON.parse(BJ);if(typeof J.d==='string'&&fin2(J.sw)&&cur.fill!=='none'){const o0=out.length,prev=out[o0-1],ch3=bare?chain:chainOf(st,ch,M2,chain,dep),ps=add(J.d,M2,{...cur,fill:'#000000',fref:null,fop:1,fca:1,fr:'evenodd',stroke:'none',sw:0},ch3);for(const p of ps){p.fill='none';delete p.fo;delete p.gf;p.stroke=cur.fill;p.sw=J.sw*Math.sqrt(Math.abs(M2[0]*M2[3]-M2[1]*M2[2]));p.closed=/z\s*$/i.test(J.d);if(cur.fop*cur.fca*cur.op<1)p.so=cur.fop*cur.fca*cur.op;if(cur.fref){const gg=gradFromSvg(gmap,css,cur.fref,M2,bounds(p));if(gg)p.gs=gg}for(const k of['join','cap','nb','na','c0','c1'])if(J[k]!==undefined)p[k]=J[k];{const a=cleanVw(J.vw);if(a)p.vw=a}turnBr(p,{...p},M2)}
+   if(ps.length===1&&prev&&prev._d===J.d&&prev._c===ch3&&prev.stroke==='none'){const z=ps[0];out.pop();for(const q of['stroke','sw','join','cap','so','gs','nb','na','c0','c1','vw'])if(z[q]!==undefined)prev[q]=z[q]}if(ps.length)return}}catch(e){if(e===1)throw e}if(ch.getAttribute('filter'))svgWarn.filt++;
   const d=shapeD(ch,tag);
   if(d){/* contorno por dentro o por fuera, como lo escribe Plumita */
    const cp=!bare&&ids[urlId(st['clip-path'])],c1=cp&&cp.localName==='clipPath'&&cp.children.length===1&&cp.children[0].localName==='path'?cp.children[0].getAttribute('d'):null;
@@ -1147,7 +1156,7 @@ $('#psm').onchange=()=>{try{localStorage.setItem('vec-psm',psm)}catch(e){}};
 function endpointAt(pt,tol,except){let best=null;for(const p of doc.paths){if(p===except||p.closed||p.nodes.length<2||!pk(p))continue;
  for(const[end,n]of[['first',p.nodes[0]],['last',p.nodes[p.nodes.length-1]]]){const d=dist(n,pt);if(d<tol&&(!best||d<best.d))best={p,end,d}}}return best}
 function endRings(k){let h='';for(const p of doc.paths){if(p===cur||p.closed||p.nodes.length<2||!pk(p))continue;for(const n of[p.nodes[0],p.nodes[p.nodes.length-1]])h+=`<circle cx="${n.x}" cy="${n.y}" r="${9*k}" fill="none" stroke="#5b8cff" stroke-width="${1.5*k}" stroke-dasharray="${3*k} ${3*k}"/>`}return h}
-function resumePath(ep){const p=ep.p;if(ep.end==='first')p.nodes=revN(p.nodes);cur=p;sel=p;selN=p.nodes.length-1;selH=null;ui();draw();toast('Continuando el trazo')}
+function resumePath(ep){const p=ep.p;if(ep.end==='first')revP(p);cur=p;sel=p;selN=p.nodes.length-1;selH=null;ui();draw();toast('Continuando el trazo')}
 function joinInto(c,ep){const o=ep.p,add=ep.end==='first'?o.nodes:revN(o.nodes);c.nodes=c.nodes.concat(add);doc.paths=doc.paths.filter(x=>x!==o);sel=c;selN=-1;finishCur();toast('Trazos unidos')}
 /* ajuste de curvas de Bézier (Schneider, Graphics Gems) */
 const v2={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,s)=>[a[0]*s,a[1]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1],len:a=>Math.hypot(a[0],a[1]),nrm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]}};
@@ -1184,7 +1193,7 @@ function finishPencil(q,cancel){const raw=q.pts;if(raw.length<3||(cancel&&raw.le
  const p=inheritLine({id:nid++,nodes,closed:close,fill:close?style.fill:'none',stroke:style.stroke,sw:style.sw});symMark(p);doc.paths.push(p);sel=p;selN=-1;msel=[];commit()}
 
 /* ---------- estilos de línea y opacidad (etapa 16) ---------- */
-const LD={join:'round',cap:'round',dash:'solid',align:'center',fo:1,so:1,nb:0,na:40,c0:null,c1:null},LKEYS=Object.keys(LD);
+const LD={join:'round',cap:'round',dash:'solid',align:'center',fo:1,so:1,nb:0,na:40,c0:null,c1:null,vw:null},LKEYS=Object.keys(LD);
 const lv=(p,k)=>p[k]===undefined?LD[k]:p[k];
 function inheritLine(p,src){src=src||style;for(const k of LKEYS)if(src[k]!==undefined&&src[k]!==LD[k])p[k]=src[k];return p}
 function pathMarkup(p,uid){const d=pathD(p),w=p.sw||0,fo=lv(p,'fo'),so=lv(p,'so'),dash=lv(p,'dash'),join=lv(p,'join');let cap=lv(p,'cap'),da='';const u=Math.max(w,1),GF=p.gf?`url(#gf${uid})`:p.fill,GS=p.gs?`url(#gs${uid})`:p.stroke,defs=(p.gf?gradDef(p.gf,'gf'+uid):'')+(p.gs?gradDef(p.gs,'gs'+uid):'');
@@ -1201,7 +1210,7 @@ function pathMarkup(p,uid){const d=pathD(p),w=p.sw||0,fo=lv(p,'fo'),so=lv(p,'so'
 function lineSet(k,v,live){style[k]=v;for(const p of paintT()){if(v===LD[k])delete p[k];else p[k]=v}if(live){draw();return}commit()}
 function syncLineUI(){const t=hasSel()?sel:style;
  document.querySelectorAll('#lnd .seg').forEach(box=>{const v=lv(t,box.dataset.k);box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))});
- brSync();for(const k of['fo','so']){const el=$('#'+k);if(document.activeElement!==el)el.value=Math.round(lv(t,k)*100);$('#'+k+'o').textContent=Math.round(lv(t,k)*100)+'%'}}
+ brSync();vwSync();for(const k of['fo','so']){const el=$('#'+k);if(document.activeElement!==el)el.value=Math.round(lv(t,k)*100);$('#'+k+'o').textContent=Math.round(lv(t,k)*100)+'%'}}
 document.querySelectorAll('#lnd .seg').forEach(box=>box.onclick=e=>{const b=e.target.closest('button');if(b)lineSet(box.dataset.k,b.dataset.v)});
 for(const k of['fo','so']){$('#'+k).oninput=e=>{lineSet(k,+e.target.value/100,true);$('#'+k+'o').textContent=e.target.value+'%'};$('#'+k).onchange=()=>{if(hasSel())commit()}}
 
@@ -1221,18 +1230,18 @@ function flatContour(nodes,closed,step){const n=nodes.length,cnt=closed?n:n-1,se
    for(let j=1;j<m;j++){const t=tangAt(q,j/m);verts.push({p:bzQ(q,j/m),ti:t,to:t,node:false})}}}
  for(const v of verts)v.corner=!!(v.node&&v.ti&&v.to&&v.ti[0]*v.to[0]+v.ti[1]*v.to[1]<.9998);
  return verts}
-function offsetLoop(verts,d,join){const out=[];
- for(const v of verts){const p=v.p;if(Math.abs(d)<1e-9){out.push(p);continue}
+function offsetLoop(verts,d0,join){const out=[];
+ for(const v of verts){const p=v.p,vr=v.r!==undefined,d=vr?d0*v.r:d0;if(Math.abs(d)<1e-9){out.push(p);continue}
   if(v.corner){const t0=v.ti,t1=v.to,A=v2.mul(nlv(t0),d),B=v2.mul(nlv(t1),d),outer=d*crs(t0,t1)<0;
    if(!outer)out.push(v2.add(p,A),v2.add(p,B));
    else if(join==='round'){const del=Math.atan2(crs(A,B),v2.dot(A,B)),st=Math.max(1,Math.ceil(Math.abs(del)/(8*Math.PI/180)));for(let k=0;k<=st;k++){const a=del*k/st,c=Math.cos(a),s=Math.sin(a);out.push([p[0]+A[0]*c-A[1]*s,p[1]+A[0]*s+A[1]*c])}}
    else if(join==='miter'&&1/Math.sqrt((1+v2.dot(t0,t1))/2)<=10){const n0=nlv(t0),n1=nlv(t1);out.push(v2.add(p,v2.mul(v2.add(n0,n1),d/(1+v2.dot(n0,n1)))))}
    else out.push(v2.add(p,A),v2.add(p,B))}
-  else{const t=(v.ti&&v.to)?v2.nrm(v2.add(v.ti,v.to)):(v.to||v.ti);out.push(v2.add(p,v2.mul(nlv(t),d)))}}
+  else{const t=(v.ti&&v.to)?v2.nrm(v2.add(v.ti,v.to)):(v.to||v.ti);if(vr&&v.q&&!v.end)out.push(v2.add(p,v2.add(v2.mul(nlv(t),d*Math.sqrt(1-v.q*v.q)),v2.mul(t,-Math.abs(d)*v.q))));else out.push(v2.add(p,v2.mul(nlv(t),d)))}}
  return out}
-function capPts(p,t,r,type){const n=nlv(t);
+function capPts(p,t,r,type,fi){fi=fi||0;if(r<.01)return[];const n=nlv(t);
  if(type==='square'){const e=v2.mul(t,r);return[v2.add(v2.add(p,v2.mul(n,r)),e),v2.add(v2.sub(p,v2.mul(n,r)),e)]}
- if(type==='round'){const a0=Math.atan2(n[1],n[0]),o=[];for(let k=1;k<12;k++){const a=a0-Math.PI*k/12;o.push([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)])}return o}
+ if(type==='round'){const a0=Math.atan2(n[1],n[0]),o=[];for(let k=1;k<12;k++){const a=a0+fi-(Math.PI+2*fi)*k/12;o.push([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)])}return o}
  return[]}
 function cleanContours(cs){
  const E=[];for(const c of cs){const n=c.length;for(let k=0;k<n;k++){const a=c[k],b=c[(k+1)%n];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])>1e-9)E.push({a,b})}}
@@ -1251,19 +1260,29 @@ function cleanContours(cs){
  const out=new Map();K.forEach((e,i)=>{if(!out.has(e[0]))out.set(e[0],[]);out.get(e[0]).push(i)});
  const used=new Set(),loops=[];
  for(let i=0;i<K.length;i++){if(used.has(i))continue;const loop=[V[K[i][0]]];let cur=i,guard=0;used.add(i);
-  while(guard++<200000){const to=K[cur][1];if(to===K[i][0])break;loop.push(V[to]);const nx=(out.get(to)||[]).find(j=>!used.has(j));if(nx===undefined){loop.length=0;break}used.add(nx);cur=nx}
+  while(guard++<200000){const to=K[cur][1];if(to===K[i][0])break;loop.push(V[to]);const nx=(out.get(to)||[]).find(j=>!used.has(j));if(nx===undefined){/* en puntas muy finas falta un pedacito de borde: se brinca al más cercano */const q=V[to],s0=V[K[i][0]];let bd=.6,z=-1;K.forEach((e,j)=>{if(used.has(j))return;const d=Math.hypot(V[e[0]][0]-q[0],V[e[0]][1]-q[1]);if(d<bd){bd=d;z=j}});if(Math.hypot(s0[0]-q[0],s0[1]-q[1])<=bd+1e-9)break;if(z<0){if(Math.hypot(s0[0]-q[0],s0[1]-q[1])>2)loop.length=0;break}loop.push(V[K[z][0]]);used.add(z);cur=z;continue}used.add(nx);cur=nx}
   if(loop.length>=3)loops.push(loop)}
  return loops}
-function fitSmooth(P,tol,closed){const n=P.length,at=i=>P[((i%n)+n)%n],tan=i=>v2.nrm(v2.sub(at(i+1),at(i-1))),tr=i=>legAng(v2.sub(at(i),at(i-1)),v2.sub(at(i+1),at(i))),
- sf=i=>(!closed&&(i<=0||i>=n-1))?null:tr(i)<3.5e-4,last=closed?n:n-1,cuts=[0];let acc=0;
- for(let i=1;i<last;i++){acc+=tr(i);const a=sf(i-1),b=sf(i);let cut=-1;if(a===false&&b===true)cut=i-1;else if(a===true&&b===false)cut=i;
-  if(cut>cuts[cuts.length-1]&&cut<last){cuts.push(cut);acc=0}else if(acc>=Math.PI/2){cuts.push(i);acc=0}}
- if(!closed)cuts.push(n-1);const m=cuts.length,count=closed?m:m-1,segs=[];
- for(let k=0;k<count;k++){const i=cuts[k],j=closed?cuts[(k+1)%m]:cuts[k+1],ch=[];
-  if(closed){let q=i;for(;;){ch.push(at(q));if(q%n===j%n&&ch.length>1)break;q++;if(ch.length>n+1)break}}else for(let q=i;q<=j;q++)ch.push(P[q]);
-  const lT=(closed||k>0)?tan(i):v2.nrm(v2.sub(ch[1],ch[0])),rT=(closed||k<count-1)?v2.mul(tan(j),-1):v2.nrm(v2.sub(ch[ch.length-2],ch[ch.length-1]));
-  segs.push(...fitCubic(ch,lT,rT,tol*tol))}
- return segs}
+/* ---------- contorno con pocos nodos (etapa 40) ----------
+   Nodos en las esquinas, en los extremos de la curva (arriba, abajo, izquierda, derecha) y donde una recta se vuelve curva; solo se agregan otros si el ajuste se desvía más que tol, y al final se quitan los que sobran. */
+function fit1(ch,lT,rT,e2){if(ch.length===2){const d=v2.len(v2.sub(ch[0],ch[1]))/3;return{b:[ch[0],v2.add(ch[0],v2.mul(lT,d)),v2.add(ch[1],v2.mul(rT,d)),ch[1]],e:0,sp:0}}let u=chordU(ch),b=genBez(ch,u,lT,rT),[e,sp]=bezErr(ch,b,u),B={b,e,sp};for(let i=0;i<14&&B.e>e2;i++){u=reparam(b,ch,u);b=genBez(ch,u,lT,rT);[e,sp]=bezErr(ch,b,u);if(e<B.e*.98)B={b,e,sp};else{if(e<B.e)B={b,e,sp};if(i>3)break}}
+ const L=chordU(ch).length?ch.reduce((t,p,i)=>i?t+v2.len(v2.sub(p,ch[i-1])):0,0):0;if(v2.len(v2.sub(B.b[1],B.b[0]))>L*1.2||v2.len(v2.sub(B.b[2],B.b[3]))>L*1.2)B.e=1e9;return B}
+function fitRun(P,tol,closed){const e2=tol*tol;let n=P.length;const at=i=>P[((i%n)+n)%n],tr=i=>legAng(v2.sub(at(i),at(i-1)),v2.sub(at(i+1),at(i))),inn=i=>closed||(i>0&&i<n-1);
+ /* extremos exactos: se mete el vértice de la parábola que pasa por tres puntos */
+ if(n>4)for(const ax of[1,0]){const Q=[];for(let i=0;i<n;i++){Q.push(P[i]);if(!inn(i))continue;const a=at(i-1),b=P[i],c=at(i+1),d0=b[ax]-a[ax],d1=c[ax]-b[ax];if(d0*d1<0&&tr(i)<.5&&!P[i].X){const t=(d0+d1)/2/(d0-d1),q=[0,1].map(k=>b[k]+(c[k]-a[k])/2*t+(a[k]-2*b[k]+c[k])/2*t*t);q.X=ax+1;Q[Q.length-1]=q}}P=Q}
+ n=P.length;const SF=P.map((_,i)=>inn(i)&&tr(i)<3.5e-4);/* un punto de inflexión no es una recta: hacen falta varios vértices seguidos */for(let i=0;i<n;i++)if(SF[i]&&!(closed&&SF[(i+n-1)%n]&&i===0)&&!(i>0&&SF[i-1])){let l=0;while(l<n&&SF[(i+l)%n]&&(closed||i+l<n))l++;if(l<4)for(let k=0;k<l;k++)SF[(i+k)%n]=false}
+ const st=i=>closed?SF[((i%n)+n)%n]:!!SF[i],A=[];for(let i=0;i<n;i++){if(!inn(i))continue;if(P[i].X&&!(st(i-1)||st(i+1)))A.push({i,x:P[i].X});else if(st(i)!==st(i+1)&&(inn(i+1)||closed)){const k=st(i)?i+1:i;if(inn(k)&&(st(k-1)||st(k+1)||st(k)))A.push({i:((k%n)+n)%n,x:0,s:1})}}
+ const tan=a=>{const t=v2.nrm(v2.sub(at(a.i+1),at(a.i-1)));if(a.x===2)return[Math.sign(t[0])||1,0];if(a.x===1)return[0,Math.sign(t[1])||1];if(a.s){const b=st(a.i-1)||st(a.i-2)?v2.sub(at(a.i),at(a.i-1)):v2.sub(at(a.i+1),at(a.i));return v2.nrm(b)}return t};
+ /* P[i].X vale 2 si es extremo en y (tangente horizontal) y 1 si es en x */
+ A.sort((a,b)=>a.i-b.i);let K=[];for(const a of A){const l=K[K.length-1];if(l&&l.i===a.i){if(a.x)l.x=a.x;continue}if(l&&v2.len(v2.sub(P[l.i],P[a.i]))<tol*4&&!(l.s&&a.s)){if(!l.x&&!l.s)K[K.length-1]=a;continue}K.push({...a})}
+ if(!closed){K=K.filter(a=>v2.len(v2.sub(P[a.i],P[0]))>tol*3&&v2.len(v2.sub(P[a.i],P[n-1]))>tol*3);K=[{i:0,e:1},...K,{i:n-1,e:1}]}else if(K.length<2){const h=K.length?K[0].i:0;K=[{i:h,x:K.length?K[0].x:0},{i:(h+(n>>1))%n,x:0}].sort((a,b)=>a.i-b.i)}
+ const chn=(a,b)=>{const c=[];let q=a;for(;;){c.push(at(q));if(q%n===b%n&&c.length>1)break;q++;if(c.length>n+1)break}return c},end=(c,f)=>{const a=f?c[0]:c[c.length-1],b=f?c[1]:c[c.length-2],d=f?c[2]:c[c.length-3];if(!d||c.length<4)return v2.nrm(v2.sub(b,a));const u=v2.nrm(v2.sub(b,a)),v=v2.nrm(v2.sub(d,b)),g=Math.atan2(crs(u,v),v2.dot(u,v));if(Math.abs(g)>.35)return u;const l1=v2.len(v2.sub(b,a)),l2=v2.len(v2.sub(d,b)),r=-g*l1/(l1+l2),co=Math.cos(r),si=Math.sin(r);return[u[0]*co-u[1]*si,u[0]*si+u[1]*co]},turn=c=>{let t=0;for(let i=1;i<c.length-1;i++)t+=legAng(v2.sub(c[i],c[i-1]),v2.sub(c[i+1],c[i]));return t},isL=c=>{const a=c[0],d=v2.sub(c[c.length-1],a),l=v2.len(d);return l>1e-9&&c.every(p=>Math.abs(crs(d,v2.sub(p,a)))/l<Math.min(.04,tol*.25))},
+ span=(a,b)=>{const c=chn(a.i,b.i);if(isL(c))return{c,b:[c[0],c[0],c[c.length-1],c[c.length-1]],e:0,line:1};const r=fit1(c,a.e?end(c,1):tan(a),b.e?end(c,0):v2.mul(tan(b),-1),e2);return{c,...r}};
+ let S=[];const go=(a,b,d)=>{const r=span(a,b);if(r.e<=e2||r.c.length<=2||d>12){S.push({u:a,v:b,...r});return}const T=turn(r.c);let k=r.sp;if(T>.18){let t=0;for(let i=1;i<r.c.length-1;i++){t+=legAng(v2.sub(r.c[i],r.c[i-1]),v2.sub(r.c[i+1],r.c[i]));if(t>=T/2){k=i;break}}}k=Math.max(1,Math.min(r.c.length-2,k));const m={i:(a.i+k)%n,x:0};go(a,m,d+1);go(m,b,d+1)};
+ const m=K.length;for(let k=0;k<(closed?m:m-1);k++)go(K[k],K[(k+1)%m],0);
+ /* quitar los que sobran: primero los intermedios, luego extremos con poco giro */
+ for(const lv of[0,1])for(let ch=true;ch&&S.length>(closed?2:1);){ch=false;for(let k=closed?0:1;k<S.length&&S.length>(closed?2:1);k++){const p=S[(k+S.length-1)%S.length],q=S[k],a=q.u;if(p===q||p.line&&q.line)continue;if(p.line||q.line)continue;if(lv?!a.x:a.x)continue;const c=[...p.c,...q.c.slice(1)],T=turn(c);if(T>(lv?1:1.75))continue;const r=span(p.u,q.v);if(r.e<=e2*(lv?.6:1)){S.splice(k,1);S[k>0?k-1:S.length-1]={u:p.u,v:q.v,...r};ch=true;k--;if(k<0)k=0}}}
+ return S.map(x=>x.b)}
 function tidyNodes(nodes){let ns=nodes.map(n=>({x:n.x,y:n.y,i:[...n.i],o:[...n.o],s:n.s})),ch=true;const z=a=>Math.hypot(a[0],a[1])<1e-6;
  while(ch&&ns.length>3){ch=false;
   for(let k=0;k<ns.length;k++){const a=ns[(k+ns.length-1)%ns.length],b=ns[k];
@@ -1276,8 +1295,8 @@ function tidyNodes(nodes){let ns=nodes.map(n=>({x:n.x,y:n.y,i:[...n.i],o:[...n.o
 function loopToNodes(L,tol){const P=[];for(const p of L)if(!P.length||v2.len(v2.sub(p,P[P.length-1]))>1e-6)P.push(p);if(P.length>1&&v2.len(v2.sub(P[0],P[P.length-1]))<1e-6)P.pop();const n=P.length;if(n<3)return null;
  const turn=i=>{const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n];return legAng(v2.sub(b,a),v2.sub(c,b))},cs=[];for(let i=0;i<n;i++)if(turn(i)>35*Math.PI/180)cs.push(i);
  let segs=[];
- if(!cs.length)segs=fitSmooth(P,tol,true);
- else for(let k=0;k<cs.length;k++){const i=cs[k],j=cs[(k+1)%cs.length],ch=[];for(let m=i;;m=(m+1)%n){ch.push(P[m]);if(m===j&&ch.length>1)break;if(ch.length>n+1)break}segs=segs.concat(fitSmooth(ch,tol,false))}
+ if(!cs.length)segs=fitRun(P,tol,true);
+ else for(let k=0;k<cs.length;k++){const i=cs[k],j=cs[(k+1)%cs.length],ch=[];for(let m=i;;m=(m+1)%n){ch.push(P[m]);if(m===j&&ch.length>1)break;if(ch.length>n+1)break}segs=segs.concat(fitRun(ch,tol,false))}
  if(!segs.length||segs.some(s=>s.some(q=>!isFinite(q[0])||!isFinite(q[1]))))segs=P.map((p,i)=>[p,p,P[(i+1)%n],P[(i+1)%n]]);
  return tidyNodes(toNodes(segs))}
 function loopsToShapes(loops,tol){const inf=loops.map(L=>({L,nodes:loopToNodes(L,tol)})).filter(x=>x.nodes);
@@ -1295,11 +1314,12 @@ function strokePolys(p,max){const w=p.sw||0;
  for(let att=0,step=M?3/Math.sqrt(M.r):2;att<4;att++,step*=2){const polys=[];
   for(const c of conts){const verts=flatContour(c.nodes,c.closed,step);let dl=r,dr=-r;
    if(c.closed&&al!=='center'){const q=verts[1]||verts[0],t=q.to||q.ti,leftInt=inPoly(verts.map(v=>v.p),v2.add(q.p,v2.mul(nlv(t),.01*Math.max(1,w)))),intLeft=c.hole?!leftInt:leftInt,wantLeft=(al==='inside')===intLeft;dl=wantLeft?w:0;dr=wantLeft?0:-w}
+   const V=vwOn(p),cut=k=>!c.closed&&(lv(p,k)!=null||cap!=='round');if(V){vwVerts(verts,c.closed,lv(p,'vw'),1,M&&M.A);for(const v of verts)v.q=Math.max(-.96,Math.min(.96,v.q*r));if(al!=='center'&&c.closed)for(const v of verts)v.q=0;verts[0].end=cut('c0');verts[verts.length-1].end=cut('c1')}
    let Lp=offsetLoop(verts,dl,join),Rp=offsetLoop(verts,dr,join);
    if(c.closed)polys.push(Lp,Rp.slice().reverse());
-   else{const e=verts[verts.length-1],s0=verts[0],cd=k=>{const v=lv(p,k);if(v==null)return null;const d=dirA(v);return M?mAp(M.I,d):d};let k0=capPts(s0.p,v2.mul(s0.to,-1),r,cap),k1=capPts(e.p,e.ti,r,cap);
-    const c1=cd('c1'),c0=cd('c0');if(c1){const q=cutEnds(Lp,Rp,e.p,e.ti,c1,w*8);if(q){[Lp,Rp]=q;k1=[]}}
-    if(c0){const q=cutEnds(Lp.slice().reverse(),Rp.slice().reverse(),s0.p,v2.mul(s0.to,-1),c0,w*8);if(q){Lp=q[0].reverse();Rp=q[1].reverse();k0=[]}}
+   else{const e=verts[verts.length-1],s0=verts[0],cd=k=>{const v=lv(p,k);if(v==null)return null;const d=dirA(v);return M?mAp(M.I,d):d};const f0=V?s0.r:1,f1=V?e.r:1;let k0=capPts(s0.p,v2.mul(s0.to,-1),r*f0,cap,V&&!s0.end?Math.asin(Math.max(-.96,Math.min(.96,-s0.q))):0),k1=capPts(e.p,e.ti,r*f1,cap,V&&!e.end?Math.asin(Math.max(-.96,Math.min(.96,e.q))):0);
+    const c1=cd('c1'),c0=cd('c0');if(c1&&f1>.02){const q=cutEnds(Lp,Rp,e.p,e.ti,c1,w*8);if(q){[Lp,Rp]=q;k1=[]}}
+    if(c0&&f0>.02){const q=cutEnds(Lp.slice().reverse(),Rp.slice().reverse(),s0.p,v2.mul(s0.to,-1),c0,w*8);if(q){Lp=q[0].reverse();Rp=q[1].reverse();k0=[]}}
     polys.push([...Lp,...k1,...Rp.slice().reverse(),...k0])}}
   const total=polys.reduce((a,b)=>a+b.length,0);if(total>max&&att<3)continue;
   if(total>9000)return{err:'El trazo es demasiado complejo para convertirlo'};
@@ -1314,11 +1334,50 @@ $('#o2s').onclick=()=>{finishCur();const ts=targets().filter(p=>!p.mt);if(!ts.le
   const i=doc.paths.indexOf(p);if(p.fill!=='none'){p.stroke='none';delete p.gs;for(const k of['join','cap','dash','align','so',...BRK])delete p[k];doc.paths.splice(i+1,0,...outs)}else doc.paths.splice(i,1,...outs);made.push(...outs)}
  setSel(made);commit();toast('Contorno convertido en forma')};
 
+/* ---------- grosor variable (etapa 41) ----------
+   p.vw = [[u,f],…]: u = lugar a lo largo del trazo (0–1), f = cuántas veces el grosor sw. Las listas nunca se modifican, se reemplazan. */
+const vwOn=p=>Array.isArray(lv(p,'vw'))&&lv(p,'vw').length>1;
+function cleanVw(a){if(!Array.isArray(a)||a.length<2||a.length>40||!a.every(q=>Array.isArray(q)&&q.length===2&&q.every(fin2)))return null;const r=a.map(q=>[Math.max(0,Math.min(1,q[0])),Math.max(0,Math.min(6,q[1]))]).sort((x,y)=>x[0]-y[0]).filter((q,i,A)=>!i||q[0]-A[i-1][0]>1e-4);if(r.length<2)return null;r[0][0]=0;r[r.length-1][0]=1;return r}
+/* curva suave que pasa por los puntos sin rebasarlos (cúbica monótona) */
+function vwFn(a,closed){let X=a.map(q=>q[0]),Y=a.map(q=>q[1]);if(closed){X=X.slice(0,-1);Y=Y.slice(0,-1);const n=X.length;if(n<2){const c=Y[0];return()=>c}X=[X[n-1]-1,...X,X[0]+1,X[1]+1];Y=[Y[n-1],...Y,Y[0],Y[1]]}const n=X.length,h=[],d=[],m=[];for(let i=0;i<n-1;i++){h.push(X[i+1]-X[i]);d.push((Y[i+1]-Y[i])/h[i])}m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:3*(h[i-1]+h[i])/((2*h[i]+h[i-1])/d[i-1]+(h[i]+2*h[i-1])/d[i]);
+ return u=>{let i=0;while(i<n-2&&u>X[i+1])i++;const t=(u-X[i])/h[i],q=1-t;return Math.max(0,Y[i]*q*q*(1+2*t)+m[i]*h[i]*q*q*t+Y[i+1]*t*t*(3-2*t)-m[i+1]*h[i]*t*t*q)}}
+/* a cada vértice del contorno le pone su radio v.r y qué tan rápido cambia v.q; largo medido en el documento */
+function vwVerts(V,closed,a,r,A){const f=vwFn(a,closed),P=A?V.map(v=>mAp(A,v.p)):V.map(v=>v.p),S=[0],D=[0],n=V.length,ds=(X,i,j)=>Math.hypot(X[i][0]-X[j][0],X[i][1]-X[j][1]),Q=V.map(v=>v.p);for(let i=1;i<n;i++){S.push(S[i-1]+ds(P,i,i-1));D.push(D[i-1]+ds(Q,i,i-1))}const T=S[n-1]+(closed?ds(P,0,n-1):0)||1,TD=D[n-1]+(closed?ds(Q,0,n-1):0);V.forEach((v,i)=>v.r=r*f(S[i]/T));V.forEach((v,i)=>{let j=i-1,k=i+1,a=0;if(closed){if(j<0){j=n-1;a=TD}if(k>=n){k=0;a=TD}}else{j=Math.max(0,j);k=Math.min(n-1,k)}const l=D[k]-D[j]+a;v.q=l>1e-6?Math.max(-.96,Math.min(.96,(V[k].r-V[j].r)/l)):0})}
+/* a lo largo del trazo: posición, tangente y lugar u; W opcional lleva cada punto a otro espacio */
+function vwRun(nodes,closed,W,per){const S=segsN(nodes,closed),R=[];S.forEach(([a,b],i)=>{const q=segPts(a,b),k=per||24;for(let j=i?1:0;j<=k;j++)R.push({p:bzQ(q,j/k),t:tangAt(q,j/k)})});let l=0,prev=null;for(const r of R){r.w=W?W(r.p[0],r.p[1]):r.p;if(prev)l+=Math.hypot(r.w[0]-prev[0],r.w[1]-prev[1]);r.s=l;prev=r.w}for(const r of R)r.u=l?r.s/l:0;return R}
+const vwAt=(R,u)=>{let i=0;while(i<R.length-2&&R[i+1].u<u)i++;const a=R[i],b=R[i+1],k=(u-a.u)/((b.u-a.u)||1);return{p:[a.p[0]+(b.p[0]-a.p[0])*k,a.p[1]+(b.p[1]-a.p[1])*k],t:k<.5?a.t:b.t,i:i+k}},r4=v=>Math.round(v*1e4)/1e4;
+/* con lente: el grosor cambia a lo largo del trazo según la distancia. dir 1 = de recto a deformado, −1 = de regreso */
+function vwEsc(nodes,closed,vw,M,c,dir){const A=vwRun(nodes,closed),B=vwRun(nodes,closed,M.W),k0=M.esc(c),K=[0,1,2,3,4,5,6].map(i=>i/6),kk=K.map(u=>M.esc(vwAt(A,u).p)/k0);if(dir>0){if(Math.max(...kk)-Math.min(...kk)<.05)return vw;const f=vw?vwFn(vw,closed):()=>1,U=[...new Set([...K,...(vw||[]).map(q=>q[0])])].sort((a,b)=>a-b).filter((u,i,a)=>!i||u-a[i-1]>.02||u===1);return cleanVw(U.map(u=>{const z=vwAt(A,u),i=Math.floor(z.i),t=z.i-i,b=B[i].u+((B[i+1]||B[i]).u-B[i].u)*t;return[r4(b),r4(f(u)*M.esc(z.p)/k0)]}))}
+ if(Math.max(...kk)-Math.min(...kk)<.05)return vw;return cleanVw(vw.map(q=>{let i=0;while(i<B.length-2&&B[i+1].u<q[0])i++;const t=(q[0]-B[i].u)/((B[i+1].u-B[i].u)||1),u=A[i].u+(A[i+1].u-A[i].u)*t;return[r4(u),r4(q[1]*k0/M.esc(vwAt(A,u).p))]}))}
+const vwRev=a=>a.map(q=>[r4(1-q[0]),q[1]]).reverse();
+/* voltea el sentido de un trazo sin cambiar cómo se ve */
+function revP(p){p.nodes=revN(p.nodes);if(p.vw)p.vw=vwRev(p.vw);const a=p.c0,b=p.c1;if(b!=null)p.c0=b;else delete p.c0;if(a!=null)p.c1=a;else delete p.c1}
+/* perfiles */
+const VWP={par:['Parejo',null],fin:['Punta al final',[[0,1],[.55,.85],[1,0]]],dos:['Punta en los dos lados',[[0,0],[.5,1],[1,0]]],pan:['Panza en medio',[[0,.35],[.5,1.3],[1,.35]]],got:['Gota',[[0,0],[.78,1.3],[1,1]]],cin:['Cintura',[[0,1.25],[.5,.4],[1,1.25]]]};
+const vwIs=(a,b)=>JSON.stringify(a)===JSON.stringify(b)||(!!a&&!!b&&JSON.stringify(a)===JSON.stringify(vwRev(b)));
+$('#vwp').innerHTML=Object.keys(VWP).map(k=>{const f=VWP[k][1]?vwFn(VWP[k][1]):()=>.7,P=[];for(let i=0;i<=16;i++)P.push([3+i*1.7,9-f(i/16)*5]);for(let i=16;i>=0;i--)P.push([3+i*1.7,9+f(i/16)*5]);return`<button data-v="${k}" title="${VWP[k][0]}" aria-label="${VWP[k][0]}"><svg viewBox="0 0 33 18"><path d="M${P.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}Z" fill="currentColor"/></svg></button>`}).join('');
+$('#vwp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=VWP[b.dataset.v][1],big=Math.round(Math.max(24,doc.w/30));style.vw=v;for(const p of brT()){if(v){p.vw=v;delete p.dash;if(p.sw<12&&p.sw>0)p.sw=big}else delete p.vw}if(v&&!hasSel()&&style.sw<12)style.sw=big;commit();toast(VWP[b.dataset.v][0]+(v&&hasSel()&&!b.dataset.t?(tool==='direct'?' · jala los puntos verdes para ajustarlo':' · con Nodos lo ajustas a mano'):''))};
+$('#vwrv').onclick=()=>{const T=brT().filter(p=>p.vw);if(style.vw)style.vw=vwRev(style.vw);for(const p of T)p.vw=vwRev(p.vw);commit()};
+$('#vwad').onclick=()=>{for(const p of brT().filter(p=>p.vw)){const a=p.vw;let b=0;for(let i=1;i<a.length-1;i++)if(a[i+1][0]-a[i][0]>a[b+1][0]-a[b][0]+1e-6)b=i;const u=r4((a[b][0]+a[b+1][0])/2);p.vw=[...a.slice(0,b+1),[u,r4(vwFn(a,p.closed)(u))],...a.slice(b+1)]}commit()};
+function vwSync(){const t=hasSel()?sel:style,a=vwOn(t)?lv(t,'vw'):null;document.querySelectorAll('#vwp button').forEach(b=>b.classList.toggle('on',vwIs(a,VWP[b.dataset.v][1])));$('#vwbox').hidden=!a;$('#vwad').disabled=!hasSel()}
+/* puntos en el lienzo */
+const vwEd=()=>tool==='direct'&&!cur&&!mnOn()&&hasSel()&&targets().length===1&&!sel.mt&&isBrush(sel)&&vwOn(sel);
+function vwKnobs(p,k){const a=p.vw||lv(p,'vw'),R=vwRun(p.nodes,p.closed),f=vwFn(a,p.closed),M=nibM(p),L=p.closed?a.slice(0,-1):a;let sg=0;R.forEach((r,i)=>{if(i)sg+=r.t[0]*(r.u-R[i-1].u)});sg=Math.abs(sg)<.05?1:Math.sign(sg);const mk=(u,i)=>{const z=vwAt(R,u),n=v2.mul([-z.t[1],z.t[0]],sg),e=M?Math.hypot(M.A[0]*n[0]+M.A[1]*n[1],M.A[2]*n[0]+M.A[3]*n[1]):1,h=p.sw/2*f(u)*e;return{i,u,p:z.p,n,e,h,q:v2.add(z.p,v2.mul(n,h+17*k))}},K=L.map((q,i)=>mk(q[0],i));for(let i=0;i<a.length-1;i++)if(a[i+1][0]-a[i][0]>.09)K.push({...mk((a[i][0]+a[i+1][0])/2,i),add:true});return K}
+function vwMk(k){if(!vwEd())return'';const f=v=>v.toFixed(1),c='#12a594';return'<g pointer-events="none">'+vwKnobs(sel,k).map(z=>{const o=v2.sub(z.p,v2.mul(z.n,z.h));return z.add?`<circle cx="${f(z.q[0])}" cy="${f(z.q[1])}" r="${4.5*k}" fill="#fff" stroke="${c}" stroke-opacity=".7" stroke-width="${1.6*k}"/>`:`<path d="M${f(o[0])} ${f(o[1])}L${f(z.q[0])} ${f(z.q[1])}" stroke="#fff" stroke-width="${3*k}" stroke-opacity=".7"/><path d="M${f(o[0])} ${f(o[1])}L${f(z.q[0])} ${f(z.q[1])}" stroke="${c}" stroke-width="${1.5*k}"/><rect x="${f(z.q[0]-6.5*k)}" y="${f(z.q[1]-6.5*k)}" width="${13*k}" height="${13*k}" transform="rotate(45 ${f(z.q[0])} ${f(z.q[1])})" fill="${c}" stroke="#fff" stroke-width="${1.8*k}"/>`}).join('')+'</g>'}
+let vwTap={t:0,i:-1,id:0};
+function vwHit(pt,tol){if(!vwEd())return false;let b=null,bd=tol;for(const z of vwKnobs(sel,1/view.s)){const d=Math.hypot(pt.x-z.q[0],pt.y-z.q[1])*(z.add?1.25:1);if(d<bd){bd=d;b=z}}if(!b)return false;g={t:'vw',z:b,p:sel,p0:pt,a:sel.vw||lv(sel,'vw'),R:vwRun(sel.nodes,sel.closed),m:false};return true}
+function vwDrag(pt){const z=g.z,p=g.p,d=[pt.x-g.p0.x,pt.y-g.p0.y];if(!g.m&&Math.hypot(...d)*view.s<5)return;g.m=true;let a=g.a.map(q=>[...q]),i=z.i;if(z.add){a.splice(i+1,0,[r4(z.u),1]);i++}const last=a.length-1,end=!p.closed&&(i===0||i===last)||p.closed&&i===0;let u=z.u;
+ /* a lo largo: se corre entre sus vecinos; hacia afuera o adentro: engorda o adelgaza */
+ if(!end){const w=[z.p[0]+d[0],z.p[1]+d[1]],al=v2.dot(d,[z.n[1],-z.n[0]]);if(Math.abs(al)*view.s>8){let bd=1e18;for(const r of g.R){if(Math.abs(r.u-z.u)>.5)continue;const e=Math.hypot(r.p[0]-w[0],r.p[1]-w[1]);if(e<bd){bd=e;u=r.u}}u=Math.max(a[i-1][0]+.03,Math.min(a[i+1][0]-.03,u))}}
+ let n=z.n;if(u!==z.u){const t=vwAt(g.R,u),s=v2.dot([-t.t[1],t.t[0]],z.n)<0?-1:1;n=v2.mul([-t.t[1],t.t[0]],s);const q=v2.sub([pt.x,pt.y],t.p),o=v2.dot(v2.sub(z.q,z.p),z.n)-z.h;a[i]=[r4(u),r4(Math.max(0,Math.min(6,(v2.dot(q,n)-o)/(p.sw/2*z.e))))]}else a[i]=[r4(u),r4(Math.max(0,Math.min(6,(z.h+v2.dot(d,n))/(p.sw/2*z.e))))];
+ if(a[i][1]<.03)a[i][1]=0;if(p.closed&&i===0)a[last]=[1,a[0][1]];p.vw=a}
+function vwUp(q){if(q.m){vwTap.i=-1;commit();return}const z=q.z,n=performance.now(),mid=!z.add&&z.i>0&&z.i<q.a.length-1;if(mid&&vwTap.i===z.i&&vwTap.id===q.p.id&&n-vwTap.t<450&&q.a.length>2){q.p.vw=q.a.filter((_,i)=>i!==z.i);vwTap.i=-1;commit();toast('Punto quitado');return}vwTap={t:n,i:z.add?-1:z.i,id:q.p.id};ui();draw();if(mid)toast('Jálalo para engordar o adelgazar. Dos toques seguidos lo quitan')}
+
 /* ---------- pluma ancha y corte de puntas (etapa 34) ----------
    nb = contraste 0–95 (0 = trazo parejo), na = ángulo de la plumilla, c0/c1 = ángulo del corte al inicio y al final (null = sin corte). Ángulos del documento, como en las guías.
    La plumilla es una elipse: en un espacio estirado se vuelve círculo, ahí se calcula el contorno de siempre y se regresa. Todo es un solo contorno con relleno nonzero. */
-const BRK=['nb','na','c0','c1'];
-const isBrush=p=>p.stroke!=='none'&&(p.sw||0)>0&&p.nodes.length>1&&lv(p,'dash')==='solid'&&(lv(p,'nb')>0||(!p.closed&&(lv(p,'c0')!=null||lv(p,'c1')!=null)));
+const BRK=['nb','na','c0','c1','vw'];
+const isBrush=p=>p.stroke!=='none'&&(p.sw||0)>0&&p.nodes.length>1&&lv(p,'dash')==='solid'&&(lv(p,'nb')>0||vwOn(p)||(!p.closed&&(lv(p,'c0')!=null||lv(p,'c1')!=null)));
 const dirA=a=>{a=a*Math.PI/180;return[Math.cos(a),-Math.sin(a)]},angD=d=>gdNorm(-Math.atan2(d[1],d[0])*180/Math.PI),turnA=(a,m)=>{const d=dirA(a);return +angD([m[0]*d[0]+m[2]*d[1],m[1]*d[0]+m[3]*d[1]]).toFixed(3)};
 function turnBr(p,o,m){for(const k of['na','c0','c1']){const v=k==='na'?(o.nb>0?lv(o,'na'):o.na):o[k];if(v!=null)p[k]=turnA(v,m)}}
 /* matriz de la plumilla y su inversa */
@@ -1334,7 +1393,7 @@ function brushRaw(p){const key=[pathD(p),p.sw,p.closed,...['join','cap','align',
  o.b=o.polys.length?{x0,y0,x1,y1}:null;o.d=o.polys.map(P=>'M'+P.map(q=>+q[0].toFixed(2)+' '+ +q[1].toFixed(2)).join('L')+'Z').join('');brC.set(p,o);return o}
 /* formas limpias, con pocos nodos, para exportar o convertir */
 function brushShapes(p){const h=brushRaw(p);if(h.fit)return h.fit;const r=strokeOutline(p);if(r.err)return h.fit=[];return h.fit=outlineShapes(r.loops,p)}
-function outlineShapes(loops,p){const tol=isBrush(p)?Math.max(.12,Math.min(.4,p.sw*.008)):Math.max(.15,Math.min(1,(p.sw||0)*.02)),A=loops.reduce((t,L)=>t+area(L),0),S=loopsToShapes(loops,tol),ar=n=>area(polyOf(segsOf(n))),B=S.reduce((t,s)=>t+Math.abs(ar(s.nodes))-s.holes.reduce((u,h)=>u+Math.abs(ar(h)),0),0);
+function outlineShapes(loops,p){const tol=isBrush(p)?Math.max(.12,Math.min(.4,p.sw*.008)):Math.max(.15,Math.min(.6,(p.sw||0)*.02)),A=loops.reduce((t,L)=>t+area(L),0),S=loopsToShapes(loops,tol),ar=n=>area(polyOf(segsOf(n))),B=S.reduce((t,s)=>t+Math.abs(ar(s.nodes))-s.holes.reduce((u,h)=>u+Math.abs(ar(h)),0),0);
  /* si el ajuste de curvas se desvió, mejor los puntos exactos */
  if(S.length&&Math.abs(B-Math.abs(A))<=Math.max(2,Math.abs(A)*.012))return S;const nn=L=>L.map(q=>({x:q[0],y:q[1],i:[0,0],o:[0,0],s:false})),T=loops.filter(L=>Math.abs(area(L))>.5),dep=T.map((a,i)=>T.reduce((d,b,j)=>j!==i&&inPoly(b,a[0])?d+1:d,0)),out=[];T.forEach((L,i)=>{if(dep[i]%2===0)out.push({nodes:nn(L),holes:[],L})});T.forEach((L,i)=>{if(dep[i]%2){const c=out.filter(s=>inPoly(s.L,L[0])).sort((a,b)=>Math.abs(area(a.L))-Math.abs(area(b.L)))[0];if(c)c.holes.push(nn(L))}});return out}
 let expM=false;
@@ -1518,7 +1577,7 @@ function syncSym(){const masters=doc.paths.filter(p=>p.sm);if(!masters.length&&!
  if(dirty)doc.paths=keep;const add=[];
  for(const m of masters)T.forEach((L,i)=>{const k=i+1,key=m.id+':'+k;let cp=copies.get(key);if(!cp){cp={id:nid++,nodes:[],closed:m.closed,fill:m.fill,stroke:m.stroke,sw:m.sw,sf:m.id,sc:k,ly:m.ly};add.push([m,cp]);copies.set(key,cp)}
   cp.nodes=m.nodes.map(n=>tn(n,c,L));if(m.holes)cp.holes=m.holes.map(h=>h.map(n=>tn(n,c,L)));else delete cp.holes;
-  for(const k2 of['closed','fill','stroke','sw','join','cap','dash','align','fo','so','ly','hid','lk','mt','mn','nb']){if(m[k2]===undefined)delete cp[k2];else cp[k2]=m[k2]}if(m.gid)cp.mg=m.gid;else delete cp.mg;for(const k2 of['na','c0','c1'])delete cp[k2];turnBr(cp,m,[L[0],L[2],L[1],L[3],0,0]);{const mm=[L[0],L[2],L[1],L[3],c[0]-L[0]*c[0]-L[1]*c[1],c[1]-L[2]*c[0]-L[3]*c[1]];for(const gk of['gf','gs']){if(m[gk])cp[gk]=gxf(m[gk],mm);else delete cp[gk]}}});
+  for(const k2 of['closed','fill','stroke','sw','join','cap','dash','align','fo','so','ly','hid','lk','mt','mn','nb','vw']){if(m[k2]===undefined)delete cp[k2];else cp[k2]=m[k2]}if(m.gid)cp.mg=m.gid;else delete cp.mg;for(const k2 of['na','c0','c1'])delete cp[k2];turnBr(cp,m,[L[0],L[2],L[1],L[3],0,0]);{const mm=[L[0],L[2],L[1],L[3],c[0]-L[0]*c[0]-L[1]*c[1],c[1]-L[2]*c[0]-L[3]*c[1]];for(const gk of['gf','gs']){if(m[gk])cp[gk]=gxf(m[gk],mm);else delete cp[gk]}}});
  for(const[m,cp]of add)doc.paths.splice(doc.paths.indexOf(m)+1,0,cp)}
 function refresh(){fixMasks();normLy();syncSym();normLy()}
 function symMark(p){if(doc.sym&&doc.sym.on&&p&&p.sc===undefined)p.sm=true}
@@ -1809,7 +1868,7 @@ function syncMn(){const on=mnOn()&&!pv&&!styOpen&&!layOpen&&!gdpOpen&&!ltEd&&!gd
 let ltEd=false,ltG=null,ltPair=0;
 const ltOn=()=>!!(doc.lt&&doc.lt.on),ltSnap=()=>ltOn()&&doc.lt.snap,ltTan=()=>Math.tan(doc.lt.ang*Math.PI/180),snapOn=()=>grid.snap||ltSnap()||gdN();
 function cleanLt(o){if(!o||!Array.isArray(o.ws)||!o.ws.length||![o.x,o.y,o.asc,o.xh,o.desc].every(fin2))return null;const c=(v,a,b)=>Math.max(a,Math.min(b,v)),ws=o.ws.slice(0,12).map(v=>fin2(v)?c(v,4,8000):100),asc=c(o.asc,4,8000);
- return{on:!!o.on,snap:o.snap!==false,fol:o.fol==='a'?'a':o.fol!==false,x:o.x,y:o.y,asc,xh:c(o.xh,2,asc),desc:c(o.desc,0,8000),ang:c(fin2(o.ang)?o.ang:0,-45,45),ws,ks:ws.map((_,i)=>Array.isArray(o.ks)&&fin2(o.ks[i])?c(o.ks[i],-4000,4000):0),...(cleanCv(o.cv)?{cv:cleanCv(o.cv)}:{})}}
+ return{on:!!o.on,snap:o.snap!==false,fol:o.fol==='a'?'a':o.fol!==false,x:o.x,y:o.y,asc,xh:c(o.xh,2,asc),desc:c(o.desc,0,8000),ang:c(fin2(o.ang)?o.ang:0,-45,45),ws,ks:ws.map((_,i)=>Array.isArray(o.ks)&&fin2(o.ks[i])?c(o.ks[i],-4000,4000):0),...(cleanCv(o.cv)?{cv:cleanCv(o.cv)}:{}),...(cleanLn(o.ln)?{ln:cleanLn(o.ln)}:{})}}
 function ltNew(){const n=4,w=Math.min(doc.w*.8/(n+.12*(n-1)),doc.h*.75/1.95),k=w*.12,tot=n*w+(n-1)*k,asc=w*1.5,desc=w*.45,R=Math.round;return{on:true,snap:true,fol:true,x:R((doc.w-tot)/2),y:R((doc.h+asc-desc)/2),asc:R(asc),xh:R(w),desc:R(desc),ang:0,ws:Array(n).fill(R(w)),ks:Array(n).fill(R(k))}}
 function ltStarts(){const L=doc.lt,r=[];let x=L.x;L.ws.forEach((w,i)=>{r.push(x);x+=w+L.ks[i]});return r}
 const ltEnd=()=>{const s=ltStarts(),i=s.length-1;return s[i]+doc.lt.ws[i]},ltYs=()=>{const L=doc.lt;return[L.y,L.y-L.xh,L.y-L.asc,L.y+L.desc]},ltX=(X,y)=>X+(doc.lt.y-y)*ltTan();
@@ -1831,10 +1890,10 @@ function ltGuides(k,under){if(ltBent())return ltGuidesB(k,under);const L=doc.lt,
  let h='<g fill="none" pointer-events="none">';s.forEach((X,i)=>{const X2=X+L.ws[i],P=`M${ltX(X,a)} ${a}L${ltX(X2,a)} ${a}L${ltX(X2,d)} ${d}L${ltX(X,d)} ${d}Z`,m=X+L.ws[i]/2;h+=under?`<path d="${P}" fill="#12a594" fill-opacity=".07"/>`:`<path d="${P}" stroke="#12a594" stroke-opacity=".65" stroke-width="${k}"/><path d="M${ltX(m,a)} ${a}L${ltX(m,d)} ${d}" stroke="#12a594" stroke-opacity=".35" stroke-width="${k}" stroke-dasharray="${3*k} ${5*k}"/>`});
  return under?h+'</g>':h+ln(a,'#12a594',1)+ln(x,'#e5484d',1,1)+ln(b,'#e5484d',1.8)+ln(d,'#12a594',1)+'</g>'}
 function ltHandles0(k){const L=doc.lt,[b,x,a,d]=ltYs(),s=ltStarts(),o=24*k,r=[];for(const[t,y]of[['asc',a],['xh',x],['y',b],['desc',d]])r.push({t,x:ltX(L.x,y)-o*.8,y});s.forEach((X,i)=>{r.push({t:'w',i,x:ltX(X+L.ws[i],d),y:d+o});if(i)r.push({t:'k',i:i-1,x:ltX(X-L.ks[i-1]/2,a),y:a-o})});r.push({t:'ang',x:ltX(ltEnd(),a),y:a-o});return r}
-function ltHandlesMk(k){const f=v=>+v.toFixed(2);return'<g pointer-events="none">'+ltHandles(k).map(h=>{const c={k:'#a06bd8',ang:'#f5a524',cv:'#3b82f6',y:'#e5484d',xh:'#e5484d'}[h.t]||'#12a594',R=9*k,y0=h.y;let s=h.t==='k'?`<path d="M${f(h.x)} ${f(y0+R)}v${10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:h.t==='w'?`<path d="M${f(h.x)} ${f(y0-R)}v${-10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:'';s+=`<circle cx="${f(h.x)}" cy="${f(y0)}" r="${R}" fill="#fff" stroke="${c}" stroke-width="${2.4*k}"/>`;const q=3.6*k,[X,Y]=[f(h.x),f(y0)];
-  s+=`<path fill="none" stroke="${c}" stroke-width="${1.7*k}" stroke-linecap="round" stroke-linejoin="round" d="${h.t==='ang'?`M${X-q} ${Y+q}L${X+q} ${Y-q}`:h.t==='k'||h.t==='w'?`M${X-q} ${Y}h${2*q}M${X-q*.3} ${Y-q*.7}l${-q*.7} ${q*.7}l${q*.7} ${q*.7}M${X+q*.3} ${Y-q*.7}l${q*.7} ${q*.7}l${-q*.7} ${q*.7}`:`M${X} ${Y-q}v${2*q}M${X-q*.7} ${Y-q*.3}l${q*.7} ${-q*.7}l${q*.7} ${q*.7}M${X-q*.7} ${Y+q*.3}l${q*.7} ${q*.7}l${q*.7} ${-q*.7}`}"/>`;return h.r?`<g transform="rotate(${f(h.r)} ${f(h.x)} ${f(h.y)})">${s}</g>`:s}).join('')+'</g>'}
+function ltHandlesMk(k){const f=v=>+v.toFixed(2);return'<g pointer-events="none">'+ltHandles(k).map(h=>{const c={k:'#a06bd8',ang:'#f5a524',cv:'#3b82f6',lc:'#ec4899',lk:'#ec4899',lq:'#ec4899',y:'#e5484d',xh:'#e5484d'}[h.t]||'#12a594',R=9*k,y0=h.y;let s=h.t==='k'?`<path d="M${f(h.x)} ${f(y0+R)}v${10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:h.t==='w'?`<path d="M${f(h.x)} ${f(y0-R)}v${-10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:'';s+=`<circle cx="${f(h.x)}" cy="${f(y0)}" r="${R}" fill="#fff" stroke="${c}" stroke-width="${2.4*k}"/>`;const q=3.6*k,[X,Y]=[f(h.x),f(y0)];
+  s+=`<path fill="none" stroke="${c}" stroke-width="${1.7*k}" stroke-linecap="round" stroke-linejoin="round" d="${h.t==='ang'?`M${X-q} ${Y+q}L${X+q} ${Y-q}`:h.t==='lc'||h.t==='lq'?`M${X-q} ${Y}h${2*q}M${X} ${Y-q}v${2*q}`:h.t==='k'||h.t==='w'?`M${X-q} ${Y}h${2*q}M${X-q*.3} ${Y-q*.7}l${-q*.7} ${q*.7}l${q*.7} ${q*.7}M${X+q*.3} ${Y-q*.7}l${q*.7} ${q*.7}l${-q*.7} ${q*.7}`:`M${X} ${Y-q}v${2*q}M${X-q*.7} ${Y-q*.3}l${q*.7} ${-q*.7}l${q*.7} ${q*.7}M${X-q*.7} ${Y+q*.3}l${q*.7} ${q*.7}l${q*.7} ${-q*.7}`}"/>`;return h.r?`<g transform="rotate(${f(h.r)} ${f(h.x)} ${f(h.y)})">${s}</g>`:s}).join('')+'</g>'}
 function ltDown(pt){const k=1/view.s;let b=null,bd=tolPx*1.25*k;for(const h of ltHandles(k)){const d=Math.hypot(pt.x-h.x,pt.y-h.y);if(d<bd){bd=d;b=h}}const L=doc.lt;g={t:'lt',h:b||{t:'mv'},p0:pt,L0:JSON.parse(JSON.stringify(L)),M0:ltBent()?ltMap():null,m:false};if(b&&(b.t==='w'||b.t==='k'))ltBegin()}
-function ltDrag0(pt){if(g.h.t==='cv'){g.m=true;cvDrag(pt);return}let P0=g.p0;if(g.M0&&g.h.t!=='mv'){const F=q=>{const a=g.M0.inv(q.x,q.y);return{x:a[0],y:a[1]}};P0=F(P0);pt=F(pt)}const L=doc.lt,o=g.L0,h=g.h,dx=pt.x-P0.x,dy=pt.y-P0.y,R=Math.round;g.m=true;const G=v=>grid.snap?R(v/grid.size)*grid.size:R(v);
+function ltDrag0(pt){if(g.h.t==='cv'){g.m=true;cvDrag(pt);return}if(g.h.t[0]==='l'){g.m=true;lnDrag(pt);return}let P0=g.p0;if(g.M0&&g.h.t!=='mv'){const F=q=>{const a=g.M0.inv(q.x,q.y);return{x:a[0],y:a[1]}};P0=F(P0);pt=F(pt)}const L=doc.lt,o=g.L0,h=g.h,dx=pt.x-P0.x,dy=pt.y-P0.y,R=Math.round;g.m=true;const G=v=>grid.snap?R(v/grid.size)*grid.size:R(v);
  if(h.t==='mv'){L.x=G(o.x+dx);L.y=G(o.y+dy)}
  else if(h.t==='y'){const n=G(o.y+dy);L.y=Math.max(o.y-o.asc+4,n);const m=L.y-o.y;L.asc=o.asc+m;L.xh=Math.max(2,Math.min(L.asc,o.xh+m));L.desc=Math.max(0,o.desc-m)}
  else if(h.t==='asc'){L.asc=Math.max(4,L.xh,R(o.asc-dy))}else if(h.t==='xh')L.xh=Math.max(2,Math.min(L.asc,R(o.xh-dy)));else if(h.t==='desc')L.desc=Math.max(0,R(o.desc+dy));
@@ -1941,14 +2000,44 @@ function inspPaths(rec,L){const{f,res:R0,gro:w}=rec,n=L?L.ws.length:rec.n,U=L?L.
     if(f==='geo')out.push({nodes:fitNodes(pts),closed:false,fill:'none',stroke:col,sw:w,cap:L?'square':'butt',join:'miter',g});
     else out.push({nodes:fitNodes(pts),closed:false,fill:'none',stroke:col,sw:w*1.24,nb:92,na:rec.pl,g})}}
   x+=cw+w*.6+rec.esp}
- if(L){for(const p of out){xformPath(p,cloneP(p),[U,0,0,U,L.x,L.y-L.asc]);p.sw*=U}if(L.cv&&ltBent()){const G={};for(const p of out)(G[p.g]=G[p.g]||[]).push(p);for(const k in G){const c=midB(G[k]);for(const p of G[k])flPut(p,flRaw(p),L,c)}}return{fit:true,paths:out}}
+ if(L){for(const p of out){xformPath(p,cloneP(p),[U,0,0,U,L.x,L.y-L.asc]);p.sw*=U}if(bentL(L)){const G={};for(const p of out)(G[p.g]=G[p.g]||[]).push(p);for(const k in G){const c=midB(G[k]);for(const p of G[k])flPut(p,flRaw(p),L,c)}}return{fit:true,paths:out}}
  const b=unionRaw(out,p=>{if(isBrush(p)&&brushRaw(p).b)return{...brushRaw(p).b};const q=bounds(p),e=p.sw/2;return{x0:q.x0-e,y0:q.y0-e,x1:q.x1+e,y1:q.y1+e}});for(const p of out)xformPath(p,cloneP(p),[1,0,0,1,-b.x0,-b.y0]);return{w:b.x1-b.x0,h:b.y1-b.y0,paths:out}}
 const inspMk=(r,u)=>r.paths.map((p,i)=>pathMarkup(p,u+i)).join(''),inspSVG=(rec,u)=>{const r=inspPaths(rec),m=Math.max(r.w,r.h)*.04+2;return`<svg viewBox="${-m} ${-m} ${r.w+2*m} ${r.h+2*m}" aria-hidden="true">${inspMk(r,u)}</svg>`};
+
+/* ---------- lente: ojo de pez y perspectiva (etapa 39) ----------
+   Va después de la base: plano → base curva (ltMap0) → lente. doc.lt.ln = {t:'n'|'p' pez|'q' perspectiva, k:fuerza −.7–1, x,y:centro, q:[4 esquinas corridas: SI,SD,ID,II], d:atajo, a:cuánto, g:'d' grosor con la distancia|'u' parejo}.
+   Centro y esquinas son fracciones de la caja de la retícula, para que la sigan cuando cambia. */
+const lnOn=L=>!!L.ln&&L.ln.t!=='n',cvOn=L=>!!L.cv&&L.cv.t!=='r'&&(L.cv.t!=='tr'||!!L.cv.q),Q0=()=>[[0,0],[0,0],[0,0],[0,0]];
+function cleanLn(o){if(!o||!['n','p','q'].includes(o.t))return null;const f=(v,a,b,d)=>fin2(v)?Math.max(a,Math.min(b,v)):d;let q=Array.isArray(o.q)&&o.q.length===4&&o.q.every(p=>Array.isArray(p)&&p.length===2&&p.every(fin2))?o.q.map(p=>[p[0],p[1]]):Q0();if(!quadOk(q))q=Q0();return{t:o.t,k:f(o.k,-.7,1,.6),x:f(o.x,-.3,1.3,.5),y:f(o.y,-.3,1.3,.5),q,d:['l','r','u','d'].includes(o.d)?o.d:'',a:f(o.a,0,85,50),g:o.g==='u'?'u':'d'}}
+/* cuadro unitario → cuadrilátero */
+function homo(q){const P=[[0,0],[1,0],[1,1],[0,1]].map((c,i)=>[c[0]+q[i][0],c[1]+q[i][1]]),[a,b,c,d]=P,dx1=b[0]-c[0],dx2=d[0]-c[0],sx=a[0]-b[0]+c[0]-d[0],dy1=b[1]-c[1],dy2=d[1]-c[1],sy=a[1]-b[1]+c[1]-d[1],D=dx1*dy2-dx2*dy1||1e-9,g=(sx*dy2-dx2*sy)/D,h=(dx1*sy-sx*dy1)/D;return{m:[b[0]-a[0]+g*b[0],d[0]-a[0]+h*d[0],a[0],b[1]-a[1]+g*b[1],d[1]-a[1]+h*d[1],a[1],g,h,1],P}}
+/* tope: sin cruces, sin voltearse y con el horizonte lejos de las letras */
+function quadOk(q){const{m,P}=homo(q);for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4],c=P[(i+2)%4];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<.05)return false}if(P.some(p=>Math.abs(p[0]-.5)>2.5||Math.abs(p[1]-.5)>3.5))return false;const w=[1,1+m[6],1+m[6]+m[7],1+m[7]];return Math.min(...w)>0&&Math.min(...w)/Math.max(...w)>.1}
+const lnDir=(d,a)=>{const v=a/200;return{l:[[0,v],[0,0],[0,0],[0,-v]],r:[[0,0],[0,v],[0,-v],[0,0]],u:[[v,0],[-v,0],[0,0],[0,0]],d:[[0,0],[0,0],[-v,0],[v,0]]}[d]};
+function lnBox(L,M){const T=cvTot(L),t=Math.tan(L.ang*Math.PI/180);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<=32;i++)for(const h of[L.asc,-L.desc]){const q=M.W(L.x+T*i/32+h*t,L.y-h);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}return{x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)}}
+function lnFns(n,B){if(n.t==='p'){const cx=B.x+n.x*B.w,cy=B.y+n.y*B.h,R=Math.max(B.w,B.h)*.62,k=n.k,s=u=>u<1?1+k*(1-u)*(1-u):1;return{cx,cy,R,f:p=>{const dx=p[0]-cx,dy=p[1]-cy,z=s((dx*dx+dy*dy)/R/R);return[cx+dx*z,cy+dy*z]},b:p=>{const dx=p[0]-cx,dy=p[1]-cy,d=Math.hypot(dx,dy)/R;if(d>=1||d<1e-9)return[p[0],p[1]];let a=0,b=1;for(let i=0;i<46;i++){const m=(a+b)/2;m*s(m*m)<d?a=m:b=m}const z=(a+b)/2/d;return[cx+dx*z,cy+dy*z]}}}
+ const{m,P}=homo(n.q),I=[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]],mn=.03*Math.max(1,1+m[6],1+m[7],1+m[6]+m[7]),ap=(H,u,v,l)=>{const w=H[6]*u+H[7]*v+H[8],z=l?Math.max(l,w):Math.abs(w)<1e-12?1e-12:w;return[(H[0]*u+H[1]*v+H[2])/z,(H[3]*u+H[4]*v+H[5])/z]},on=F=>p=>{const r=F((p[0]-B.x)/B.w,(p[1]-B.y)/B.h);return[B.x+r[0]*B.w,B.y+r[1]*B.h]};
+ return{P:P.map(p=>[B.x+p[0]*B.w,B.y+p[1]*B.h]),f:on((u,v)=>ap(m,u,v,mn)),b:on((u,v)=>ap(I,u,v))}}
+const lnMC=new Map();
+function ltMap(L){L=L||doc.lt;const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.ang,L.ws,L.ks,L.cv,L.ln,doc.h]);if(lnMC.has(key))return lnMC.get(key);const T=Math.max(1,cvTot(L)),M=cvOn(L)?ltMap0(L):{W:(x,y)=>[x,y],inv:(x,y)=>[x,y],giro:()=>0,T,mid:L.x+T/2,asc:L.asc};let R=M;
+ if(lnOn(L)){const B=lnBox(L,M),F=lnFns(L.ln,B);R={...M,B,F,W:(x,y)=>F.f(M.W(x,y)),inv:(x,y)=>{const q=F.b([x,y]);return M.inv(q[0],q[1])}};if(L.ln.g==='d')R.esc=c=>{const p=M.W(c[0],c[1]),e=.5,a=F.f([p[0]-e,p[1]]),b=F.f([p[0]+e,p[1]]),u=F.f([p[0],p[1]-e]),v=F.f([p[0],p[1]+e]);return Math.max(.05,Math.min(8,Math.sqrt(Math.abs((b[0]-a[0])*(v[1]-u[1])-(b[1]-a[1])*(v[0]-u[0])))))}}
+ if(lnMC.size>5)lnMC.delete(lnMC.keys().next().value);lnMC.set(key,R);return R}
+/* puntos rosas en el lienzo */
+function lnHandles(k){const L=doc.lt;if(!lnOn(L))return[];const F=ltMap().F;if(L.ln.t==='p')return[{t:'lc',x:F.cx,y:F.cy},{t:'lk',x:F.cx,y:F.cy-(74+40*L.ln.k)*k}];const m=F.P.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);return F.P.map((p,i)=>({t:'lq',i,x:p[0]+(p[0]<m[0]?-1:1)*36*k,y:p[1]+(p[1]<m[1]?-1:1)*36*k,e:p}))}
+function lnMk(k){const L=doc.lt;if(!lnOn(L))return'';const F=ltMap().F,c='#ec4899',f=v=>v.toFixed(1);let h=`<g pointer-events="none" fill="none" stroke="${c}" stroke-width="${1.4*k}">`;if(L.ln.t==='p')h+=`<circle cx="${f(F.cx)}" cy="${f(F.cy)}" r="${f(F.R)}" stroke-dasharray="${5*k} ${5*k}" stroke-opacity=".6"/>`+(()=>{const[a,b]=lnHandles(k);return`<path d="M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}"/>`})();else h+=`<path d="M${F.P.map(p=>f(p[0])+' '+f(p[1])).join('L')}Z" stroke-dasharray="${5*k} ${5*k}" stroke-opacity=".7"/>`+lnHandles(k).map(q=>`<path d="M${f(q.e[0])} ${f(q.e[1])}L${f(q.x)} ${f(q.y)}"/>`).join('');return h+'</g>'}
+function lnDrag(pt){const n=doc.lt.ln,o=g.L0.ln,h=g.h,B=g.M0.B,dx=pt.x-g.p0.x,dy=pt.y-g.p0.y;if(h.t==='lk'){n.k=Math.round(Math.max(-.7,Math.min(1,o.k-dy*view.s/110))*100)/100;if(Math.abs(n.k)<.04)n.k=0}else if(h.t==='lc'){n.x=Math.max(-.3,Math.min(1.3,o.x+dx/B.w));n.y=Math.max(-.3,Math.min(1.3,o.y+dy/B.h))}
+ else{const T=q=>o.q.map((p,i)=>i===h.i?[p[0]+dx/B.w*q,p[1]+dy/B.h*q]:p);let a=1;if(!quadOk(T(1))){let lo=0,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;quadOk(T(m))?lo=m:hi=m}a=lo}n.q=T(a);n.d=''}}
+/* panel */
+const lnGet=()=>doc.lt.ln||(doc.lt.ln={t:'n',k:.6,x:.5,y:.5,q:Q0(),d:'',a:50,g:'d'});
+function syncLn(){const L=doc.lt,n=L.ln||{t:'n'},on=lnOn(L);document.querySelectorAll('#lnt button').forEach(b=>b.classList.toggle('on',b.dataset.v===n.t));$('#lnbox').hidden=!on;$('#cvbr').hidden=!ltBent();$('#cvbend').textContent=on?'Deformar con la retícula':'Doblar a la base';if(!on)return;const p=n.t==='p';$('#lnkr').hidden=!p;$('#lndr').hidden=p;$('#lnar').hidden=p||!n.d;if(document.activeElement!==$('#ln_k'))$('#ln_k').value=Math.round(n.k*100);$('#ln_ko').textContent=Math.round(n.k*100);if(document.activeElement!==$('#ln_a'))$('#ln_a').value=n.a;$('#ln_ao').textContent=Math.round(n.a)+'%';document.querySelectorAll('#lnd2 button').forEach(b=>b.classList.toggle('on',b.dataset.v===n.d));document.querySelectorAll('#lng button').forEach(b=>b.classList.toggle('on',b.dataset.v===n.g))}
+const lnSeg=(id,fn)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;finishCur();adRun(()=>fn(lnGet(),b.dataset.v));commit()}};
+lnSeg('#lnt',(n,v)=>{n.t=v;if(v==='q'&&n.q.every(p=>!p[0]&&!p[1])){n.d='l';n.q=lnDir('l',n.a)}});lnSeg('#lnd2',(n,v)=>{n.d=v;if(n.a<5)n.a=50;n.q=lnDir(v,n.a)});lnSeg('#lng',(n,v)=>{n.g=v});
+$('#ln_k').oninput=e=>{adRun(()=>{lnGet().k=+e.target.value/100});$('#ln_ko').textContent=e.target.value;draw()};$('#ln_a').oninput=e=>{adRun(()=>{const n=lnGet();n.a=+e.target.value;if(n.d)n.q=lnDir(n.d,n.a)});$('#ln_ao').textContent=e.target.value+'%';draw()};for(const q of['k','a'])$('#ln_'+q).onchange=()=>commit();
 
 /* ---------- base curva y doblado (etapa 35) ----------
    La retícula se calcula siempre recta («plano») y ltMap() la lleva al lienzo: W(x,y) dobla y inv(pt) regresa. Otras deformaciones (ojo de pez, perspectiva) solo necesitan dar otro W/inv.
    doc.lt.cv = {t:'r'|'arco'|'onda'|'tr', a:grados del arco, h:altura de la onda, n:vueltas, m:'g' giradas|'p' paradas, q:nodos del trazo, cl:cerrado, x,y:origen de la retícula al tomarlo} */
-const ltBent=()=>{const c=doc.lt&&doc.lt.cv;return!!c&&c.t!=='r'&&(c.t!=='tr'||!!c.q)};
+const ltBent=()=>!!doc.lt&&(cvOn(doc.lt)||lnOn(doc.lt));
 function cleanCv(c){if(!c||!['r','arco','onda','tr'].includes(c.t))return null;const f=(v,a,b,d)=>fin2(v)?Math.max(a,Math.min(b,v)):d,o={t:c.t,a:f(c.a,-180,180,90),h:f(c.h,-8000,8000,60),n:f(c.n,.5,4,1),m:c.m==='p'?'p':'g'};if(Array.isArray(c.q)&&c.q.length>1&&c.q.length<=400){const q=cleanNodes(c.q);if(q&&q.length>1&&fin2(c.x)&&fin2(c.y))Object.assign(o,{q,cl:c.cl===true,x:c.x,y:c.y})}if(o.t==='tr'&&!o.q)o.t='r';return o}
 const cvTot=L=>L.ws.reduce((a,b)=>a+b,0)+L.ks.slice(0,-1).reduce((a,b)=>a+b,0);
 /* tope para que las letras giradas no se hagan nudo por dentro de la curva */
@@ -1960,7 +2049,7 @@ function cvLine(c){const q=[],n=c.q,k=c.cl?n.length:n.length-1;for(let i=0;i<k;i
 const cub=(S,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return[a*S[0][0]+b*S[1][0]+c*S[2][0]+d*S[3][0],a*S[0][1]+b*S[1][1]+c*S[2][1]+d*S[3][1]]};
 const cvMono=c=>{const q=cvLine(c);if(c.cl)return false;for(let i=1;i<q.length;i++)if(q[i][0]-q[i-1][0]<-.01)return false;return q[q.length-1][0]-q[0][0]>4};
 const ltMC=new Map();
-function ltMap(L){L=L||doc.lt;const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.ws,L.ks,L.cv,doc.h]);if(ltMC.has(key))return ltMC.get(key);if(ltMC.size>5)ltMC.delete(ltMC.keys().next().value);
+function ltMap0(L){const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.ws,L.ks,L.cv,doc.h]);if(ltMC.has(key))return ltMC.get(key);if(ltMC.size>5)ltMC.delete(ltMC.keys().next().value);
  const c=L.cv,T=Math.max(1,cvTot(L)),mid=L.x+T/2,pad=T*.6+L.asc+L.desc,N=1000,x0=L.x-pad,st=(T+2*pad)/N,X=[],Y=[],A=[];/* A: giro de la letra; la normal hacia arriba es (sin A, −cos A) */
  if(c.t==='arco'){const th=cvAmt(L)*Math.PI/180,fl=Math.abs(th)<.002;
   if(c.m==='g'){const R=fl?0:T/th,sg=fl?0:R*(1-Math.cos(th/2))/2;for(let i=0;i<=N;i++){const s=x0+i*st-mid,f=fl?0:s/R;X.push(fl?mid+s:mid+R*Math.sin(f));Y.push(L.y+(fl?0:R*(1-Math.cos(f)))-sg);A.push(f)}}
@@ -1996,7 +2085,7 @@ function bendPath(p,M,c){const tol=Math.max(.15,Math.min(.8,M.asc*.002)),J=bendJ
  if(p.nb>0){const g=M.giro(c[0]);if(g)p.na=turnA(lv(p,'na'),[Math.cos(g),Math.sin(g),-Math.sin(g),Math.cos(g),0,0])}
  for(const[k,n]of[['c0',p.nodes[0]],['c1',p.nodes[p.nodes.length-1]]])if(p[k]!=null)p[k]=turnA(p[k],bendJ(M,n.x,n.y));
  const o=M.W(c[0],c[1]),m=[J[0],J[1],J[2],J[3],o[0]-J[0]*c[0]-J[2]*c[1],o[1]-J[1]*c[0]-J[3]*c[1]];if(p.gf)p.gf=gxf(p.gf,m);if(p.gs)p.gs=gxf(p.gs,m);
- const C={n:[],h:[]};p.nodes=bendNodes(p.nodes,p.closed,M,tol,C.n);if(p.holes)p.holes=p.holes.map((h,i)=>bendNodes(h,true,M,tol,C.h[i]=[]));return C}
+ if(M.esc&&p.sw>0&&p.stroke!=='none'&&lv(p,'dash')==='solid'){const a=vwEsc(p.nodes,p.closed,p.vw,M,c,1);if(a)p.vw=a}if(M.esc&&p.sw>0)p.sw=+(p.sw*M.esc(c)).toFixed(3);const C={n:[],h:[]};p.nodes=bendNodes(p.nodes,p.closed,M,tol,C.n);if(p.holes)p.holes=p.holes.map((h,i)=>bendNodes(h,true,M,tol,C.h[i]=[]));return C}
 const midB=ps=>{const b=unionRaw(ps);return[(b.x0+b.x1)/2,(b.y0+b.y1)/2]};
 /* guías dobladas */
 function ltGuidesB(k,under){const L=doc.lt,M=ltMap(),s=ltStarts(),[b,x,a,d]=ltYs(),E=ltEnd(),pd=L.asc*.06,f=v=>v.toFixed(1),run=(X,x2,y,m)=>{const n=m||Math.max(6,Math.ceil(Math.abs(x2-X)/(M.T/90))),r=[];for(let i=0;i<=n;i++){const q=M.W(X+(x2-X)*i/n,y);r.push(f(q[0])+' '+f(q[1]))}return r},side=(X,y0,y1)=>Array.from({length:7},(_,i)=>{const y=y0+(y1-y0)*i/6,q=M.W(ltX(X,y),y);return f(q[0])+' '+f(q[1])}),ln=(y,c,w,ds)=>`<path d="M${run(ltX(L.x,y)-pd,ltX(E,y)+pd,y).join('L')}" stroke="${c}" stroke-width="${w*k}"${ds?` stroke-dasharray="${5*k} ${4*k}"`:''}/>`;
@@ -2006,13 +2095,13 @@ function ltNearB(pt){const M=ltMap(),q=M.inv(pt.x,pt.y),r=ltNear0({x:q[0],y:q[1]
 /* direcciones de la retícula en un punto: a lo largo de la base y por la inclinación */
 function ltDirs(n){const a=doc.lt.ang*Math.PI/180,U=[[1,0],[Math.sin(a),-Math.cos(a)]];if(!ltBent())return U;const M=ltMap(),q=M.inv(n.x,n.y),J=bendJ(M,q[0],q[1]);return U.map(u=>v2.nrm([J[0]*u[0]+J[2]*u[1],J[1]*u[0]+J[3]*u[1]]))}
 /* puntos para ajustar: se calculan en plano y se doblan; el azul cambia la curva */
-function ltHandles(k){const H=ltHandles0(k);if(!ltBent())return H;const M=ltMap(),r=H.map(h=>{const q=M.W(h.x,h.y);return{...h,x:q[0],y:q[1],r:M.giro(h.x)*180/Math.PI}});if(doc.lt.cv.t!=='tr'){const q=M.W(M.mid,doc.lt.y-doc.lt.asc-62*k);r.push({t:'cv',x:q[0],y:q[1]})}return r}
+function ltHandles(k){const H=ltHandles0(k);if(!ltBent())return H;const M=ltMap(),r=H.map(h=>{const q=M.W(h.x,h.y);return{...h,x:q[0],y:q[1],r:M.giro(h.x)*180/Math.PI}});r.push(...lnHandles(k));if(cvOn(doc.lt)&&doc.lt.cv.t!=='tr'){const q=M.W(M.mid,doc.lt.y-doc.lt.asc-62*k);r.push({t:'cv',x:q[0],y:q[1]})}return r}
 function cvDrag(pt){const L=doc.lt,o=g.L0,c=L.cv,dy=pt.y-g.p0.y;if(c.t==='onda'){const v=cvAmt(o)-dy,m=cvMax(L,v>0);c.h=Math.round(Math.max(-m,Math.min(m,v)))}
  else{const T=cvTot(L),S=a=>{const t=a*Math.PI/180;return Math.abs(t)<1e-4?0:c.m==='g'?T/t*(1-Math.cos(t/2)):T/2/Math.sin(t/2)*(1-Math.cos(t/2))},w=S(cvAmt(o))-2*dy;let a=-cvMax(L,false),b=cvMax(L,true);for(let i=0;i<24;i++){const m=(a+b)/2;S(m)<w?a=m:b=m}c.a=Math.abs(b)<2?0:Math.round(b)}}
 /* panel */
 const cvGet=()=>doc.lt.cv||(doc.lt.cv={t:'r',a:90,h:Math.round(doc.lt.xh*.35),n:1,m:'g'});
 function cvTake(){const p=hasSel()?targets().find(q=>!q.mt&&q.nodes.length>1):null;if(!p)return false;const L=doc.lt;Object.assign(cvGet(),{q:JSON.parse(JSON.stringify(p.nodes)),cl:!!p.closed,x:L.x,y:L.y});return true}
-function syncCv(){const c=doc.lt.cv||{t:'r'},b=ltBent();document.querySelectorAll('#cvt button').forEach(e=>e.classList.toggle('on',e.dataset.v===(b?c.t:'r')));$('#cvbox').hidden=!b;if(!b)return;document.querySelectorAll('#cvm button').forEach(e=>e.classList.toggle('on',e.dataset.v===c.m));$('#cvar').hidden=c.t==='tr';$('#cvnr').hidden=c.t!=='onda';$('#cvtr').hidden=c.t!=='tr';if(c.t==='tr')return;
+function syncCv(){syncLn();const c=doc.lt.cv||{t:'r'},b=cvOn(doc.lt);document.querySelectorAll('#cvt button').forEach(e=>e.classList.toggle('on',e.dataset.v===(b?c.t:'r')));$('#cvbox').hidden=!b;if(!b)return;document.querySelectorAll('#cvm button').forEach(e=>e.classList.toggle('on',e.dataset.v===c.m));$('#cvar').hidden=c.t==='tr';$('#cvnr').hidden=c.t!=='onda';$('#cvtr').hidden=c.t!=='tr';if(c.t==='tr')return;
  const v=cvAmt(doc.lt),e=$('#cv_a');e.min=-Math.floor(cvMax(doc.lt,false));e.max=Math.floor(cvMax(doc.lt,true));if(document.activeElement!==e)e.value=v;$('#cv_al').textContent=c.t==='arco'?'Curva':'Altura';$('#cv_ao').textContent=Math.round(v)+(c.t==='arco'?'°':'');if(document.activeElement!==$('#cv_n'))$('#cv_n').value=c.n;$('#cv_no').textContent=c.n}
 $('#cvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;finishCur();const v=b.dataset.v,c=cvGet();if(doc.lt.fol==='a')adBegin('a');if(v==='tr'){const got=cvTake();if(!got&&!c.q){toast('Primero dibuja tu línea con Pluma o Lápiz, selecciónala y toca «Mi trazo»');return}if(c.t!=='tr')c.m='g';if(got)toast('Tu línea ya es la base. La puedes borrar u ocultar: la retícula guarda su copia')}else if(v!==c.t&&v!=='r')c.m=v==='onda'?'p':'g';c.t=v;if(LA)adApply();commit()};
 $('#cvm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cvGet();if(b.dataset.v==='p'&&c.t==='tr'&&!cvMono(c)){toast('Con letras paradas la línea debe avanzar de izquierda a derecha, sin regresarse');return}adRun(()=>{c.m=b.dataset.v});commit()};
@@ -2024,11 +2113,11 @@ function cvCenter0(){const L=doc.lt,M=ltMap(),[,,a,d]=ltYs(),E=ltEnd();let x0=1e
    Cada letra tiene una versión recta («plano»). Con la base recta es el dibujo mismo; con la base curva se guarda en p.fl = {n,h,na,c0,c1,gf,gs,c:centro,cl,L:retícula con la que se dobló}.
    Al empezar un cambio (adBegin) se toma el plano de cada letra; en cada paso (adApply) se reacomoda de la retícula inicial a la nueva y se vuelve a doblar desde ahí, así nunca se dobla sobre lo doblado.
    Si alguien editó la letra ya doblada, adFlat() lo nota comparando con lo que da el doblado y regresa al plano solo los tramos cambiados. */
-const FLK=['na','c0','c1','gf','gs'],jc=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),ltCore=L=>({x:L.x,y:L.y,asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang,ws:[...L.ws],ks:[...L.ks],...(L.cv&&cleanCv(L.cv)?{cv:cleanCv(L.cv)}:{})}),ltKey=L=>JSON.stringify(ltCore(L)),bentL=L=>!!L.cv&&L.cv.t!=='r'&&(L.cv.t!=='tr'||!!L.cv.q);
-function cleanFl(f){if(!f||typeof f!=='object')return null;const n=cleanNodes(f.n),L=cleanLt(f.L);if(!n||n.length<2||!L||!L.cv||!bentL(L)||!Array.isArray(f.c)||!f.c.slice(0,2).every(fin2)||f.c.length<2)return null;const o={n,h:Array.isArray(f.h)?f.h.map(cleanNodes).filter(Boolean):[],c:[f.c[0],f.c[1]],cl:f.cl===true,L:ltCore(L)};for(const k of['na','c0','c1'])if(fin2(f[k]))o[k]=f[k];for(const k of['gf','gs']){const g=cleanGrad(f[k]);if(g)o[k]=g}return o}
+const FLK=['na','c0','c1','gf','gs','sw','vw'],jc=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),ltCore=L=>({x:L.x,y:L.y,asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang,ws:[...L.ws],ks:[...L.ks],...(L.cv&&cleanCv(L.cv)?{cv:cleanCv(L.cv)}:{}),...(lnOn(L)?{ln:cleanLn(L.ln)}:{})}),ltKey=L=>JSON.stringify(ltCore(L)),bentL=L=>cvOn(L)||lnOn(L);
+function cleanFl(f){if(!f||typeof f!=='object')return null;const n=cleanNodes(f.n),L=cleanLt(f.L);if(!n||n.length<2||!L||!bentL(L)||!Array.isArray(f.c)||!f.c.slice(0,2).every(fin2)||f.c.length<2)return null;const o={n,h:Array.isArray(f.h)?f.h.map(cleanNodes).filter(Boolean):[],c:[f.c[0],f.c[1]],cl:f.cl===true,L:ltCore(L)};for(const k of['na','c0','c1','sw'])if(fin2(f[k]))o[k]=f[k];{const a=cleanVw(f.vw);if(a)o.vw=a}for(const k of['gf','gs']){const g=cleanGrad(f[k]);if(g)o[k]=g}return o}
 const flRaw=p=>{const F={n:jc(p.nodes),h:jc(p.holes||[])};for(const k of FLK)if(p[k]!=null)F[k]=jc(p[k]);return F},flBox=Fs=>unionRaw(Fs.map(F=>({nodes:F.n,holes:F.h,closed:true}))),flMid=Fs=>{const b=flBox(Fs);return[(b.x0+b.x1)/2,(b.y0+b.y1)/2]};
 /* pone en p la versión recta F, doblada con L si la base es curva */
-function flPut(p,F,L,c){p.nodes=jc(F.n);if(F.h.length)p.holes=jc(F.h);else delete p.holes;for(const k of FLK)if(F[k]!=null)p[k]=jc(F[k]);else delete p[k];if(!bentL(L)){delete p.fl;return}p.fl={...jc(F),c:[...c],cl:!!p.closed,L:ltCore(L)};bendPath(p,ltMap(L),c)}
+function flPut(p,F,L,c){p.nodes=jc(F.n);if(F.h.length)p.holes=jc(F.h);else delete p.holes;for(const k of FLK)if(F[k]!=null)p[k]=jc(F[k]);else if(k!=='sw')delete p[k];if(!bentL(L)){delete p.fl;return}p.fl={...jc(F),c:[...c],cl:!!p.closed,L:ltCore(L)};bendPath(p,ltMap(L),c)}
 const segEq=(a,b)=>a[0].x===b[0].x&&a[0].y===b[0].y&&a[0].o[0]===b[0].o[0]&&a[0].o[1]===b[0].o[1]&&a[1].x===b[1].x&&a[1].y===b[1].y&&a[1].i[0]===b[1].i[0]&&a[1].i[1]===b[1].i[1],segsN=(n,cl)=>{const r=[];for(let i=0;i<n.length-1;i++)r.push([n[i],n[i+1]]);if(cl&&n.length>1)r.push([n[n.length-1],n[0]]);return r};
 /* de doblado a recto: los tramos intactos recuperan el original exacto; los demás se enderezan */
 function unbend(cur,cl,M,flat,bent,cnt){const I={W:M.inv},A=segsN(cur,cl),same=bent&&A.length?segsN(bent,cl):[],nA=A.length,nB=same.length;let hit=new Array(nA).fill(-1);
@@ -2039,9 +2128,9 @@ function unbend(cur,cl,M,flat,bent,cnt){const I={W:M.inv},A=segsN(cur,cl),same=b
 const invM=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9,a=m[3]/d,b=-m[1]/d,c=-m[2]/d,e=m[0]/d;return[a,b,c,e,-(a*m[4]+c*m[5]),-(b*m[4]+e*m[5])]};
 /* versión recta de un trazo que está sobre la curva de L */
 function adFlat(p,L){const M=ltMap(L),k=ltKey(L),fl=p.fl&&ltKey(p.fl.L)===k?p.fl:null;let q=null,cn=null;
- if(fl){q={nodes:jc(fl.n),closed:fl.cl,holes:jc(fl.h),nb:p.nb,stroke:p.stroke};for(const x of FLK)if(fl[x]!=null)q[x]=jc(fl[x]);cn=bendPath(q,M,fl.c);if(!!p.closed===fl.cl&&JSON.stringify([q.nodes,q.holes])===JSON.stringify([p.nodes,p.holes||[]])&&FLK.every(x=>JSON.stringify(q[x])===JSON.stringify(p[x]))){const F={n:jc(fl.n),h:jc(fl.h)};for(const x of FLK)if(fl[x]!=null)F[x]=jc(fl[x]);return F}}
+ if(fl){q={nodes:jc(fl.n),closed:fl.cl,holes:jc(fl.h),nb:p.nb,stroke:p.stroke,dash:p.dash};for(const x of FLK)if(fl[x]!=null)q[x]=jc(fl[x]);cn=bendPath(q,M,fl.c);if(!!p.closed===fl.cl&&JSON.stringify([q.nodes,q.holes])===JSON.stringify([p.nodes,p.holes||[]])&&FLK.every(x=>JSON.stringify(q[x])===JSON.stringify(p[x]))){const F={n:jc(fl.n),h:jc(fl.h)};for(const x of FLK)if(fl[x]!=null)F[x]=jc(fl[x]);return F}}
  const ok=q&&!!p.closed===fl.cl,F={n:ok?unbend(p.nodes,p.closed,M,fl.n,q.nodes,cn.n):unbend(p.nodes,p.closed,M),h:(p.holes||[]).map((h,i)=>ok&&fl.h[i]?unbend(h,true,M,fl.h[i],q.holes[i],cn.h[i]):unbend(h,true,M))},c=fl?fl.c:flMid([F]);
- for(const x of FLK){if(p[x]==null)continue;if(fl&&fl[x]!=null&&JSON.stringify(q[x])===JSON.stringify(p[x])){F[x]=jc(fl[x]);continue}const J=bendJ(M,c[0],c[1]);
+ for(const x of FLK){if(p[x]==null)continue;if(fl&&fl[x]!=null&&JSON.stringify(q[x])===JSON.stringify(p[x])){F[x]=jc(fl[x]);continue}if(x==='vw'){F.vw=M.esc?vwEsc(F.n,p.closed,p.vw,M,c,-1):jc(p.vw);if(!F.vw||Math.max(...F.vw.map(q=>Math.abs(q[1]-1)))<.03)delete F.vw;continue}if(x==='sw'){F.sw=M.esc?+(p.sw/M.esc(c)).toFixed(3):p.sw;continue}const J=bendJ(M,c[0],c[1]);
   if(x==='na'){const g=-M.giro(c[0]);F.na=p.nb>0&&g?turnA(p.na,[Math.cos(g),Math.sin(g),-Math.sin(g),Math.cos(g),0,0]):p.na}else if(x==='c0'||x==='c1'){const n=x==='c0'?F.n[0]:F.n[F.n.length-1];F[x]=turnA(p[x],invM(bendJ(M,n.x,n.y)))}else{const o=M.W(c[0],c[1]);F[x]=gxf(p[x],invM([J[0],J[1],J[2],J[3],o[0]-J[0]*c[0]-J[2]*c[1],o[1]-J[1]*c[0]-J[3]*c[1]]))}}return F}
 const stOf=L=>{const r=[];let x=L.x;L.ws.forEach((w,i)=>{r.push(x);x+=w+L.ks[i]});return r};
 /* celda de una letra recta: índice, −1 si abarca varias, null si no es de la retícula */
@@ -2075,7 +2164,7 @@ $('#cvbend').onclick=bendNow;
 /* pieza para calcar */
 let ghost=null,ghMove=false,ghC={k:'',h:''},ghF={k:'',h:''};try{ghost=cleanGhost(JSON.parse(localStorage.getItem('vec-insp')))}catch(e){}
 function saveGhost(){try{ghost?localStorage.setItem('vec-insp',JSON.stringify(ghost)):localStorage.removeItem('vec-insp')}catch(e){}}
-function ghostMk(){if(!ghost)return'';if(ghost.fit&&ltOn()){const L=doc.lt,k=JSON.stringify([ghost.rec,L.x,L.y,L.asc,L.desc,L.ang,L.ws,L.ks,L.cv,doc.h]);if(ghF.k!==k)ghF={k,h:inspMk(inspPaths(ghost.rec,L),'gf')};return`<g pointer-events="none" opacity="${ghost.op}">${ghF.h}</g>`}const k=JSON.stringify(ghost.rec);if(ghC.k!==k){const r=inspPaths(ghost.rec);ghC={k,h:inspMk(r,'gh'),w:r.w,hh:r.h}}
+function ghostMk(){if(!ghost)return'';if(ghost.fit&&ltOn()){const L=doc.lt,k=JSON.stringify([ghost.rec,L.x,L.y,L.asc,L.desc,L.ang,L.ws,L.ks,L.cv,L.ln,doc.h]);if(ghF.k!==k)ghF={k,h:inspMk(inspPaths(ghost.rec,L),'gf')};return`<g pointer-events="none" opacity="${ghost.op}">${ghF.h}</g>`}const k=JSON.stringify(ghost.rec);if(ghC.k!==k){const r=inspPaths(ghost.rec);ghC={k,h:inspMk(r,'gh'),w:r.w,hh:r.h}}
  return`<g pointer-events="none" transform="translate(${ghost.x} ${ghost.y}) scale(${ghost.s})"><g opacity="${ghost.op}">${ghC.h}</g>${ghMove?`<rect width="${ghC.w}" height="${ghC.hh}" fill="none" stroke="#5b8cff" stroke-width="${1.5/view.s/ghost.s}" stroke-dasharray="${6/view.s/ghost.s}"/>`:''}</g>`}
 function setGhost(rec){const r=inspPaths(rec),s=Math.min(doc.w*.84/r.w,doc.h*.7/r.h);ghost={rec:{...rec},s,x:(doc.w-r.w*s)/2,y:(doc.h-r.h*s)/2,op:ghost?ghost.op:.22,fit:ltOn()};ghMove=false;refMove=false;setPal(rec.pal);saveGhost();ui();draw()}
 function ghDim(){if(ghC.k!==JSON.stringify(ghost.rec)){const f=ghost.fit;ghost.fit=false;ghostMk();ghost.fit=f}}
