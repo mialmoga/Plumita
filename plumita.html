@@ -364,9 +364,10 @@ html{scrollbar-width:thin;scrollbar-color:#4a4f5a transparent}
    <div class="srow" id="cvar"><span id="cv_al">Curva</span><input type="range" id="cv_a" min="-180" max="180" step="1" aria-label="Qué tanto se curva"><output id="cv_ao"></output></div>
    <div class="srow" id="cvnr"><span>Vueltas</span><input type="range" id="cv_n" min="0.5" max="4" step="0.5" aria-label="Vueltas de la onda"><output id="cv_no"></output></div>
    <div class="srow" id="cvtr"><span></span><button id="cvfill" title="Agranda o achica la retícula para llenar tu línea">Llenar mi trazo</button></div>
-   <div class="srow"><span>Dibujo</span><button id="cvbend" title="Dobla lo seleccionado, o todas las letras que dibujaste en la retícula recta">Doblar a la base</button></div>
+   <div class="srow"><span></span><button id="cvbend" title="Dobla lo seleccionado, o todas las letras que dibujaste en la retícula recta">Doblar a la base</button></div>
   </div>
-  <div class="srow"><span></span><button id="ltfol" title="Al cambiar anchos o espacios, lo que dibujaste en cada celda se mueve con ella">El dibujo sigue</button><button id="ltfit" title="Reparte la pieza de inspiración, un signo por celda">Acomodar pieza</button></div>
+  <div class="srow"><span>El dibujo</span><div class="seg" id="ltfm"><button data-v="0" title="La retícula cambia y tus letras no">Quieto</button><button data-v="1" title="Cada letra viaja con su celda, sin deformarse">Se mueve</button><button data-v="a" title="Las letras se deforman junto con la retícula">Se adapta</button></div></div>
+  <div class="srow"><span></span><button id="ltfit" title="Reparte la pieza de inspiración, un signo por celda">Acomodar pieza</button></div>
  </div>
  <div id="ghbox" hidden><h4>Inspiración para calcar</h4>
  <div class="srow"><span>Pieza</span><button id="ghmv">Mover</button><button id="ghed">Cambiar</button><button id="ghdel">Quitar</button></div>
@@ -489,8 +490,8 @@ function delNode(c,k){const p=c.owner;c.nodes.splice(k,1);selN=-1;selH=null;
 
 /* ---------- historial / guardado ---------- */
 let saveWarn=false;function save(){try{localStorage.setItem('vec-doc',JSON.stringify(doc));saveWarn=false}catch(e){if(!saveWarn){saveWarn=true;setTimeout(()=>toast('El dibujo es muy pesado para recordarse al recargar: usa Guardar'),2700)}}}
-function commit(){refresh();H=H.slice(0,hi+1);H.push(JSON.stringify(doc));hi=H.length-1;if(H.length>80){H.shift();hi--}save();ui();draw()}
-function restore(i){hi=i;doc=JSON.parse(H[i]);doc.paths=doc.paths.filter(p=>p.nodes.length>1);refresh();sel=null;selN=-1;cur=null;setArt();ui();draw()}
+function commit(){LA=null;refresh();H=H.slice(0,hi+1);H.push(JSON.stringify(doc));hi=H.length-1;if(H.length>80){H.shift();hi--}save();ui();draw()}
+function restore(i){LA=null;hi=i;doc=JSON.parse(H[i]);doc.paths=doc.paths.filter(p=>p.nodes.length>1);refresh();sel=null;selN=-1;cur=null;setArt();ui();draw()}
 $('#undo').onclick=()=>{finishCur(true);if(hi>0)restore(hi-1)};
 $('#redo').onclick=()=>{if(hi<H.length-1)restore(hi+1)};
 function finishCur(quiet){if(!cur)return;const c=cur;cur=null;if(c.nodes.length<2){doc.paths=doc.paths.filter(x=>x!==c);if(sel===c){sel=null;selN=-1}}if(!quiet)commit();else{ui();draw()}}
@@ -748,7 +749,7 @@ function cleanProject(o){if(!o||o.app!=='plumita'||!o.doc||!Array.isArray(o.doc.
  if(!layers.length){layers.push({id:1,name:'Capa 1',vis:true,lock:false});lids.add(1)}
  const paths=[];for(const p of o.doc.paths){if(p&&p.sc!==undefined)continue;const nodes=cleanNodes(p&&p.nodes);if(!nodes||nodes.length<2)continue;
   const q={id:nid+paths.length,nodes,closed:!!p.closed,fill:okCol(p.fill)?p.fill:'none',stroke:okCol(p.stroke)?p.stroke:'#14161a',sw:fin2(p.sw)?Math.max(0,Math.min(200,p.sw)):4};
-  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];if(fin2(p.nb)&&p.nb>0)q.nb=Math.min(95,p.nb);for(const k of['na','c0','c1'])if(fin2(p[k]))q[k]=gdNorm(p[k]);for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
+  if(Array.isArray(p.holes)){const hs=p.holes.map(cleanNodes).filter(Boolean);if(hs.length)q.holes=hs}if(fin2(p.gid)&&p.gid>0)q.gid=Math.floor(p.gid);if(q.gid&&MT.includes(p.mt)){q.mt=p.mt;q.mn=fin2(p.mn)?Math.max(1,Math.floor(p.mn)):1}for(const[k,vals]of Object.entries({join:['miter','bevel'],cap:['butt','square'],dash:['dash','dot','dashdot'],align:['inside','outside']}))if(vals.includes(p[k]))q[k]=p[k];if(fin2(p.nb)&&p.nb>0)q.nb=Math.min(95,p.nb);for(const k of['na','c0','c1'])if(fin2(p[k]))q[k]=gdNorm(p[k]);for(const k of['fo','so'])if(fin2(p[k])&&p[k]<1)q[k]=Math.max(0,Math.min(1,p[k]));q.ly=(fin2(p.ly)&&lids.has(Math.floor(p.ly)))?Math.floor(p.ly):layers[layers.length-1].id;{const g1=cleanGrad(p.gf),g2=cleanGrad(p.gs);if(g1)q.gf=g1;if(g2)q.gs=g2}if(p.sm===true)q.sm=true;if(p.hid===true)q.hid=true;if(p.lk===true)q.lk=true;{const f=cleanFl(p.fl);if(f)q.fl=f}if(typeof p.nm==='string'&&p.nm.trim())q.nm=p.nm.slice(0,60);paths.push(q)}
  let rf=null;const r=o.ref;if(r&&typeof r.src==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(r.src)&&[r.x,r.y,r.w,r.h,r.op].every(fin2))rf={src:r.src,x:r.x,y:r.y,w:r.w,h:r.h,op:Math.max(.05,Math.min(1,r.op))};
  const sy=o.doc.sym||{},sym={on:!!sy.on,kind:['v','h','q','r'].includes(sy.kind)?sy.kind:'v',n:fin2(sy.n)?Math.max(2,Math.min(24,Math.round(sy.n))):6,refl:sy.refl!==false,cx:fin2(sy.cx)?sy.cx:null,cy:fin2(sy.cy)?sy.cy:null,ang:fin2(sy.ang)?Math.max(-90,Math.min(90,sy.ang)):0};
  const g=o.grid||{};return{doc:{w:Math.round(w),h:Math.round(h),paths,sym,...(cleanLt(o.doc.lt)?{lt:cleanLt(o.doc.lt)}:{}),...(cleanGd(o.doc.gd).length?{gd:cleanGd(o.doc.gd)}:{}),layers,al:(fin2(o.doc.al)&&lids.has(Math.floor(o.doc.al)))?Math.floor(o.doc.al):layers[layers.length-1].id},ref:rf,insp:cleanGhost(o.insp),grid:{on:!!g.on,snap:!!g.snap,size:[10,20,25,50,100].includes(g.size)?g.size:50}}}
@@ -1808,7 +1809,7 @@ function syncMn(){const on=mnOn()&&!pv&&!styOpen&&!layOpen&&!gdpOpen&&!ltEd&&!gd
 let ltEd=false,ltG=null,ltPair=0;
 const ltOn=()=>!!(doc.lt&&doc.lt.on),ltSnap=()=>ltOn()&&doc.lt.snap,ltTan=()=>Math.tan(doc.lt.ang*Math.PI/180),snapOn=()=>grid.snap||ltSnap()||gdN();
 function cleanLt(o){if(!o||!Array.isArray(o.ws)||!o.ws.length||![o.x,o.y,o.asc,o.xh,o.desc].every(fin2))return null;const c=(v,a,b)=>Math.max(a,Math.min(b,v)),ws=o.ws.slice(0,12).map(v=>fin2(v)?c(v,4,8000):100),asc=c(o.asc,4,8000);
- return{on:!!o.on,snap:o.snap!==false,fol:o.fol!==false,x:o.x,y:o.y,asc,xh:c(o.xh,2,asc),desc:c(o.desc,0,8000),ang:c(fin2(o.ang)?o.ang:0,-45,45),ws,ks:ws.map((_,i)=>Array.isArray(o.ks)&&fin2(o.ks[i])?c(o.ks[i],-4000,4000):0),...(cleanCv(o.cv)?{cv:cleanCv(o.cv)}:{})}}
+ return{on:!!o.on,snap:o.snap!==false,fol:o.fol==='a'?'a':o.fol!==false,x:o.x,y:o.y,asc,xh:c(o.xh,2,asc),desc:c(o.desc,0,8000),ang:c(fin2(o.ang)?o.ang:0,-45,45),ws,ks:ws.map((_,i)=>Array.isArray(o.ks)&&fin2(o.ks[i])?c(o.ks[i],-4000,4000):0),...(cleanCv(o.cv)?{cv:cleanCv(o.cv)}:{})}}
 function ltNew(){const n=4,w=Math.min(doc.w*.8/(n+.12*(n-1)),doc.h*.75/1.95),k=w*.12,tot=n*w+(n-1)*k,asc=w*1.5,desc=w*.45,R=Math.round;return{on:true,snap:true,fol:true,x:R((doc.w-tot)/2),y:R((doc.h+asc-desc)/2),asc:R(asc),xh:R(w),desc:R(desc),ang:0,ws:Array(n).fill(R(w)),ks:Array(n).fill(R(k))}}
 function ltStarts(){const L=doc.lt,r=[];let x=L.x;L.ws.forEach((w,i)=>{r.push(x);x+=w+L.ks[i]});return r}
 const ltEnd=()=>{const s=ltStarts(),i=s.length-1;return s[i]+doc.lt.ws[i]},ltYs=()=>{const L=doc.lt;return[L.y,L.y-L.xh,L.y-L.asc,L.y+L.desc]},ltX=(X,y)=>X+(doc.lt.y-y)*ltTan();
@@ -1824,7 +1825,7 @@ function ltAssign(){const L=doc.lt,s=ltStarts(),tot=ltEnd()-L.x,H=L.asc+L.desc,o
   let c=0,bd=1e9;s.forEach((a,i)=>{const d=Math.max(a-cx,cx-a-L.ws[i],0)+Math.abs(cx-a-L.ws[i]/2)*1e-3;if(d<bd){bd=d;c=i}});out.push({u,c})}return out}
 function ltBegin(){if(!ltG)ltG=ltAssign()}
 /* aplica un cambio de anchos o espacios y arrastra el dibujo de cada celda */
-function ltChange(fn){ltBegin();const a=ltStarts();fn(doc.lt);if(!doc.lt.fol||ltBent())return;const b=ltStarts();for(const{u,c}of ltG){const d=(b[c]??a[c])-a[c];if(d)shiftUnit(u,d,0)}}
+function ltChange(fn){if(doc.lt.fol==='a'||(doc.lt.fol&&ltBent())){adRun(()=>fn(doc.lt),true);return}ltBegin();const a=ltStarts();fn(doc.lt);if(!doc.lt.fol||ltBent())return;const b=ltStarts();for(const{u,c}of ltG){const d=(b[c]??a[c])-a[c];if(d)shiftUnit(u,d,0)}}
 function ltDone(){ltG=null;commit()}
 function ltGuides(k,under){if(ltBent())return ltGuidesB(k,under);const L=doc.lt,s=ltStarts(),[b,x,a,d]=ltYs(),t=ltTan(),E=ltEnd(),pd=L.asc*.06,ln=(y,c,w,ds)=>`<path d="M${ltX(L.x,y)-pd} ${y}H${ltX(E,y)+pd}" stroke="${c}" stroke-width="${w*k}"${ds?` stroke-dasharray="${5*k} ${4*k}"`:''}/>`;
  let h='<g fill="none" pointer-events="none">';s.forEach((X,i)=>{const X2=X+L.ws[i],P=`M${ltX(X,a)} ${a}L${ltX(X2,a)} ${a}L${ltX(X2,d)} ${d}L${ltX(X,d)} ${d}Z`,m=X+L.ws[i]/2;h+=under?`<path d="${P}" fill="#12a594" fill-opacity=".07"/>`:`<path d="${P}" stroke="#12a594" stroke-opacity=".65" stroke-width="${k}"/><path d="M${ltX(m,a)} ${a}L${ltX(m,d)} ${d}" stroke="#12a594" stroke-opacity=".35" stroke-width="${k}" stroke-dasharray="${3*k} ${5*k}"/>`});
@@ -1833,7 +1834,7 @@ function ltHandles0(k){const L=doc.lt,[b,x,a,d]=ltYs(),s=ltStarts(),o=24*k,r=[];
 function ltHandlesMk(k){const f=v=>+v.toFixed(2);return'<g pointer-events="none">'+ltHandles(k).map(h=>{const c={k:'#a06bd8',ang:'#f5a524',cv:'#3b82f6',y:'#e5484d',xh:'#e5484d'}[h.t]||'#12a594',R=9*k,y0=h.y;let s=h.t==='k'?`<path d="M${f(h.x)} ${f(y0+R)}v${10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:h.t==='w'?`<path d="M${f(h.x)} ${f(y0-R)}v${-10*k}" stroke="${c}" stroke-width="${1.5*k}"/>`:'';s+=`<circle cx="${f(h.x)}" cy="${f(y0)}" r="${R}" fill="#fff" stroke="${c}" stroke-width="${2.4*k}"/>`;const q=3.6*k,[X,Y]=[f(h.x),f(y0)];
   s+=`<path fill="none" stroke="${c}" stroke-width="${1.7*k}" stroke-linecap="round" stroke-linejoin="round" d="${h.t==='ang'?`M${X-q} ${Y+q}L${X+q} ${Y-q}`:h.t==='k'||h.t==='w'?`M${X-q} ${Y}h${2*q}M${X-q*.3} ${Y-q*.7}l${-q*.7} ${q*.7}l${q*.7} ${q*.7}M${X+q*.3} ${Y-q*.7}l${q*.7} ${q*.7}l${-q*.7} ${q*.7}`:`M${X} ${Y-q}v${2*q}M${X-q*.7} ${Y-q*.3}l${q*.7} ${-q*.7}l${q*.7} ${q*.7}M${X-q*.7} ${Y+q*.3}l${q*.7} ${q*.7}l${q*.7} ${-q*.7}`}"/>`;return h.r?`<g transform="rotate(${f(h.r)} ${f(h.x)} ${f(h.y)})">${s}</g>`:s}).join('')+'</g>'}
 function ltDown(pt){const k=1/view.s;let b=null,bd=tolPx*1.25*k;for(const h of ltHandles(k)){const d=Math.hypot(pt.x-h.x,pt.y-h.y);if(d<bd){bd=d;b=h}}const L=doc.lt;g={t:'lt',h:b||{t:'mv'},p0:pt,L0:JSON.parse(JSON.stringify(L)),M0:ltBent()?ltMap():null,m:false};if(b&&(b.t==='w'||b.t==='k'))ltBegin()}
-function ltDrag(pt){if(g.h.t==='cv'){g.m=true;cvDrag(pt);return}let P0=g.p0;if(g.M0&&g.h.t!=='mv'){const F=q=>{const a=g.M0.inv(q.x,q.y);return{x:a[0],y:a[1]}};P0=F(P0);pt=F(pt)}const L=doc.lt,o=g.L0,h=g.h,dx=pt.x-P0.x,dy=pt.y-P0.y,R=Math.round;g.m=true;const G=v=>grid.snap?R(v/grid.size)*grid.size:R(v);
+function ltDrag0(pt){if(g.h.t==='cv'){g.m=true;cvDrag(pt);return}let P0=g.p0;if(g.M0&&g.h.t!=='mv'){const F=q=>{const a=g.M0.inv(q.x,q.y);return{x:a[0],y:a[1]}};P0=F(P0);pt=F(pt)}const L=doc.lt,o=g.L0,h=g.h,dx=pt.x-P0.x,dy=pt.y-P0.y,R=Math.round;g.m=true;const G=v=>grid.snap?R(v/grid.size)*grid.size:R(v);
  if(h.t==='mv'){L.x=G(o.x+dx);L.y=G(o.y+dy)}
  else if(h.t==='y'){const n=G(o.y+dy);L.y=Math.max(o.y-o.asc+4,n);const m=L.y-o.y;L.asc=o.asc+m;L.xh=Math.max(2,Math.min(L.asc,o.xh+m));L.desc=Math.max(0,o.desc-m)}
  else if(h.t==='asc'){L.asc=Math.max(4,L.xh,R(o.asc-dy))}else if(h.t==='xh')L.xh=Math.max(2,Math.min(L.asc,R(o.xh-dy)));else if(h.t==='desc')L.desc=Math.max(0,R(o.desc+dy));
@@ -1842,17 +1843,17 @@ function ltDrag(pt){if(g.h.t==='cv'){g.m=true;cvDrag(pt);return}let P0=g.p0;if(g
 /* panel */
 const ltAvg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function syncLt(){const L=doc.lt,on=ltOn();$('#lton').classList.toggle('on',on);$('#lton').textContent=on?'Activa':'Activar';$('#ltbox').hidden=!on;if(!on){ltEd=false;return}
- syncCv();$('#ltsn').classList.toggle('on',L.snap);$('#lted').classList.toggle('on',ltEd);$('#ltfol').classList.toggle('on',L.fol);const V={n:L.ws.length,w:ltAvg(L.ws),k:L.ws.length>1?ltAvg(L.ks.slice(0,-1)):L.ks[0],asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang},M=Math.max(doc.w,doc.h),mx={w:doc.w*.6,k:doc.w*.15,asc:M*.7,xh:M*.6,desc:M*.4};
+ syncCv();$('#ltsn').classList.toggle('on',L.snap);$('#lted').classList.toggle('on',ltEd);document.querySelectorAll('#ltfm button').forEach(b=>b.classList.toggle('on',b.dataset.v===(L.fol==='a'?'a':L.fol?'1':'0')));const V={n:L.ws.length,w:ltAvg(L.ws),k:L.ws.length>1?ltAvg(L.ks.slice(0,-1)):L.ks[0],asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang},M=Math.max(doc.w,doc.h),mx={w:doc.w*.6,k:doc.w*.15,asc:M*.7,xh:M*.6,desc:M*.4};
  for(const q in V){const el=$('#lt_'+q);if(mx[q]){el.max=Math.max(Math.ceil(mx[q]),Math.ceil(V[q]));el.min=q==='k'?-Math.ceil(mx[q]):q==='desc'?0:4}if(document.activeElement!==el||!ltG)el.value=Math.round(V[q]);$('#lt_'+q+'o').textContent=Math.round(V[q])+(q==='ang'?'°':'')}
- const n=L.ws.length;ltPair=Math.max(0,Math.min(n-2,ltPair));const sl=$('#ltpr');if(sl.options.length!==Math.max(0,n-1))sl.innerHTML=Array.from({length:n-1},(_,i)=>`<option value="${i}">${i+1} y ${i+2}</option>`).join('');sl.value=ltPair;$('#ltprr').hidden=n<2;$('#ltpv').textContent=n>1?Math.round(L.ks[ltPair]):'';$('#ltfit').hidden=!ghost;$('#ltfit').classList.toggle('on',!!(ghost&&ghost.fit))}
+ const n=L.ws.length;ltPair=Math.max(0,Math.min(n-2,ltPair));const sl=$('#ltpr');if(sl.options.length!==Math.max(0,n-1))sl.innerHTML=Array.from({length:n-1},(_,i)=>`<option value="${i}">${i+1} y ${i+2}</option>`).join('');sl.value=ltPair;$('#ltprr').hidden=n<2;$('#ltpv').textContent=n>1?Math.round(L.ks[ltPair]):'';$('#ltfit').parentElement.hidden=!ghost;$('#ltfit').classList.toggle('on',!!(ghost&&ghost.fit))}
 $('#lton').onclick=()=>{if(!doc.lt)doc.lt=ltNew();else doc.lt.on=!doc.lt.on;if(ghost)ghost.fit=doc.lt.on;saveGhost();commit();if(doc.lt.on)toast('Retícula lista: dibuja un signo por celda')};
-$('#ltsn').onclick=()=>{doc.lt.snap=!doc.lt.snap;commit()};$('#ltfol').onclick=()=>{doc.lt.fol=!doc.lt.fol;commit()};
+$('#ltsn').onclick=()=>{doc.lt.snap=!doc.lt.snap;commit()};
 $('#lted').onclick=()=>{ltEd=!ltEd;if(ltEd){gdEd=false;finishCur();ghMove=false;refMove=false;styOpen=false;ctxPos=null;toast('Arrastra los puntos. Dentro de la retícula, la mueves entera')}ui();draw()};
 const LTSET={n:v=>{ltChange(L=>{while(L.ws.length<v){const i=L.ws.length-1;L.ws.push(L.ws[i]);L.ks.push(L.ks[Math.max(0,i-1)])}L.ws.length=L.ks.length=v});ltG=null},w:v=>ltChange(L=>{const f=v/ltAvg(L.ws);L.ws=L.ws.map(x=>Math.max(4,x*f))}),k:v=>ltChange(L=>{const d=v-(L.ws.length>1?ltAvg(L.ks.slice(0,-1)):L.ks[0]);L.ks=L.ks.map(x=>x+d)}),asc:v=>{doc.lt.asc=Math.max(v,doc.lt.xh)},xh:v=>{doc.lt.xh=Math.min(v,doc.lt.asc)},desc:v=>{doc.lt.desc=v},ang:v=>{doc.lt.ang=v}};
-for(const q in LTSET){const el=$('#lt_'+q);el.oninput=()=>{LTSET[q](+el.value);$('#lt_'+q+'o').textContent=el.value+(q==='ang'?'°':'');draw()};el.onchange=ltDone}
+for(const q in LTSET){const el=$('#lt_'+q);el.oninput=()=>{adRun(()=>LTSET[q](+el.value),q==='n'||q==='w'||q==='k');$('#lt_'+q+'o').textContent=el.value+(q==='ang'?'°':'');draw()};el.onchange=ltDone}
 $('#ltpr').onchange=e=>{ltPair=+e.target.value;syncLt()};
 const ltNudge=s=>{const L=doc.lt,st=Math.max(1,Math.round(ltAvg(L.ws)*.02));ltChange(l=>l.ks[ltPair]=Math.max(-l.ws[ltPair]*.9,l.ks[ltPair]+s*st));ltDone()};$('#ltpm').onclick=()=>ltNudge(-1);$('#ltpp').onclick=()=>ltNudge(1);
-$('#ltcen').onclick=()=>{if(ltBent()){cvCenter();return}const L=doc.lt,dx=Math.round((doc.w-(ltEnd()-L.x))/2-L.x),dy=Math.round((doc.h+L.asc-L.desc)/2-L.y);if(L.fol){for(const{u}of ltAssign())shiftUnit(u,dx,dy)}L.x+=dx;L.y+=dy;commit()};
+$('#ltcen').onclick=()=>{if(ltBent()){adRun(cvCenter0);commit();return}const L=doc.lt,dx=Math.round((doc.w-(ltEnd()-L.x))/2-L.x),dy=Math.round((doc.h+L.asc-L.desc)/2-L.y);if(L.fol==='a')adRun(()=>{L.x+=dx;L.y+=dy});else{if(L.fol){for(const{u}of ltAssign())shiftUnit(u,dx,dy)}L.x+=dx;L.y+=dy}commit()};
 $('#ltfit').onclick=()=>{ghost.fit=!ghost.fit;if(!ghost.fit){const f=ghost.op;setGhost(ghost.rec);ghost.fit=false;ghost.op=f}saveGhost();ui();draw()};
 
 /* ---------- guías (etapa 33) ----------
@@ -1940,7 +1941,7 @@ function inspPaths(rec,L){const{f,res:R0,gro:w}=rec,n=L?L.ws.length:rec.n,U=L?L.
     if(f==='geo')out.push({nodes:fitNodes(pts),closed:false,fill:'none',stroke:col,sw:w,cap:L?'square':'butt',join:'miter',g});
     else out.push({nodes:fitNodes(pts),closed:false,fill:'none',stroke:col,sw:w*1.24,nb:92,na:rec.pl,g})}}
   x+=cw+w*.6+rec.esp}
- if(L){for(const p of out){xformPath(p,cloneP(p),[U,0,0,U,L.x,L.y-L.asc]);p.sw*=U}if(L.cv&&ltBent()){const M=ltMap(L),G={};for(const p of out)(G[p.g]=G[p.g]||[]).push(p);for(const k in G){const c=midB(G[k]);for(const p of G[k])bendPath(p,M,c)}}return{fit:true,paths:out}}
+ if(L){for(const p of out){xformPath(p,cloneP(p),[U,0,0,U,L.x,L.y-L.asc]);p.sw*=U}if(L.cv&&ltBent()){const G={};for(const p of out)(G[p.g]=G[p.g]||[]).push(p);for(const k in G){const c=midB(G[k]);for(const p of G[k])flPut(p,flRaw(p),L,c)}}return{fit:true,paths:out}}
  const b=unionRaw(out,p=>{if(isBrush(p)&&brushRaw(p).b)return{...brushRaw(p).b};const q=bounds(p),e=p.sw/2;return{x0:q.x0-e,y0:q.y0-e,x1:q.x1+e,y1:q.y1+e}});for(const p of out)xformPath(p,cloneP(p),[1,0,0,1,-b.x0,-b.y0]);return{w:b.x1-b.x0,h:b.y1-b.y0,paths:out}}
 const inspMk=(r,u)=>r.paths.map((p,i)=>pathMarkup(p,u+i)).join(''),inspSVG=(rec,u)=>{const r=inspPaths(rec),m=Math.max(r.w,r.h)*.04+2;return`<svg viewBox="${-m} ${-m} ${r.w+2*m} ${r.h+2*m}" aria-hidden="true">${inspMk(r,u)}</svg>`};
 
@@ -1958,8 +1959,8 @@ function cvLine(c){const q=[],n=c.q,k=c.cl?n.length:n.length-1;for(let i=0;i<k;i
  if(q[q.length-1][0]<q[0][0])q.reverse();return q}
 const cub=(S,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return[a*S[0][0]+b*S[1][0]+c*S[2][0]+d*S[3][0],a*S[0][1]+b*S[1][1]+c*S[2][1]+d*S[3][1]]};
 const cvMono=c=>{const q=cvLine(c);if(c.cl)return false;for(let i=1;i<q.length;i++)if(q[i][0]-q[i-1][0]<-.01)return false;return q[q.length-1][0]-q[0][0]>4};
-let ltMC={k:'',m:null};
-function ltMap(L){L=L||doc.lt;const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.ws,L.ks,L.cv,doc.h]);if(ltMC.k===key)return ltMC.m;
+const ltMC=new Map();
+function ltMap(L){L=L||doc.lt;const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.ws,L.ks,L.cv,doc.h]);if(ltMC.has(key))return ltMC.get(key);if(ltMC.size>5)ltMC.delete(ltMC.keys().next().value);
  const c=L.cv,T=Math.max(1,cvTot(L)),mid=L.x+T/2,pad=T*.6+L.asc+L.desc,N=1000,x0=L.x-pad,st=(T+2*pad)/N,X=[],Y=[],A=[];/* A: giro de la letra; la normal hacia arriba es (sin A, −cos A) */
  if(c.t==='arco'){const th=cvAmt(L)*Math.PI/180,fl=Math.abs(th)<.002;
   if(c.m==='g'){const R=fl?0:T/th,sg=fl?0:R*(1-Math.cos(th/2))/2;for(let i=0;i<=N;i++){const s=x0+i*st-mid,f=fl?0:s/R;X.push(fl?mid+s:mid+R*Math.sin(f));Y.push(L.y+(fl?0:R*(1-Math.cos(f)))-sg);A.push(f)}}
@@ -1978,26 +1979,25 @@ function ltMap(L){L=L||doc.lt;const key=JSON.stringify([L.x,L.y,L.asc,L.desc,L.w
  const at=x=>{const q=Math.max(0,Math.min(N,(x-x0)/st)),i=Math.min(N-1,Math.floor(q)),k=(x-x0)/st-i;return[X[i]+(X[i+1]-X[i])*k,Y[i]+(Y[i+1]-Y[i])*k,A[i]+(A[i+1]-A[i])*Math.max(0,Math.min(1,k))]},
  W=(x,y)=>{const[a,b,t]=at(x),h=L.y-y;return[a+h*Math.sin(t),b-h*Math.cos(t)]},
  inv=(wx,wy)=>{let best=null,bs=1e18,f0=null;for(let i=0;i<=N;i++){const dx=wx-X[i],dy=wy-Y[i],f=dx*Math.cos(A[i])+dy*Math.sin(A[i]);if(f0!==null&&(f0>=0)!==(f>=0)){const x=x0+(i-1+f0/((f0-f)||1))*st,[a,b,t]=at(x),h=(wx-a)*Math.sin(t)-(wy-b)*Math.cos(t),s=Math.max(0,h-L.asc,-L.desc-h)*4+Math.max(0,L.x-x,x-L.x-T)+Math.abs(h)*.01;if(s<bs){bs=s;best=[x,L.y-h]}}f0=f}return best||[wx,wy]};
- const m={W,inv,giro:x=>at(x)[2],T,mid};ltMC={k:key,m};return m}
+ const m={W,inv,giro:x=>at(x)[2],T,mid,asc:L.asc};ltMC.set(key,m);return m}
 /* derivada local del doblado, como matriz */
 function bendJ(M,x,y){const e=.5,a=M.W(x-e,y),b=M.W(x+e,y),c=M.W(x,y-e),d=M.W(x,y+e);return[(b[0]-a[0])/(2*e),(b[1]-a[1])/(2*e),(d[0]-c[0])/(2*e),(d[1]-c[1])/(2*e),0,0]}
 /* dobla una lista de nodos con los menos nodos posibles */
-function bendNodes(ns,closed,M,tol){const n=ns.length,k=closed?n:n-1,W=M.W,out=[],mk=(p,s)=>({x:p[0],y:p[1],i:[0,0],o:[0,0],s:!!s});if(!n)return[];out.push(mk(W(ns[0].x,ns[0].y),ns[0].s));
+function bendNodes(ns,closed,M,tol,cnt){const n=ns.length,k=closed?n:n-1,W=M.W,out=[],mk=(p,s)=>({x:p[0],y:p[1],i:[0,0],o:[0,0],s:!!s});if(!n)return[];out.push(mk(W(ns[0].x,ns[0].y),ns[0].s));
  for(let a=0;a<k;a++){let S=segPts(ns[a],ns[(a+1)%n]);if(S[0][0]===S[1][0]&&S[0][1]===S[1][1]&&S[2][0]===S[3][0]&&S[2][1]===S[3][1])S=[S[0],v2.add(S[0],v2.mul(v2.sub(S[3],S[0]),1/3)),v2.add(S[0],v2.mul(v2.sub(S[3],S[0]),2/3)),S[3]];
   const C=t=>{const q=cub(S,t);return W(q[0],q[1])},D=t=>{const q=cub(S,t),u=1-t,d=[0,1].map(i=>3*(u*u*(S[1][i]-S[0][i])+2*u*t*(S[2][i]-S[1][i])+t*t*(S[3][i]-S[2][i]))),J=bendJ(M,q[0],q[1]);return[J[0]*d[0]+J[2]*d[1],J[1]*d[0]+J[3]*d[1]]};
   const p0=C(0),p1=C(1),L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);let ps=null;
   if(L>1e-6&&[.12,.3,.5,.7,.88].every(t=>{const q=C(t),w=((q[0]-p0[0])*(p1[0]-p0[0])+(q[1]-p0[1])*(p1[1]-p0[1]))/L;return w>=0&&w<=L&&Math.abs((p1[0]-p0[0])*(q[1]-p0[1])-(p1[1]-p0[1])*(q[0]-p0[0]))/L<Math.min(.12,tol*.4)}))ps=[[p0,p0,p1,p1]];
   for(let m=1;!ps&&m<=10;m++){const Q=[];let ok=true;for(let j=0;j<m&&(ok||m===10);j++){const a=j/m,b=(j+1)/m,h=1/(3*m),A=C(a),B=C(b),q=[A,v2.add(A,v2.mul(D(a),h)),v2.sub(B,v2.mul(D(b),h)),B];Q.push(q);for(const t of[.2,.4,.5,.6,.8]){const u=cub(q,t),v=C(a+(b-a)*t);if(Math.hypot(u[0]-v[0],u[1]-v[1])>tol)ok=false}}if(ok||m===10)ps=Q}
-  ps.forEach((q,j)=>{const l=out[out.length-1];l.o=v2.sub(q[1],q[0]);const z=j===ps.length-1;if(z&&closed&&a===k-1){out[0].i=v2.sub(q[2],q[3]);return}const e=mk(q[3],z?ns[(a+1)%n].s:true);e.i=v2.sub(q[2],q[3]);out.push(e)})}
+  if(cnt)cnt.push(ps.length);ps.forEach((q,j)=>{const l=out[out.length-1];l.o=v2.sub(q[1],q[0]);const z=j===ps.length-1;if(z&&closed&&a===k-1){out[0].i=v2.sub(q[2],q[3]);return}const e=mk(q[3],z?ns[(a+1)%n].s:true);e.i=v2.sub(q[2],q[3]);out.push(e)})}
  return out}
 /* c = centro (en plano) de la letra: de ahí salen el giro de la plumilla y los degradados */
-function bendPath(p,M,c){const tol=Math.max(.15,Math.min(.8,doc.lt.asc*.002)),J=bendJ(M,c[0],c[1]);
+function bendPath(p,M,c){const tol=Math.max(.15,Math.min(.8,M.asc*.002)),J=bendJ(M,c[0],c[1]);
  if(p.nb>0){const g=M.giro(c[0]);if(g)p.na=turnA(lv(p,'na'),[Math.cos(g),Math.sin(g),-Math.sin(g),Math.cos(g),0,0])}
  for(const[k,n]of[['c0',p.nodes[0]],['c1',p.nodes[p.nodes.length-1]]])if(p[k]!=null)p[k]=turnA(p[k],bendJ(M,n.x,n.y));
  const o=M.W(c[0],c[1]),m=[J[0],J[1],J[2],J[3],o[0]-J[0]*c[0]-J[2]*c[1],o[1]-J[1]*c[0]-J[3]*c[1]];if(p.gf)p.gf=gxf(p.gf,m);if(p.gs)p.gs=gxf(p.gs,m);
- p.nodes=bendNodes(p.nodes,p.closed,M,tol);if(p.holes)p.holes=p.holes.map(h=>bendNodes(h,true,M,tol))}
+ const C={n:[],h:[]};p.nodes=bendNodes(p.nodes,p.closed,M,tol,C.n);if(p.holes)p.holes=p.holes.map((h,i)=>bendNodes(h,true,M,tol,C.h[i]=[]));return C}
 const midB=ps=>{const b=unionRaw(ps);return[(b.x0+b.x1)/2,(b.y0+b.y1)/2]};
-function bendNow(){finishCur();if(!ltOn()||!ltBent())return;const sl=hasSel()?targets():[],U=sl.length?unitsOf(sl):ltAssign().map(q=>q.u);if(!U.length){toast('Dibuja o selecciona primero tus letras sobre la retícula recta');return}const M=ltMap();let n=0;for(const u of U){const c=midB(u.paths);for(const p of u.paths){bendPath(p,M,c);n++}}selN=-1;selH=null;commit();toast('Doblado. Si no te gusta: deshaz, ajusta la base y dobla otra vez')}
 /* guías dobladas */
 function ltGuidesB(k,under){const L=doc.lt,M=ltMap(),s=ltStarts(),[b,x,a,d]=ltYs(),E=ltEnd(),pd=L.asc*.06,f=v=>v.toFixed(1),run=(X,x2,y,m)=>{const n=m||Math.max(6,Math.ceil(Math.abs(x2-X)/(M.T/90))),r=[];for(let i=0;i<=n;i++){const q=M.W(X+(x2-X)*i/n,y);r.push(f(q[0])+' '+f(q[1]))}return r},side=(X,y0,y1)=>Array.from({length:7},(_,i)=>{const y=y0+(y1-y0)*i/6,q=M.W(ltX(X,y),y);return f(q[0])+' '+f(q[1])}),ln=(y,c,w,ds)=>`<path d="M${run(ltX(L.x,y)-pd,ltX(E,y)+pd,y).join('L')}" stroke="${c}" stroke-width="${w*k}"${ds?` stroke-dasharray="${5*k} ${4*k}"`:''}/>`;
  let h='<g fill="none" pointer-events="none" stroke-linejoin="round">';s.forEach((X,i)=>{const X2=X+L.ws[i],P='M'+[...run(ltX(X,a),ltX(X2,a),a,18),...side(X2,a,d),...run(ltX(X2,d),ltX(X,d),d,18),...side(X,d,a)].join('L')+'Z';h+=under?`<path d="${P}" fill="#12a594" fill-opacity=".07"/>`:`<path d="${P}" stroke="#12a594" stroke-opacity=".65" stroke-width="${k}"/><path d="M${side(X+L.ws[i]/2,a,d).join('L')}" stroke="#12a594" stroke-opacity=".35" stroke-width="${k}" stroke-dasharray="${3*k} ${5*k}"/>`});
@@ -2012,14 +2012,65 @@ function cvDrag(pt){const L=doc.lt,o=g.L0,c=L.cv,dy=pt.y-g.p0.y;if(c.t==='onda')
 /* panel */
 const cvGet=()=>doc.lt.cv||(doc.lt.cv={t:'r',a:90,h:Math.round(doc.lt.xh*.35),n:1,m:'g'});
 function cvTake(){const p=hasSel()?targets().find(q=>!q.mt&&q.nodes.length>1):null;if(!p)return false;const L=doc.lt;Object.assign(cvGet(),{q:JSON.parse(JSON.stringify(p.nodes)),cl:!!p.closed,x:L.x,y:L.y});return true}
-function syncCv(){const c=doc.lt.cv||{t:'r'},b=ltBent();document.querySelectorAll('#cvt button').forEach(e=>e.classList.toggle('on',e.dataset.v===(b?c.t:'r')));$('#cvbox').hidden=!b;$('#ltfol').hidden=b;if(!b)return;document.querySelectorAll('#cvm button').forEach(e=>e.classList.toggle('on',e.dataset.v===c.m));$('#cvar').hidden=c.t==='tr';$('#cvnr').hidden=c.t!=='onda';$('#cvtr').hidden=c.t!=='tr';if(c.t==='tr')return;
+function syncCv(){const c=doc.lt.cv||{t:'r'},b=ltBent();document.querySelectorAll('#cvt button').forEach(e=>e.classList.toggle('on',e.dataset.v===(b?c.t:'r')));$('#cvbox').hidden=!b;if(!b)return;document.querySelectorAll('#cvm button').forEach(e=>e.classList.toggle('on',e.dataset.v===c.m));$('#cvar').hidden=c.t==='tr';$('#cvnr').hidden=c.t!=='onda';$('#cvtr').hidden=c.t!=='tr';if(c.t==='tr')return;
  const v=cvAmt(doc.lt),e=$('#cv_a');e.min=-Math.floor(cvMax(doc.lt,false));e.max=Math.floor(cvMax(doc.lt,true));if(document.activeElement!==e)e.value=v;$('#cv_al').textContent=c.t==='arco'?'Curva':'Altura';$('#cv_ao').textContent=Math.round(v)+(c.t==='arco'?'°':'');if(document.activeElement!==$('#cv_n'))$('#cv_n').value=c.n;$('#cv_no').textContent=c.n}
-$('#cvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;finishCur();const v=b.dataset.v,c=cvGet();if(v==='tr'){const got=cvTake();if(!got&&!c.q){toast('Primero dibuja tu línea con Pluma o Lápiz, selecciónala y toca «Mi trazo»');return}if(c.t!=='tr')c.m='g';if(got)toast('Tu línea ya es la base. La puedes borrar u ocultar: la retícula guarda su copia')}else if(v!==c.t&&v!=='r')c.m=v==='onda'?'p':'g';c.t=v;commit()};
-$('#cvm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cvGet();if(b.dataset.v==='p'&&c.t==='tr'&&!cvMono(c)){toast('Con letras paradas la línea debe avanzar de izquierda a derecha, sin regresarse');return}c.m=b.dataset.v;commit()};
-$('#cv_a').oninput=e=>{const c=cvGet(),v=+e.target.value;c[c.t==='arco'?'a':'h']=v;$('#cv_ao').textContent=v+(c.t==='arco'?'°':'');draw()};$('#cv_n').oninput=e=>{cvGet().n=+e.target.value;$('#cv_no').textContent=e.target.value;draw()};for(const q of['a','n'])$('#cv_'+q).onchange=()=>commit();
-$('#cvfill').onclick=()=>{const L=doc.lt,q=cvLine(L.cv),l=q.reduce((t,p,i)=>i?t+Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0,0),w=L.cv.m==='p'?Math.abs(q[q.length-1][0]-q[0][0]):l*(L.cv.cl?.94:1),f=Math.max(.02,w/cvTot(L));L.ws=L.ws.map(v=>Math.max(4,v*f));L.ks=L.ks.map(v=>v*f);for(const k of['asc','xh','desc'])L[k]*=f;doc.lt={...cleanLt(L)};commit()};
+$('#cvt').onclick=e=>{const b=e.target.closest('button');if(!b)return;finishCur();const v=b.dataset.v,c=cvGet();if(doc.lt.fol==='a')adBegin('a');if(v==='tr'){const got=cvTake();if(!got&&!c.q){toast('Primero dibuja tu línea con Pluma o Lápiz, selecciónala y toca «Mi trazo»');return}if(c.t!=='tr')c.m='g';if(got)toast('Tu línea ya es la base. La puedes borrar u ocultar: la retícula guarda su copia')}else if(v!==c.t&&v!=='r')c.m=v==='onda'?'p':'g';c.t=v;if(LA)adApply();commit()};
+$('#cvm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=cvGet();if(b.dataset.v==='p'&&c.t==='tr'&&!cvMono(c)){toast('Con letras paradas la línea debe avanzar de izquierda a derecha, sin regresarse');return}adRun(()=>{c.m=b.dataset.v});commit()};
+$('#cv_a').oninput=e=>{const c=cvGet(),v=+e.target.value;adRun(()=>{c[c.t==='arco'?'a':'h']=v});$('#cv_ao').textContent=v+(c.t==='arco'?'°':'');draw()};$('#cv_n').oninput=e=>{adRun(()=>{cvGet().n=+e.target.value});$('#cv_no').textContent=e.target.value;draw()};for(const q of['a','n'])$('#cv_'+q).onchange=()=>commit();
+$('#cvfill').onclick=()=>{const L=doc.lt,q=cvLine(L.cv),l=q.reduce((t,p,i)=>i?t+Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0,0),w=L.cv.m==='p'?Math.abs(q[q.length-1][0]-q[0][0]):l*(L.cv.cl?.94:1),f=Math.max(.02,w/cvTot(L));adRun(()=>{L.ws=L.ws.map(v=>Math.max(4,v*f));L.ks=L.ks.map(v=>v*f);for(const k of['asc','xh','desc'])L[k]*=f;doc.lt={...cleanLt(L)}},true);commit()};
+function cvCenter0(){const L=doc.lt,M=ltMap(),[,,a,d]=ltYs(),E=ltEnd();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<=60;i++)for(const y of[a,d]){const q=M.W(ltX(L.x+(E-L.x)*i/60,y),y);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}L.x+=Math.round(doc.w/2-(x0+x1)/2);L.y+=Math.round(doc.h/2-(y0+y1)/2)}
+
+/* ---------- la retícula adapta el dibujo (etapa 38) ----------
+   Cada letra tiene una versión recta («plano»). Con la base recta es el dibujo mismo; con la base curva se guarda en p.fl = {n,h,na,c0,c1,gf,gs,c:centro,cl,L:retícula con la que se dobló}.
+   Al empezar un cambio (adBegin) se toma el plano de cada letra; en cada paso (adApply) se reacomoda de la retícula inicial a la nueva y se vuelve a doblar desde ahí, así nunca se dobla sobre lo doblado.
+   Si alguien editó la letra ya doblada, adFlat() lo nota comparando con lo que da el doblado y regresa al plano solo los tramos cambiados. */
+const FLK=['na','c0','c1','gf','gs'],jc=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o)),ltCore=L=>({x:L.x,y:L.y,asc:L.asc,xh:L.xh,desc:L.desc,ang:L.ang,ws:[...L.ws],ks:[...L.ks],...(L.cv&&cleanCv(L.cv)?{cv:cleanCv(L.cv)}:{})}),ltKey=L=>JSON.stringify(ltCore(L)),bentL=L=>!!L.cv&&L.cv.t!=='r'&&(L.cv.t!=='tr'||!!L.cv.q);
+function cleanFl(f){if(!f||typeof f!=='object')return null;const n=cleanNodes(f.n),L=cleanLt(f.L);if(!n||n.length<2||!L||!L.cv||!bentL(L)||!Array.isArray(f.c)||!f.c.slice(0,2).every(fin2)||f.c.length<2)return null;const o={n,h:Array.isArray(f.h)?f.h.map(cleanNodes).filter(Boolean):[],c:[f.c[0],f.c[1]],cl:f.cl===true,L:ltCore(L)};for(const k of['na','c0','c1'])if(fin2(f[k]))o[k]=f[k];for(const k of['gf','gs']){const g=cleanGrad(f[k]);if(g)o[k]=g}return o}
+const flRaw=p=>{const F={n:jc(p.nodes),h:jc(p.holes||[])};for(const k of FLK)if(p[k]!=null)F[k]=jc(p[k]);return F},flBox=Fs=>unionRaw(Fs.map(F=>({nodes:F.n,holes:F.h,closed:true}))),flMid=Fs=>{const b=flBox(Fs);return[(b.x0+b.x1)/2,(b.y0+b.y1)/2]};
+/* pone en p la versión recta F, doblada con L si la base es curva */
+function flPut(p,F,L,c){p.nodes=jc(F.n);if(F.h.length)p.holes=jc(F.h);else delete p.holes;for(const k of FLK)if(F[k]!=null)p[k]=jc(F[k]);else delete p[k];if(!bentL(L)){delete p.fl;return}p.fl={...jc(F),c:[...c],cl:!!p.closed,L:ltCore(L)};bendPath(p,ltMap(L),c)}
+const segEq=(a,b)=>a[0].x===b[0].x&&a[0].y===b[0].y&&a[0].o[0]===b[0].o[0]&&a[0].o[1]===b[0].o[1]&&a[1].x===b[1].x&&a[1].y===b[1].y&&a[1].i[0]===b[1].i[0]&&a[1].i[1]===b[1].i[1],segsN=(n,cl)=>{const r=[];for(let i=0;i<n.length-1;i++)r.push([n[i],n[i+1]]);if(cl&&n.length>1)r.push([n[n.length-1],n[0]]);return r};
+/* de doblado a recto: los tramos intactos recuperan el original exacto; los demás se enderezan */
+function unbend(cur,cl,M,flat,bent,cnt){const I={W:M.inv},A=segsN(cur,cl),same=bent&&A.length?segsN(bent,cl):[],nA=A.length,nB=same.length;let hit=new Array(nA).fill(-1);
+ if(nA===nB)A.forEach((s,i)=>{if(segEq(s,same[i]))hit[i]=i});else if(nB){let i=0;while(i<nA&&i<nB&&segEq(A[i],same[i])){hit[i]=i;i++}let j=0;while(nA-1-j>=i&&nB-1-j>=i&&segEq(A[nA-1-j],same[nB-1-j])){hit[nA-1-j]=nB-1-j;j++}}
+ const st=[];let q=0;(cnt||[]).forEach((c,f)=>{st[q]={f,c};q+=c});const FS=flat?segsN(flat,cl):[],out=[],push=(a,b,s)=>out.push({p:[a.x,a.y],o:[...a.o],i:[...b.i],e:[b.x,b.y],s});
+ for(let i=0;i<nA;){const h=hit[i],z=h>=0&&st[h];let ok=!!z;for(let k=1;ok&&k<z.c;k++)if(hit[i+k]!==h+k)ok=false;if(ok){const[a,b]=FS[z.f];push(a,b,a.s);i+=z.c;continue}const u=bendNodes(A[i],false,I,.12);for(let k=0;k<u.length-1;k++)push(u[k],u[k+1],k?true:A[i][0].s);i++}
+ if(!out.length)return jc(cur);const N=out.map((s,i)=>({x:s.p[0],y:s.p[1],i:i?[...out[i-1].i]:cl?[...out[out.length-1].i]:[0,0],o:[...s.o],s:!!s.s}));if(!cl){const e=out[out.length-1],l=cur[cur.length-1];N.push({x:e.e[0],y:e.e[1],i:[...e.i],o:[0,0],s:!!l.s})}return N}
+const invM=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9,a=m[3]/d,b=-m[1]/d,c=-m[2]/d,e=m[0]/d;return[a,b,c,e,-(a*m[4]+c*m[5]),-(b*m[4]+e*m[5])]};
+/* versión recta de un trazo que está sobre la curva de L */
+function adFlat(p,L){const M=ltMap(L),k=ltKey(L),fl=p.fl&&ltKey(p.fl.L)===k?p.fl:null;let q=null,cn=null;
+ if(fl){q={nodes:jc(fl.n),closed:fl.cl,holes:jc(fl.h),nb:p.nb,stroke:p.stroke};for(const x of FLK)if(fl[x]!=null)q[x]=jc(fl[x]);cn=bendPath(q,M,fl.c);if(!!p.closed===fl.cl&&JSON.stringify([q.nodes,q.holes])===JSON.stringify([p.nodes,p.holes||[]])&&FLK.every(x=>JSON.stringify(q[x])===JSON.stringify(p[x]))){const F={n:jc(fl.n),h:jc(fl.h)};for(const x of FLK)if(fl[x]!=null)F[x]=jc(fl[x]);return F}}
+ const ok=q&&!!p.closed===fl.cl,F={n:ok?unbend(p.nodes,p.closed,M,fl.n,q.nodes,cn.n):unbend(p.nodes,p.closed,M),h:(p.holes||[]).map((h,i)=>ok&&fl.h[i]?unbend(h,true,M,fl.h[i],q.holes[i],cn.h[i]):unbend(h,true,M))},c=fl?fl.c:flMid([F]);
+ for(const x of FLK){if(p[x]==null)continue;if(fl&&fl[x]!=null&&JSON.stringify(q[x])===JSON.stringify(p[x])){F[x]=jc(fl[x]);continue}const J=bendJ(M,c[0],c[1]);
+  if(x==='na'){const g=-M.giro(c[0]);F.na=p.nb>0&&g?turnA(p.na,[Math.cos(g),Math.sin(g),-Math.sin(g),Math.cos(g),0,0]):p.na}else if(x==='c0'||x==='c1'){const n=x==='c0'?F.n[0]:F.n[F.n.length-1];F[x]=turnA(p[x],invM(bendJ(M,n.x,n.y)))}else{const o=M.W(c[0],c[1]);F[x]=gxf(p[x],invM([J[0],J[1],J[2],J[3],o[0]-J[0]*c[0]-J[2]*c[1],o[1]-J[1]*c[0]-J[3]*c[1]]))}}return F}
+const stOf=L=>{const r=[];let x=L.x;L.ws.forEach((w,i)=>{r.push(x);x+=w+L.ks[i]});return r};
+/* celda de una letra recta: índice, −1 si abarca varias, null si no es de la retícula */
+function adCell(b,L){const s=stOf(L),n=s.length-1,E=s[n]+L.ws[n],tot=E-L.x,H=L.asc+L.desc,W=b.x1-b.x0,cy=(b.y0+b.y1)/2,t=Math.tan(L.ang*Math.PI/180),cx=(b.x0+b.x1)/2-(L.y-cy)*t;if(cy<L.y-L.asc-H*.25||cy>L.y+L.desc+H*.25||cx<L.x-L.ws[0]*.5||cx>E+L.ws[n]*.5)return null;
+ if(b.x0<L.x-1&&b.x1>E+1&&b.y0<L.y-L.asc-1&&b.y1>L.y+L.desc+1)return null;if(n&&W-H*Math.abs(t)>Math.max(tot*.6,Math.max(...L.ws)*1.7))return-1;let c=0,bd=1e9;s.forEach((a,i)=>{const d=Math.max(a-cx,cx-a-L.ws[i],0)+Math.abs(cx-a-L.ws[i]/2)*1e-3;if(d<bd){bd=d;c=i}});return c}
+const plin=(A,B)=>v=>{const n=A.length-1;if(v<=A[0])return B[0]+v-A[0];if(v>=A[n])return B[n]+v-A[n];let i=0;while(v>A[i+1])i++;return B[i]+(v-A[i])*(B[i+1]-B[i])/(A[i+1]-A[i])};
+/* lleva un punto recto de su lugar en la retícula a al mismo lugar en la retícula b; m='a' adapta, si no solo recorre */
+function adR(a,b,c,m){const s0=stOf(a),s1=stOf(b),t0=Math.tan(a.ang*Math.PI/180),t1=Math.tan(b.ang*Math.PI/180),Z=L=>{const d=Math.max(1,L.desc),x=Math.max(1,L.xh);return[-d,0,x,x+Math.max(1,L.asc-L.xh)]},zh=plin(Z(a),Z(b));if(c>=0&&s1[c]===undefined)return null;let fx;
+ if(m!=='a')fx=c<0?x=>x:x=>x+s1[c]-s0[c];else if(c>=0)fx=x=>s1[c]+(x-s0[c])*b.ws[c]/a.ws[c];else{const K=(L,s)=>{const e=s[s.length-1]+L.ws[s.length-1],r=s0.length===s1.length?[L.x,...s.map((v,i)=>v+L.ws[i]/2),e]:[L.x,e];for(let i=1;i<r.length;i++)r[i]=Math.max(r[i],r[i-1]+1);return r};fx=plin(K(a,s0),K(b,s1))}
+ return(x,y)=>{const h=a.y-y,X=fx(x-h*t0),g=m==='a'?zh(h):h;return m==='a'?[X+g*t1,b.y-g]:[X+h*t0,y]}}
+function adWarp(F,R){const f=ns=>ns.map(n=>{const p=R(n.x,n.y),H=h=>{if(!h[0]&&!h[1])return[0,0];const q=R(n.x+h[0],n.y+h[1]);return[q[0]-p[0],q[1]-p[1]]},o={x:p[0],y:p[1],i:H(n.i),o:H(n.o),s:n.s},a=Math.hypot(...o.i),b=Math.hypot(...o.o);if(n.s&&a>.01&&b>.01&&cosA(n.i,n.o)<-.9999&&cosA(o.i,o.o)>-.999999){const d=v2.nrm(v2.sub(o.o,o.i));o.o=v2.mul(d,b);o.i=v2.mul(d,-a)}return o}),G={...jc(F),n:f(F.n),h:F.h.map(f)};for(const k of['gf','gs'])if(G[k])G[k].pts=G[k].pts.map(q=>R(q[0],q[1]));return G}
+let LA=null,adN=0;
+const adBase=(p,L)=>!!(L.cv&&L.cv.t==='tr'&&L.cv.q&&JSON.stringify(cleanNodes(p.nodes))===JSON.stringify(L.cv.q));
+function adBegin(m){if(LA&&LA.m===m)return;const L=ltCore(doc.lt),b=bentL(L),key=ltKey(L),U=[];
+ for(const u of unitsOf(doc.paths.filter(p=>pk(p)&&p.nodes.length>1))){if(u.paths.some(p=>adBase(p,L)))continue;const on=u.paths.some(p=>p.fl&&ltKey(p.fl.L)===key);if(m!=='a'&&!on)continue;
+  if(b&&!on){const q=midB(u.paths),w=ltMap(L).inv(q[0],q[1]);if(adCell({x0:w[0],x1:w[0],y0:w[1],y1:w[1]},L)===null)continue}
+  const Fs=u.paths.map(p=>b?adFlat(p,L):flRaw(p)),c=adCell(flBox(Fs),L);if(c===null){if(on)for(const p of u.paths)delete p.fl;continue}U.push({u,Fs,c,o:u.paths.map(p=>JSON.stringify({...flRaw(p),fl:p.fl}))})}LA={L,key,m,U}}
+function adApply(){const A=LA,L=ltCore(doc.lt),same=ltKey(L)===A.key;for(const t of A.U){const R=same?null:adR(A.L,L,t.c,A.m);if(!R||t.u.paths.some(p=>L.cv&&L.cv.t==='tr'&&t.o.length===1&&JSON.stringify(cleanNodes(t.Fs[0].n))===JSON.stringify(L.cv.q))){t.u.paths.forEach((p,i)=>{const o=JSON.parse(t.o[i]);p.nodes=o.n;if(o.h.length)p.holes=o.h;else delete p.holes;for(const k of FLK)if(o[k]!=null)p[k]=o[k];else delete p[k];if(o.fl)p.fl=o.fl;else delete p.fl});continue}
+  const G=t.Fs.map(F=>adWarp(F,R)),c=flMid(G);t.u.paths.forEach((p,i)=>flPut(p,G[i],L,c))}}
+/* envuelve cualquier cambio de la retícula; w = cambio de anchos o espacios */
+function adRun(fn,w){const f=doc.lt.fol,m=f==='a'?'a':f&&w&&ltBent()?'s':null;if(!m||adN){fn();return}adBegin(m);adN++;try{fn()}finally{adN--}adApply()}
+function ltDrag(pt){adRun(()=>ltDrag0(pt))}
+$('#ltfm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;doc.lt.fol=v==='a'?'a':v==='1';commit();toast(v==='a'?(ltBent()&&doc.paths.some(p=>pk(p)&&!p.fl)?'Tus letras se toman como están sobre la curva. Si siguen rectas, toca antes «Doblar a la base»':'Mueve la retícula y tus letras se adaptan'):v==='1'?'Cada letra viaja con su celda, sin deformarse':'La retícula cambia y tus letras no se mueven')};
+/* dobla lo seleccionado o todas las letras; las que ya tienen versión recta se doblan desde ella */
+function bendNow(){finishCur();if(!ltOn()||!ltBent())return;const L=ltCore(doc.lt),key=ltKey(L),sl=hasSel()?targets():[],isL=u=>u.paths.some(p=>p.fl);let U=unitsOf(sl.length?sl:doc.paths.filter(p=>pk(p)&&p.nodes.length>1)).filter(u=>!u.paths.some(p=>adBase(p,L)));if(!sl.length)U=U.filter(u=>isL(u)||adCell(flBox(u.paths.map(flRaw)),L)!==null);
+ if(!U.length){toast('Dibuja o selecciona primero tus letras sobre la retícula recta');return}const T=U.filter(u=>!u.paths.every(p=>p.fl&&ltKey(p.fl.L)===key));if(!T.length){toast('Esas letras ya siguen la base');return}
+ for(const u of T){const Fs=u.paths.map(p=>{if(!p.fl)return flRaw(p);const F=adFlat(p,p.fl.L),c=adCell(flBox([F]),p.fl.L),R=adR(p.fl.L,L,c===null?-1:c,'a');return R?adWarp(F,R):F}),c=flMid(Fs);u.paths.forEach((p,i)=>flPut(p,Fs[i],L,c))}
+ selN=-1;selH=null;commit();toast(doc.lt.fol==='a'?'Listo: tus letras ya siguen la base':'Doblado. Si cambias la base, toca otra vez y se doblan desde su versión recta')}
 $('#cvbend').onclick=bendNow;
-function cvCenter(){const L=doc.lt,M=ltMap(),[,,a,d]=ltYs(),E=ltEnd();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<=60;i++)for(const y of[a,d]){const q=M.W(ltX(L.x+(E-L.x)*i/60,y),y);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}L.x+=Math.round(doc.w/2-(x0+x1)/2);L.y+=Math.round(doc.h/2-(y0+y1)/2);commit()}
 
 /* pieza para calcar */
 let ghost=null,ghMove=false,ghC={k:'',h:''},ghF={k:'',h:''};try{ghost=cleanGhost(JSON.parse(localStorage.getItem('vec-insp')))}catch(e){}
